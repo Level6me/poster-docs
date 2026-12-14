@@ -306,13 +306,24 @@
       to { transform: scaleX(1); }
     }
 
-    @keyframes stageFade {
-      from { opacity: 0.45; transform: translateY(3px); }
-      to { opacity: 1; transform: translateY(0); }
+    .stage-swap {
+      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.22s ease;
+      will-change: opacity, transform;
     }
 
-    .stage-anim {
-      animation: stageFade 0.22s ease;
+    .stage-swap.is-fading-out {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.992);
+      filter: blur(2px);
+    }
+
+    .stage-swap.is-entering {
+      opacity: 0;
+      transform: translateY(5px) scale(0.992);
+      filter: blur(2px);
+      transition: none;
     }
 
     .stage-tab {
@@ -835,12 +846,12 @@
           <button class="stage-tab" role="tab" aria-selected="false" data-demo="short">极简短链</button>
         </div>
         <div class="stage-progress" id="stageProgress" aria-hidden="true"><i></i></div>
-        <pre class="stage-code" id="demoCode"></pre>
-        <div class="preview-label">
+        <pre class="stage-code stage-swap" id="demoCode"></pre>
+        <div class="preview-label stage-swap" id="demoLabelRow">
           <span>iOS 卡片渲染预览</span>
           <span id="demoHint">POST /api/v1/push</span>
         </div>
-        <div id="demoPreview"></div>
+        <div class="stage-swap" id="demoPreview"></div>
       </div>
     </section>
 
@@ -1074,14 +1085,19 @@
       const stageEl = document.getElementById("demoStage");
       const progressEl = document.getElementById("stageProgress");
       const codeEl = document.getElementById("demoCode");
+      const labelRowEl = document.getElementById("demoLabelRow");
       const previewEl = document.getElementById("demoPreview");
       const hintEl = document.getElementById("demoHint");
+      const swapEls = [codeEl, labelRowEl, previewEl];
       const tabs = document.querySelectorAll(".stage-tab");
       const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const INTERVAL_MS = 4500;
+      const FADE_OUT_MS = 180;
 
       let currentIndex = 0;
       let timerId = null;
+      let fadeTimerId = null;
+      let switchToken = 0;
       let paused = false;
 
       function restartProgress() {
@@ -1091,24 +1107,52 @@
         progressEl.classList.add("running");
       }
 
-      function render(key, animate) {
-        const idx = demoOrder.indexOf(key);
-        currentIndex = idx >= 0 ? idx : 0;
-        const d = demos[demoOrder[currentIndex]];
+      function applyContent(d) {
         codeEl.textContent = d.code;
         previewEl.innerHTML = d.html;
         hintEl.textContent = d.hint;
+      }
+
+      function render(key, animate) {
+        const idx = demoOrder.indexOf(key);
+        const nextIndex = idx >= 0 ? idx : 0;
+        const d = demos[demoOrder[nextIndex]];
+        currentIndex = nextIndex;
         tabs.forEach(btn => {
           btn.setAttribute("aria-selected", btn.dataset.demo === demoOrder[currentIndex] ? "true" : "false");
         });
-        if (animate && !reduceMotion) {
-          codeEl.classList.remove("stage-anim");
-          previewEl.classList.remove("stage-anim");
-          void codeEl.offsetWidth;
-          codeEl.classList.add("stage-anim");
-          previewEl.classList.add("stage-anim");
+
+        clearTimeout(fadeTimerId);
+        const token = ++switchToken;
+
+        if (!animate || reduceMotion) {
+          swapEls.forEach(el => el.classList.remove("is-fading-out", "is-entering"));
+          applyContent(d);
+          restartProgress();
+          return;
         }
-        restartProgress();
+
+        // 1. 旧内容淡出
+        swapEls.forEach(el => {
+          el.classList.remove("is-entering");
+          el.classList.add("is-fading-out");
+        });
+
+        // 2. 淡出完毕后替换内容并从下方轻柔淡入
+        fadeTimerId = setTimeout(() => {
+          if (token !== switchToken) return;
+          applyContent(d);
+          swapEls.forEach(el => {
+            el.classList.remove("is-fading-out");
+            el.classList.add("is-entering");
+          });
+          void previewEl.offsetWidth;
+          requestAnimationFrame(() => {
+            if (token !== switchToken) return;
+            swapEls.forEach(el => el.classList.remove("is-entering"));
+          });
+          restartProgress();
+        }, FADE_OUT_MS);
       }
 
       function scheduleNext() {
