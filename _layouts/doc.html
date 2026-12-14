@@ -2,15 +2,16 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f6fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#090e17" media="(prefers-color-scheme: dark)">
   <title>{{ page.title }} — Poster Wiki</title>
   <meta name="description" content="{{ page.description | default: site.description }}">
   <style>
     :root {
       --bg: #f3f6fa;
-      --surface: rgba(255, 255, 255, 0.86);
-      --glass: rgba(255, 255, 255, 0.76);
-      --glass-border: rgba(255, 255, 255, 0.92);
+      --surface: rgba(255, 255, 255, 0.88);
+      --glass: rgba(255, 255, 255, 0.78);
       --border: rgba(15, 23, 42, 0.09);
       --text: #0f172a;
       --text-2: #334155;
@@ -22,15 +23,14 @@
       --inline-code-bg: rgba(15, 23, 42, 0.06);
       --quote-bg: rgba(0, 122, 255, 0.06);
       --shadow-sm: 0 8px 24px -12px rgba(15, 23, 42, 0.10);
-      --nav-h: 64px;
+      --nav-h: 60px;
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #090e17;
-        --surface: rgba(18, 26, 41, 0.86);
-        --glass: rgba(18, 26, 41, 0.78);
-        --glass-border: rgba(255, 255, 255, 0.10);
+        --surface: rgba(18, 26, 41, 0.88);
+        --glass: rgba(18, 26, 41, 0.80);
         --border: rgba(255, 255, 255, 0.09);
         --text: #f1f5f9;
         --text-2: #cbd5e1;
@@ -46,7 +46,11 @@
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
@@ -56,6 +60,8 @@
         radial-gradient(500px 320px at 94% 6%, rgba(56, 189, 248, 0.08), transparent 68%),
         var(--bg);
       line-height: 1.72;
+      overflow-x: clip;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     a { color: var(--accent); text-decoration: none; }
@@ -66,7 +72,8 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      height: var(--nav-h);
+      min-height: var(--nav-h);
+      padding-top: env(safe-area-inset-top, 0px);
       background: var(--glass);
       backdrop-filter: blur(22px) saturate(180%);
       -webkit-backdrop-filter: blur(22px) saturate(180%);
@@ -75,43 +82,48 @@
 
     .topbar-inner {
       max-width: 1420px;
-      height: 100%;
+      height: var(--nav-h);
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
     }
 
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
     }
 
     .menu-btn {
       display: none;
-      width: 36px;
       height: 36px;
+      padding: 0 11px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       cursor: pointer;
-      font-size: 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
       align-items: center;
-      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       font-weight: 750;
       font-size: 16px;
       color: var(--text);
       letter-spacing: -0.02em;
+      white-space: nowrap;
     }
     .brand:hover { text-decoration: none; }
 
@@ -139,7 +151,7 @@
     .top-links {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     .top-links a {
@@ -148,11 +160,23 @@
       border-radius: 999px;
       font-size: 13.5px;
       font-weight: 500;
+      white-space: nowrap;
     }
     .top-links a:hover {
       background: var(--accent-soft);
       color: var(--accent);
       text-decoration: none;
+    }
+
+    .mobile-home-link {
+      display: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
     }
 
     /* 3-Column Wiki Layout */
@@ -172,11 +196,34 @@
       top: calc(var(--nav-h) + 20px);
       max-height: calc(100vh - var(--nav-h) - 40px);
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding: 16px 14px;
       border-radius: 18px;
       background: var(--surface);
       border: 1px solid var(--border);
       box-shadow: var(--shadow-sm);
+    }
+
+    .drawer-head {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 14px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .drawer-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
     }
 
     .nav-group { margin-bottom: 18px; }
@@ -200,9 +247,9 @@
 
     .nav-list a {
       display: block;
-      padding: 7px 11px;
+      padding: 8px 11px;
       border-radius: 10px;
-      font-size: 13.8px;
+      font-size: 14px;
       font-weight: 500;
       color: var(--text-2);
       transition: background 0.14s ease, color 0.14s ease;
@@ -220,9 +267,53 @@
       font-weight: 600;
     }
 
+    /* Mobile Collapsible TOC */
+    .mobile-toc {
+      display: none;
+      margin: 0 0 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .mobile-toc summary {
+      list-style: none;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mobile-toc summary::-webkit-details-marker { display: none; }
+    .mobile-toc summary::after {
+      content: "展开";
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .mobile-toc[open] summary::after { content: "收起"; }
+
+    .mobile-toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0 14px 12px;
+      display: grid;
+      gap: 6px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      font-size: 13.5px;
+    }
+    .mobile-toc-list li.lvl-3 { padding-left: 14px; font-size: 13px; }
+    .mobile-toc-list a { color: var(--text-2); display: block; padding: 2px 0; }
+
     /* Article */
     .doc-card {
       min-width: 0;
+      max-width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 22px;
@@ -237,21 +328,25 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
+
+    .doc-content { min-width: 0; }
 
     .doc-content h1 {
       margin: 0 0 18px;
-      font-size: clamp(26px, 3vw, 34px);
-      line-height: 1.22;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.24;
       letter-spacing: -0.025em;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
+      overflow-wrap: break-word;
     }
 
     .doc-content h2 {
-      margin: 34px 0 14px;
-      font-size: 21px;
-      line-height: 1.3;
+      margin: 32px 0 14px;
+      font-size: clamp(19px, 2.2vw, 21px);
+      line-height: 1.32;
       letter-spacing: -0.015em;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
@@ -259,14 +354,14 @@
     }
 
     .doc-content h3 {
-      margin: 24px 0 10px;
-      font-size: 17px;
-      line-height: 1.35;
+      margin: 22px 0 10px;
+      font-size: 16.5px;
+      line-height: 1.38;
       scroll-margin-top: 84px;
     }
 
     .doc-content h4 {
-      margin: 18px 0 8px;
+      margin: 16px 0 8px;
       font-size: 15px;
       color: var(--text-2);
       scroll-margin-top: 84px;
@@ -275,25 +370,26 @@
     .doc-content p {
       margin: 0 0 14px;
       color: var(--text-2);
+      overflow-wrap: break-word;
     }
 
     .doc-content ul, .doc-content ol {
       margin: 0 0 16px;
-      padding-left: 22px;
+      padding-left: 20px;
       color: var(--text-2);
     }
 
-    .doc-content li { margin-bottom: 6px; }
+    .doc-content li { margin-bottom: 6px; overflow-wrap: break-word; }
 
     .doc-content hr {
       border: 0;
       border-top: 1px solid var(--border);
-      margin: 28px 0;
+      margin: 26px 0;
     }
 
     .doc-content blockquote {
       margin: 0 0 18px;
-      padding: 12px 16px;
+      padding: 12px 15px;
       border-left: 3.5px solid var(--accent);
       background: var(--quote-bg);
       border-radius: 0 12px 12px 0;
@@ -303,27 +399,29 @@
 
     .doc-content code {
       font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.87em;
+      font-size: 0.86em;
       background: var(--inline-code-bg);
       padding: 2px 6px;
       border-radius: 6px;
-      word-break: break-word;
+      overflow-wrap: anywhere;
     }
 
     .code-wrap {
       position: relative;
       margin: 0 0 18px;
+      max-width: 100%;
     }
 
     .doc-content pre {
       margin: 0;
-      padding: 16px 18px;
+      padding: 36px 16px 14px;
       border-radius: 14px;
       background: var(--code-bg);
       color: var(--code-text);
       overflow-x: auto;
-      font-size: 13px;
-      line-height: 1.58;
+      -webkit-overflow-scrolling: touch;
+      font-size: 12.8px;
+      line-height: 1.56;
     }
 
     .doc-content pre code {
@@ -331,28 +429,29 @@
       padding: 0;
       color: inherit;
       font-size: inherit;
+      overflow-wrap: normal;
       word-break: normal;
     }
 
     .copy-code-btn {
       position: absolute;
-      top: 10px;
+      top: 8px;
       right: 10px;
       padding: 4px 10px;
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(30, 41, 59, 0.88);
       color: #e2e8f0;
       font-size: 11.5px;
       font-family: inherit;
       cursor: pointer;
-      transition: background 0.14s ease;
     }
     .copy-code-btn:hover { background: var(--accent); border-color: var(--accent); }
 
     .table-wrap {
       width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       margin: 0 0 18px;
       border-radius: 12px;
       border: 1px solid var(--border);
@@ -361,12 +460,13 @@
     .doc-content table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.6px;
+      font-size: 13.5px;
+      min-width: 520px;
     }
 
     .doc-content th, .doc-content td {
       text-align: left;
-      padding: 10px 13px;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
@@ -381,12 +481,12 @@
 
     /* Prev / Next Pagination */
     .pager {
-      margin-top: 38px;
-      padding-top: 22px;
+      margin-top: 34px;
+      padding-top: 20px;
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 12px;
     }
 
     .pager-link {
@@ -407,17 +507,8 @@
     }
 
     .pager-link.next { text-align: right; }
-
-    .pager-dir {
-      font-size: 12px;
-      color: var(--text-3);
-    }
-
-    .pager-title {
-      font-size: 14.5px;
-      font-weight: 650;
-      color: var(--accent);
-    }
+    .pager-dir { font-size: 12px; color: var(--text-3); }
+    .pager-title { font-size: 14.5px; font-weight: 650; color: var(--accent); }
 
     /* Right TOC */
     .toc {
@@ -445,53 +536,87 @@
       font-size: 12.8px;
     }
 
-    .toc-list a {
-      display: block;
-      color: var(--text-3);
-      line-height: 1.4;
-    }
-
+    .toc-list a { display: block; color: var(--text-3); line-height: 1.4; }
     .toc-list a:hover, .toc-list a.active {
       color: var(--accent);
       text-decoration: none;
       font-weight: 600;
     }
-
     .toc-list li.lvl-3 { padding-left: 12px; }
+
+    /* Back to Top Floating Button */
+    .back-top {
+      position: fixed;
+      right: 18px;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      font-size: 17px;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+      z-index: 45;
+    }
+    .back-top.show { opacity: 1; pointer-events: auto; }
 
     .drawer-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.36);
+      background: rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(3px);
       z-index: 55;
     }
 
     @media (max-width: 1180px) {
-      .wiki-shell { grid-template-columns: 248px minmax(0, 1fr); }
+      .wiki-shell { grid-template-columns: 248px minmax(0, 1fr); gap: 22px; }
       .toc { display: none; }
+      .mobile-toc { display: block; }
     }
 
     @media (max-width: 860px) {
+      .topbar-inner { padding: 0 14px; }
       .menu-btn { display: inline-flex; }
       .top-links { display: none; }
+      .mobile-home-link { display: inline-flex; }
       .wiki-shell {
         grid-template-columns: 1fr;
-        padding: 16px 14px 48px;
+        padding: 14px 12px 56px;
       }
-      .doc-card { padding: 24px 18px 22px; border-radius: 16px; }
+      .doc-card {
+        padding: 20px 16px 20px;
+        border-radius: 16px;
+      }
+      .doc-content pre {
+        font-size: 12px;
+        padding: 34px 12px 12px;
+      }
+      .doc-content table { font-size: 12.8px; }
+      .doc-content th, .doc-content td { padding: 8px 10px; }
       .sidebar {
         position: fixed;
         top: 0;
         left: 0;
         bottom: 0;
-        width: 280px;
+        width: min(82vw, 300px);
         max-height: 100vh;
-        border-radius: 0 18px 18px 0;
+        border-radius: 0 20px 20px 0;
+        padding: calc(16px + env(safe-area-inset-top, 0px)) 14px calc(24px + env(safe-area-inset-bottom, 0px));
         z-index: 60;
         transform: translateX(-105%);
-        transition: transform 0.2s ease;
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       }
+      .drawer-head { display: flex; }
       .sidebar.open { transform: translateX(0); }
       .drawer-backdrop.open { display: block; }
       .pager { grid-template-columns: 1fr; }
@@ -503,7 +628,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-left">
-        <button class="menu-btn" id="menuToggle" type="button" aria-label="打开文档目录">☰</button>
+        <button class="menu-btn" id="menuToggle" type="button" aria-label="打开文档目录">☰ 目录</button>
         <a class="brand" href="./">
           <span class="brand-mark" aria-hidden="true">P</span>
           <span>Poster</span>
@@ -517,6 +642,7 @@
         <a href="./blocks-reference.html">内容块规范</a>
         <a href="./api-reference.html">API 手册</a>
       </nav>
+      <a class="mobile-home-link" href="./">官网</a>
     </div>
   </header>
 
@@ -524,6 +650,11 @@
 
   <div class="wiki-shell">
     <aside class="sidebar" id="wikiSidebar" aria-label="Wiki 文档目录">
+      <div class="drawer-head">
+        <span>Poster Wiki 目录</span>
+        <button class="drawer-close" id="drawerClose" type="button" aria-label="关闭目录">✕</button>
+      </div>
+
       <div class="nav-group">
         <div class="nav-group-title">快速上手</div>
         <ul class="nav-list">
@@ -564,6 +695,11 @@
         {% if page.section %}<span>/</span><span>{{ page.section }}</span>{% endif %}
       </div>
 
+      <details class="mobile-toc" id="mobileToc">
+        <summary id="mobileTocSummary">本页目录</summary>
+        <ul class="mobile-toc-list" id="mobileTocList"></ul>
+      </details>
+
       <div class="doc-content" id="docContent">
         {{ content }}
       </div>
@@ -595,31 +731,29 @@
     </aside>
   </div>
 
+  <button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
+
   <script>
     (function () {
-      // 1. Highlight current page in sidebar
       const currentFile = (location.pathname.split("/").pop() || "wiki.html");
       document.querySelectorAll(".sidebar a[data-page]").forEach(a => {
         if (a.dataset.page === currentFile) a.classList.add("active");
       });
 
-      // 2. Mobile drawer
       const sidebar = document.getElementById("wikiSidebar");
       const backdrop = document.getElementById("drawerBackdrop");
       const toggle = document.getElementById("menuToggle");
-      function closeDrawer() {
-        sidebar.classList.remove("open");
-        backdrop.classList.remove("open");
+      const closeBtn = document.getElementById("drawerClose");
+      function setDrawer(open) {
+        sidebar.classList.toggle("open", open);
+        backdrop.classList.toggle("open", open);
+        document.body.style.overflow = open ? "hidden" : "";
       }
-      if (toggle) {
-        toggle.addEventListener("click", () => {
-          sidebar.classList.toggle("open");
-          backdrop.classList.toggle("open");
-        });
-      }
-      if (backdrop) backdrop.addEventListener("click", closeDrawer);
+      if (toggle) toggle.addEventListener("click", () => setDrawer(!sidebar.classList.contains("open")));
+      if (closeBtn) closeBtn.addEventListener("click", () => setDrawer(false));
+      if (backdrop) backdrop.addEventListener("click", () => setDrawer(false));
+      sidebar.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setDrawer(false)));
 
-      // 3. Wrap tables for smooth horizontal scroll
       const doc = document.getElementById("docContent");
       doc.querySelectorAll("table").forEach(tbl => {
         const wrap = document.createElement("div");
@@ -628,7 +762,6 @@
         wrap.appendChild(tbl);
       });
 
-      // 4. Add copy buttons to all code blocks
       doc.querySelectorAll("pre").forEach(pre => {
         const wrap = document.createElement("div");
         wrap.className = "code-wrap";
@@ -649,36 +782,59 @@
         wrap.appendChild(btn);
       });
 
-      // 5. Build right-side On-This-Page TOC
       const tocList = document.getElementById("tocList");
+      const mobileToc = document.getElementById("mobileToc");
+      const mobileTocList = document.getElementById("mobileTocList");
+      const mobileTocSummary = document.getElementById("mobileTocSummary");
       const headings = Array.from(doc.querySelectorAll("h2, h3"));
       if (headings.length === 0) {
         document.querySelector(".toc").style.display = "none";
-        return;
-      }
-      const links = [];
-      headings.forEach((h, idx) => {
-        if (!h.id) h.id = "sec-" + idx;
-        const li = document.createElement("li");
-        li.className = h.tagName === "H3" ? "lvl-3" : "lvl-2";
-        const a = document.createElement("a");
-        a.href = "#" + h.id;
-        a.textContent = h.textContent;
-        li.appendChild(a);
-        tocList.appendChild(li);
-        links.push({ id: h.id, el: h, a });
-      });
+        if (mobileToc) mobileToc.style.display = "none";
+      } else {
+        if (mobileTocSummary) mobileTocSummary.textContent = "本页目录（" + headings.length + " 节）";
+        const links = [];
+        headings.forEach((h, idx) => {
+          if (!h.id) h.id = "sec-" + idx;
+          const cls = h.tagName === "H3" ? "lvl-3" : "lvl-2";
 
-      function onScroll() {
-        let active = links[0];
-        const y = window.scrollY + 110;
-        for (const item of links) {
-          if (item.el.offsetTop <= y) active = item;
+          const li = document.createElement("li");
+          li.className = cls;
+          const a = document.createElement("a");
+          a.href = "#" + h.id;
+          a.textContent = h.textContent;
+          li.appendChild(a);
+          tocList.appendChild(li);
+          links.push({ id: h.id, el: h, a });
+
+          if (mobileTocList) {
+            const mli = document.createElement("li");
+            mli.className = cls;
+            const ma = document.createElement("a");
+            ma.href = "#" + h.id;
+            ma.textContent = h.textContent;
+            ma.addEventListener("click", () => { mobileToc.open = false; });
+            mli.appendChild(ma);
+            mobileTocList.appendChild(mli);
+          }
+        });
+
+        function onScroll() {
+          let active = links[0];
+          const y = window.scrollY + 110;
+          for (const item of links) {
+            if (item.el.offsetTop <= y) active = item;
+          }
+          links.forEach(item => item.a.classList.toggle("active", item === active));
         }
-        links.forEach(item => item.a.classList.toggle("active", item === active));
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
       }
-      window.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
+
+      const backTop = document.getElementById("backTop");
+      window.addEventListener("scroll", () => {
+        backTop.classList.toggle("show", window.scrollY > 420);
+      }, { passive: true });
+      backTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
     })();
   </script>
 </body>
