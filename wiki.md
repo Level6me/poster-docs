@@ -13,10 +13,10 @@ next_url: ./push-guide.html
 
 ## 一行提示词让 AI 自动接入任何项目
 
-如果你希望让任意 AI 编程助手（Claude Code、Cursor、Codex、Antigravity、ChatGPT 等）自动把你的业务项目接入 Poster 推送，直接发送下面一行提示词即可（替换方括号中的场景描述）：
+将下面这行提示词发给任意 AI 编程助手（可在末尾补充你的具体推送要求）：
 
 ```text
-请先完整阅读 https://level6me.github.io/poster-docs/push-guide.html ，按需查阅同站点其他 Wiki 分页，然后按规范把本项目的【构建通知 / 服务告警 / 定时汇总】接入 Poster 推送。
+请先完整阅读 https://level6me.github.io/poster-docs/push-guide.html 及同站 Wiki 文档，按规范结合本项目需求接入 Poster 推送与实时卡片。
 ```
 
 ---
