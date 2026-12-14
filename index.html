@@ -89,24 +89,22 @@
     /* Navigation */
     .nav-shell {
       position: sticky;
-      top: 16px;
-      z-index: 40;
-      padding: 16px 24px 0;
+      top: 0;
+      z-index: 50;
+      padding-top: env(safe-area-inset-top, 0px);
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-bottom: 1px solid var(--hairline);
     }
 
     .nav {
-      max-width: 1072px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 18px;
-      border-radius: 999px;
-      background: var(--glass);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--shadow-sm);
+      padding: 12px 24px;
     }
 
     .brand {
@@ -155,19 +153,24 @@
 
     /* Hero */
     .hero {
-      padding: 68px 0 56px;
+      padding: 48px 0 44px;
       display: grid;
       grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.08fr);
-      gap: 44px;
-      align-items: center;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .hero-copy {
+      padding-top: 14px;
     }
 
     .hero h1 {
       margin: 0 0 18px;
-      font-size: clamp(34px, 4.6vw, 52px);
-      line-height: 1.12;
-      letter-spacing: -0.03em;
+      font-size: clamp(28px, 3.2vw, 42px);
+      line-height: 1.18;
+      letter-spacing: -0.028em;
       font-weight: 760;
+      text-wrap: balance;
     }
 
     .hero-lead {
@@ -250,6 +253,9 @@
     .stage {
       min-width: 0;
       max-width: 100%;
+      min-height: 454px;
+      display: flex;
+      flex-direction: column;
       background: var(--glass);
       backdrop-filter: blur(26px) saturate(180%);
       -webkit-backdrop-filter: blur(26px) saturate(180%);
@@ -263,12 +269,51 @@
       display: flex;
       flex-wrap: nowrap;
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
     .stage-tabs::-webkit-scrollbar { display: none; }
+
+    .stage-progress {
+      height: 2px;
+      border-radius: 999px;
+      background: var(--hairline);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .stage-progress > i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .stage-progress.running > i {
+      animation: stageBar 4.5s linear forwards;
+    }
+
+    .stage.is-paused .stage-progress.running > i {
+      animation-play-state: paused;
+    }
+
+    @keyframes stageBar {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    @keyframes stageFade {
+      from { opacity: 0.45; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stage-anim {
+      animation: stageFade 0.22s ease;
+    }
 
     .stage-tab {
       border: 0;
@@ -292,16 +337,26 @@
 
     .stage-code {
       position: relative;
+      height: 206px;
       background: var(--code-bg);
       color: var(--code-text);
       border-radius: var(--radius-md);
-      padding: 14px 16px;
+      padding: 13px 15px;
       font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12.2px;
-      line-height: 1.55;
-      overflow-x: auto;
-      margin: 0 0 14px;
-      white-space: pre;
+      font-size: 12px;
+      line-height: 1.52;
+      overflow: auto;
+      margin: 0 0 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    #demoPreview {
+      flex: 1;
+      min-height: 158px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .preview-label {
@@ -505,6 +560,7 @@
       margin: 0;
       color: var(--text-secondary);
       font-size: 15.5px;
+      text-wrap: balance;
     }
 
     /* Capabilities Asymmetric Grid */
@@ -661,9 +717,11 @@
     @media (max-width: 900px) {
       .hero {
         grid-template-columns: 1fr;
-        padding: 34px 0 28px;
+        padding: 30px 0 28px;
         gap: 24px;
       }
+      .hero-copy { padding-top: 0; }
+      .stage { min-height: 430px; }
       .span-7, .span-5, .span-6 { grid-column: span 12; }
       .docs-list { grid-template-columns: 1fr; }
       .ai-prompt-row { flex-direction: column; }
@@ -671,18 +729,14 @@
 
     @media (max-width: 640px) {
       .wrap { padding: 0 16px; }
-      .nav-shell {
-        top: 10px;
-        padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 0;
-      }
-      .nav { padding: 8px 12px; }
+      .nav { padding: 10px 14px; }
       .nav-links { gap: 2px; }
       .nav-links a {
         padding: 6px 10px;
         font-size: 13px;
       }
       .nav-links .hide-sm { display: none; }
-      .hero h1 { font-size: 30px; }
+      .hero h1 { font-size: 28px; }
       .hero-lead { font-size: 15.5px; margin-bottom: 22px; }
       .hero-actions {
         flex-direction: column;
@@ -698,14 +752,18 @@
         font-size: 12.8px;
       }
       .stage {
+        min-height: 0;
         padding: 14px;
         border-radius: 20px;
       }
       .stage-code {
+        height: auto;
+        min-height: 156px;
         font-size: 11.5px;
         padding: 12px 13px;
         -webkit-overflow-scrolling: touch;
       }
+      #demoPreview { min-height: 148px; }
       .pc-metric-val { font-size: 16px; }
       .section { padding: 30px 0; }
       .cap-panel {
@@ -753,8 +811,8 @@
 
   <main class="wrap">
     <section class="hero">
-      <div>
-        <h1>把任意项目事件，变成你手机上的实时玻璃卡片</h1>
+      <div class="hero-copy">
+        <h1>把任意项目事件，<br>变成手机上的实时玻璃卡片</h1>
         <p class="hero-lead">
           Poster 是一套自托管的私有推送与实时数据卡片系统。一条极简短链即可发出通知，一份结构化 JSON 即可渲染指标折线、双语对照、任务进度条与交互按钮；数据留在你自己的服务器，无第三方追踪。
         </p>
@@ -769,13 +827,14 @@
         </div>
       </div>
 
-      <div class="stage" aria-label="交互式推送效果预览">
+      <div class="stage" id="demoStage" aria-label="交互式推送效果预览">
         <div class="stage-tabs" role="tablist">
           <button class="stage-tab" role="tab" aria-selected="true" data-demo="metrics">指标告警</button>
           <button class="stage-tab" role="tab" aria-selected="false" data-demo="live">实时进度卡</button>
           <button class="stage-tab" role="tab" aria-selected="false" data-demo="bilingual">双语资讯</button>
           <button class="stage-tab" role="tab" aria-selected="false" data-demo="short">极简短链</button>
         </div>
+        <div class="stage-progress" id="stageProgress" aria-hidden="true"><i></i></div>
         <pre class="stage-code" id="demoCode"></pre>
         <div class="preview-label">
           <span>iOS 卡片渲染预览</span>
@@ -788,7 +847,7 @@
     <section class="section">
       <div class="section-head">
         <h2>为开发者与个人工作流打磨的推送体验</h2>
-        <p>不只是弹窗文字。从一条 Shell 脚本到持续刷新的部署看板，全部统一在同一套轻量协议下。</p>
+        <p>不只是弹窗文字，从一行脚本到实时看板，全部统一在同一套轻量协议下。</p>
       </div>
 
       <div class="cap-grid">
@@ -881,20 +940,19 @@
 
   <script>
     (function () {
+      const demoOrder = ["metrics", "live", "bilingual", "short"];
       const demos = {
         metrics: {
           hint: "POST /api/v1/push · 指标卡 + 高优告警",
           code: `curl -X POST "$POSTER_URL/api/v1/push" \\
   -H "Authorization: Bearer $POSTER_KEY" \\
-  -H "Content-Type: application/json" \\
   -d '{
     "channel": "ops/gateway",
-    "channel_name": "API 网关",
     "title": "网关流量恢复正常",
     "level": "timeSensitive",
     "metrics": [
-      {"key":"qps","label":"当前 QPS","value":"12,480","delta":"+8%","tone":"success"},
-      {"key":"p99","label":"P99 延迟","value":"38ms","delta":"-14ms","tone":"success"}
+      {"key":"qps","label":"当前 QPS","value":"12,480","delta":"+8%"},
+      {"key":"p99","label":"P99 延迟","value":"38ms","delta":"-14ms"}
     ]
   }'`,
           html: `
@@ -926,11 +984,13 @@
           hint: "PATCH /api/v1/cards/ci-main · 实时卡原地刷新",
           code: `curl -X PATCH "$POSTER_URL/api/v1/cards/ci-main" \\
   -H "Authorization: Bearer $POSTER_KEY" \\
-  -H "Content-Type: application/json" \\
   -d '{
     "summary": "正在滚动升级容器节点 (3/4)",
-    "progress": {"label":"发布进度","percent":78,"status":"3/4 节点完成"},
-    "timeline_append": {"title":"单测通过","text":"128 项全部通过","tone":"success"}
+    "progress": {
+      "label": "发布进度",
+      "percent": 78,
+      "status": "3/4 节点完成"
+    }
   }'`,
           html: `
             <div class="poster-card is-live">
@@ -959,13 +1019,12 @@
           hint: "POST /api/v1/push · 外文双语对照块",
           code: `curl -X POST "$POSTER_URL/api/v1/push" \\
   -H "Authorization: Bearer $POSTER_KEY" \\
-  -H "Content-Type: application/json" \\
   -d '{
     "channel": "rss/ai",
     "title": "新版本推理延迟下降 30%",
     "bilingual": {
-      "translation": "新版本已全量上线，长上下文工具调用准确率显著提升。",
-      "original": "The new release is live with 30% lower latency and stronger tool use.",
+      "translation": "新版本已上线，长上下文工具调用更稳。",
+      "original": "New release live with 30% lower latency.",
       "lang": "en"
     }
   }'`,
@@ -979,8 +1038,8 @@
                 <span class="pc-time">2 分钟前</span>
               </div>
               <div class="pc-bilingual">
-                <div>新版本已全量上线，长上下文工具调用准确率显著提升。</div>
-                <div class="orig">The new release is live with 30% lower latency and stronger tool use.</div>
+                <div>新版本已上线，长上下文工具调用更稳。</div>
+                <div class="orig">New release live with 30% lower latency.</div>
               </div>
               <div class="pc-tags">
                 <span class="pc-pill">RSS 订阅 / AI 动态</span>
@@ -990,7 +1049,8 @@
         },
         short: {
           hint: "GET /p/<key>/<title>/<body> · 一行极简短链",
-          code: `curl -G "$POSTER_URL/p/$POSTER_KEY/备份完成/数据库热备已归档" \\
+          code: `curl -G \\
+  "$POSTER_URL/p/$POSTER_KEY/备份完成/热备已归档" \\
   --data-urlencode "channel=ops/backup" \\
   --data-urlencode "copy=backup-20261214.db.zst"`,
           html: `
@@ -1011,23 +1071,86 @@
         }
       };
 
+      const stageEl = document.getElementById("demoStage");
+      const progressEl = document.getElementById("stageProgress");
       const codeEl = document.getElementById("demoCode");
       const previewEl = document.getElementById("demoPreview");
       const hintEl = document.getElementById("demoHint");
       const tabs = document.querySelectorAll(".stage-tab");
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const INTERVAL_MS = 4500;
 
-      function render(key) {
-        const d = demos[key] || demos.metrics;
+      let currentIndex = 0;
+      let timerId = null;
+      let paused = false;
+
+      function restartProgress() {
+        if (!progressEl || reduceMotion) return;
+        progressEl.classList.remove("running");
+        void progressEl.offsetWidth;
+        progressEl.classList.add("running");
+      }
+
+      function render(key, animate) {
+        const idx = demoOrder.indexOf(key);
+        currentIndex = idx >= 0 ? idx : 0;
+        const d = demos[demoOrder[currentIndex]];
         codeEl.textContent = d.code;
         previewEl.innerHTML = d.html;
         hintEl.textContent = d.hint;
         tabs.forEach(btn => {
-          btn.setAttribute("aria-selected", btn.dataset.demo === key ? "true" : "false");
+          btn.setAttribute("aria-selected", btn.dataset.demo === demoOrder[currentIndex] ? "true" : "false");
+        });
+        if (animate && !reduceMotion) {
+          codeEl.classList.remove("stage-anim");
+          previewEl.classList.remove("stage-anim");
+          void codeEl.offsetWidth;
+          codeEl.classList.add("stage-anim");
+          previewEl.classList.add("stage-anim");
+        }
+        restartProgress();
+      }
+
+      function scheduleNext() {
+        clearTimeout(timerId);
+        if (reduceMotion || paused) return;
+        timerId = setTimeout(() => {
+          const nextIdx = (currentIndex + 1) % demoOrder.length;
+          render(demoOrder[nextIdx], true);
+          scheduleNext();
+        }, INTERVAL_MS);
+      }
+
+      tabs.forEach(btn => btn.addEventListener("click", () => {
+        render(btn.dataset.demo, true);
+        scheduleNext();
+      }));
+
+      if (stageEl) {
+        stageEl.addEventListener("mouseenter", () => {
+          paused = true;
+          stageEl.classList.add("is-paused");
+          clearTimeout(timerId);
+        });
+        stageEl.addEventListener("mouseleave", () => {
+          paused = false;
+          stageEl.classList.remove("is-paused");
+          restartProgress();
+          scheduleNext();
         });
       }
 
-      tabs.forEach(btn => btn.addEventListener("click", () => render(btn.dataset.demo)));
-      render("metrics");
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          clearTimeout(timerId);
+        } else if (!paused) {
+          restartProgress();
+          scheduleNext();
+        }
+      });
+
+      render("metrics", false);
+      scheduleNext();
 
       const promptText = document.getElementById("aiPromptText").textContent.trim();
       function wireCopy(btn, idleText) {
