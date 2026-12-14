@@ -1,6 +1,9 @@
 title: Poster 推送接入文档
-description: Poster 自有推送协议（poster.push.v1）完整接入指南与 API 手册，面向开发者与 AI 编程助手。
+description: Poster 自有推送协议（poster.push.v1）完整接入指南与 API 手册。
 theme: jekyll-theme-cayman
+show_downloads: false
+github:
+  is_project_page: false
 markdown: kramdown
 kramdown:
   input: GFM

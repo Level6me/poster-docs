@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poster — 自托管私有推送与实时数据卡片</title>
+  <meta name="description" content="Poster 是轻量自托管的个人推送通知与实时数据卡片系统，支持极简短链、7 种结构化内容块、多级频道分类与 AI 一行提示词快速接入。">
+  <style>
+    :root {
+      --bg: #f2f5f9;
+      --bg-orb-1: rgba(0, 122, 255, 0.14);
+      --bg-orb-2: rgba(56, 189, 248, 0.12);
+      --glass: rgba(255, 255, 255, 0.74);
+      --glass-strong: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --hairline: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.11);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.13);
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow-lg: 0 24px 60px -18px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 8px 24px -10px rgba(15, 23, 42, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #080d16;
+        --bg-orb-1: rgba(10, 132, 255, 0.22);
+        --bg-orb-2: rgba(56, 189, 248, 0.12);
+        --glass: rgba(20, 29, 46, 0.72);
+        --glass-strong: rgba(26, 37, 58, 0.86);
+        --glass-border: rgba(255, 255, 255, 0.11);
+        --hairline: rgba(255, 255, 255, 0.08);
+        --text: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --accent: #0a84ff;
+        --accent-soft: rgba(10, 132, 255, 0.18);
+        --code-bg: #050810;
+        --code-text: #dbeafe;
+        --shadow-lg: 0 28px 70px -18px rgba(0, 0, 0, 0.55);
+        --shadow-sm: 0 10px 28px -12px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(680px 420px at 12% 6%, var(--bg-orb-1), transparent 70%),
+        radial-gradient(560px 380px at 88% 14%, var(--bg-orb-2), transparent 68%),
+        var(--bg);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    .nav-shell {
+      position: sticky;
+      top: 16px;
+      z-index: 40;
+      padding: 16px 24px 0;
+    }
+
+    .nav {
+      max-width: 1072px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #0a84ff, #0055d4);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 4px 12px rgba(0, 122, 255, 0.3);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-links a {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      background: var(--accent-soft);
+      color: var(--accent);
+      outline: none;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 56px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.08fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(34px, 4.6vw, 52px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 760;
+    }
+
+    .hero-lead {
+      margin: 0 0 28px;
+      font-size: 17px;
+      color: var(--text-secondary);
+      max-width: 48ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, background 0.16s ease;
+      font-family: inherit;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 10px 24px -8px rgba(0, 122, 255, 0.55);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-glass {
+      background: var(--glass-strong);
+      color: var(--text);
+      border-color: var(--glass-border);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(16px);
+    }
+
+    .btn-glass:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 3px var(--success-soft);
+    }
+
+    /* Interactive Stage */
+    .stage {
+      background: var(--glass);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .stage-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .stage-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .stage-tab[aria-selected="true"] {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .stage-code {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.2px;
+      line-height: 1.55;
+      overflow-x: auto;
+      margin: 0 0 14px;
+      white-space: pre;
+    }
+
+    .preview-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0 0 8px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Simulated Poster Liquid Glass Card */
+    .poster-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      padding: 15px 16px 14px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .poster-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: var(--accent);
+    }
+
+    .poster-card.is-live::before {
+      background: var(--success);
+    }
+
+    .pc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .pc-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .pc-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .pc-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    .pc-time {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .pc-body {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 6px 0 10px;
+    }
+
+    .pc-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+
+    .pc-metric {
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid var(--hairline);
+    }
+
+    .pc-metric-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .pc-metric-val {
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .pc-delta {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .pc-delta.up { background: var(--success-soft); color: var(--success); }
+    .pc-delta.bad { background: var(--danger-soft); color: var(--danger); }
+
+    .pc-progress {
+      margin: 8px 0 10px;
+    }
+
+    .pc-progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .pc-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+
+    .pc-bar > i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #007aff, #38bdf8);
+    }
+
+    .pc-bilingual {
+      display: grid;
+      gap: 6px;
+      margin: 8px 0 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(148, 163, 184, 0.09);
+      border: 1px solid var(--hairline);
+      font-size: 13px;
+    }
+
+    .pc-bilingual .orig {
+      color: var(--text-muted);
+      font-size: 12.5px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--hairline);
+    }
+
+    .pc-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pc-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pc-pill.neutral {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+    }
+
+    /* Sections */
+    .section {
+      padding: 44px 0;
+    }
+
+    .section-head {
+      margin-bottom: 24px;
+      max-width: 62ch;
+    }
+
+    .section-head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 32px);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 15.5px;
+    }
+
+    /* Capabilities Asymmetric Grid */
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .cap-panel {
+      background: var(--glass);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+
+    .cap-panel h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      letter-spacing: -0.015em;
+    }
+
+    .cap-panel p {
+      margin: 0 0 14px;
+      color: var(--text-secondary);
+      font-size: 14.5px;
+    }
+
+    .block-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .block-chip {
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 10px;
+      background: var(--glass-strong);
+      border: 1px solid var(--hairline);
+      color: var(--text);
+    }
+
+    .block-chip code {
+      font-family: "SF Mono", ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    /* AI One-Line Prompt Box */
+    .ai-box {
+      background: var(--glass-strong);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      gap: 14px;
+    }
+
+    .ai-prompt-row {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .ai-prompt-text {
+      flex: 1;
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    /* Docs Directory Strip */
+    .docs-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .doc-link {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 22px;
+      border-radius: var(--radius-md);
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .doc-link:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .doc-link strong {
+      font-size: 16.5px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .doc-link span {
+      font-size: 13.8px;
+      color: var(--text-secondary);
+    }
+
+    .doc-link .doc-go {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    footer {
+      padding: 36px 0 56px;
+      border-top: 1px solid var(--hairline);
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    footer .foot-links {
+      display: flex;
+      gap: 18px;
+    }
+
+    footer a:hover { color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 40px 0 32px;
+        gap: 28px;
+      }
+      .span-7, .span-5, .span-6 { grid-column: span 12; }
+      .docs-list { grid-template-columns: 1fr; }
+      .ai-prompt-row { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-shell">
+    <nav class="nav" aria-label="主导航">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>Poster</span>
+      </a>
+      <div class="nav-links">
+        <a href="./push-guide.html">接入指南</a>
+        <a href="./blocks-reference.html">内容块</a>
+        <a href="./api-reference.html">API 参考</a>
+      </div>
+    </nav>
+  </div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>把任意项目事件，变成你手机上的实时玻璃卡片</h1>
+        <p class="hero-lead">
+          Poster 是一套自托管的私有推送与实时数据卡片系统。一条极简短链即可发出通知，一份结构化 JSON 即可渲染指标折线、双语对照、任务进度条与交互按钮；数据留在你自己的服务器，无第三方追踪。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="./push-guide.html">阅读接入文档</a>
+          <button class="btn btn-glass" type="button" id="heroCopyBtn">复制 AI 一行接入提示词</button>
+        </div>
+        <div class="hero-meta">
+          <span><i class="dot" aria-hidden="true"></i>协议 poster.push.v1</span>
+          <span>iOS 原生客户端与灵动岛</span>
+          <span>完全自托管 · 密钥信箱隔离</span>
+        </div>
+      </div>
+
+      <div class="stage" aria-label="交互式推送效果预览">
+        <div class="stage-tabs" role="tablist">
+          <button class="stage-tab" role="tab" aria-selected="true" data-demo="metrics">指标告警</button>
+          <button class="stage-tab" role="tab" aria-selected="false" data-demo="live">实时进度卡</button>
+          <button class="stage-tab" role="tab" aria-selected="false" data-demo="bilingual">双语资讯</button>
+          <button class="stage-tab" role="tab" aria-selected="false" data-demo="short">极简短链</button>
+        </div>
+        <pre class="stage-code" id="demoCode"></pre>
+        <div class="preview-label">
+          <span>iOS 卡片渲染预览</span>
+          <span id="demoHint">POST /api/v1/push</span>
+        </div>
+        <div id="demoPreview"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>为开发者与个人工作流打磨的推送体验</h2>
+        <p>不只是弹窗文字。从一条 Shell 脚本到持续刷新的部署看板，全部统一在同一套轻量协议下。</p>
+      </div>
+
+      <div class="cap-grid">
+        <div class="cap-panel span-7">
+          <h3>七种结构化内容块，按顺序自由混排</h3>
+          <p>服务端统一执行字段归一化与 HTML 双层安全白名单清洗，所有客户端一致渲染。</p>
+          <div class="block-chips">
+            <span class="block-chip"><code>metrics</code>指标卡与折线</span>
+            <span class="block-chip"><code>progress</code>进度条与灵动岛</span>
+            <span class="block-chip"><code>bilingual</code>双语对照阅读</span>
+            <span class="block-chip"><code>timeline</code>事件时间线</span>
+            <span class="block-chip"><code>markdown</code>GFM 富文本</span>
+            <span class="block-chip"><code>gallery</code>多图画廊灯箱</span>
+            <span class="block-chip"><code>html</code>安全 HTML 排版</span>
+          </div>
+        </div>
+
+        <div class="cap-panel span-5">
+          <h3>实时卡片原地刷新，不再刷屏</h3>
+          <p>通过 <code>PUT / PATCH /api/v1/cards/&lt;key&gt;</code> 按业务键静默更新指标、追加时间线与趋势折线，进度条同步至 iOS 桌面小组件与灵动岛。</p>
+        </div>
+
+        <div class="cap-panel span-6">
+          <h3>三级频道目录与零配置自动归类</h3>
+          <p>推送时只需传 <code>channel: "ops/ci"</code> 与中文显示名/图标，Poster 自动建立父子分类目录，支持按分类独立筛选、免打扰与一键已读。</p>
+        </div>
+
+        <div class="cap-panel span-6">
+          <h3>信箱级密钥隔离与阅后即焚</h3>
+          <p>每个推送密钥拥有独立信箱视图，可按频道范围签发子密钥并随时吊销；支持 <code>Idempotency-Key</code> 幂等去重、<code>ttl_seconds</code> 自动过期与阅后即焚。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ai-prompt">
+      <div class="ai-box">
+        <div>
+          <h2 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.02em;">一行提示词，让任意 AI 帮你把项目接入 Poster</h2>
+          <p style="margin:0;color:var(--text-secondary);font-size:14.5px;">
+            文档采用纯 Markdown 编写并公开托管。把下面这句话发给 Claude Code、Cursor、Codex 或任意支持联网的 AI 助手，它就能自动按规范完成环境变量配置、零依赖封装与真机测试。
+          </p>
+        </div>
+        <div class="ai-prompt-row">
+          <pre class="ai-prompt-text" id="aiPromptText">请先完整阅读 https://level6me.github.io/poster-docs/push-guide.html ，然后按文档规范把本项目的【构建通知 / 异常告警 / 每日汇总】接入 Poster 推送。</pre>
+          <button class="btn btn-primary" type="button" id="copyPromptBtn">复制提示词</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>完整文档</h2>
+        <p>所有文档均为静态页面，浏览器直接查阅，AI 抓取无任何 JS 渲染障碍。</p>
+      </div>
+      <div class="docs-list">
+        <a class="doc-link" href="./push-guide.html">
+          <div>
+            <strong>推送完整接入指南</strong>
+            <span>选型决策、极简短链、标准 JSON、父子频道、实时卡与 Python / Node / Shell / Go 零依赖代码模板。</span>
+          </div>
+          <span class="doc-go">查看指南</span>
+        </a>
+        <a class="doc-link" href="./blocks-reference.html">
+          <div>
+            <strong>结构化内容块深度参考</strong>
+            <span>7 种标准 blocks 与 3 种交互动作的完整字段表、长度上限、归一化规则与 HTML 安全白名单。</span>
+          </div>
+          <span class="doc-go">查看规格</span>
+        </a>
+        <a class="doc-link" href="./api-reference.html">
+          <div>
+            <strong>推送与辅助 API 参考</strong>
+            <span>全部写入、覆盖、增量刷新、撤回、图片上传、契约探针端点与常见错误码排查。</span>
+          </div>
+          <span class="doc-go">查看手册</span>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <span>Poster · 自托管私有推送与实时数据卡片</span>
+      <div class="foot-links">
+        <a href="./push-guide.html">接入指南</a>
+        <a href="./blocks-reference.html">内容块参考</a>
+        <a href="./api-reference.html">API 手册</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const demos = {
+        metrics: {
+          hint: "POST /api/v1/push · 指标卡 + 高优告警",
+          code: `curl -X POST "$POSTER_URL/api/v1/push" \\
+  -H "Authorization: Bearer $POSTER_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "channel": "ops/gateway",
+    "channel_name": "API 网关",
+    "title": "网关流量恢复正常",
+    "level": "timeSensitive",
+    "metrics": [
+      {"key":"qps","label":"当前 QPS","value":"12,480","delta":"+8%","tone":"success"},
+      {"key":"p99","label":"P99 延迟","value":"38ms","delta":"-14ms","tone":"success"}
+    ]
+  }'`,
+          html: `
+            <div class="poster-card">
+              <div class="pc-head">
+                <div class="pc-title-wrap">
+                  <span class="pc-avatar">⚡</span>
+                  <p class="pc-title">网关流量恢复正常</p>
+                </div>
+                <span class="pc-time">刚刚</span>
+              </div>
+              <div class="pc-metrics">
+                <div class="pc-metric">
+                  <div class="pc-metric-label">当前 QPS</div>
+                  <div class="pc-metric-val">12,480 <span class="pc-delta up">+8%</span></div>
+                </div>
+                <div class="pc-metric">
+                  <div class="pc-metric-label">P99 延迟</div>
+                  <div class="pc-metric-val">38ms <span class="pc-delta up">-14ms</span></div>
+                </div>
+              </div>
+              <div class="pc-tags">
+                <span class="pc-pill">运维监控 / API 网关</span>
+                <span class="pc-pill neutral">高优</span>
+              </div>
+            </div>`
+        },
+        live: {
+          hint: "PATCH /api/v1/cards/ci-main · 实时卡原地刷新",
+          code: `curl -X PATCH "$POSTER_URL/api/v1/cards/ci-main" \\
+  -H "Authorization: Bearer $POSTER_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "summary": "正在滚动升级容器节点 (3/4)",
+    "progress": {"label":"发布进度","percent":78,"status":"3/4 节点完成"},
+    "timeline_append": {"title":"单测通过","text":"128 项全部通过","tone":"success"}
+  }'`,
+          html: `
+            <div class="poster-card is-live">
+              <div class="pc-head">
+                <div class="pc-title-wrap">
+                  <span class="pc-avatar">🚀</span>
+                  <p class="pc-title">主分支发布看板</p>
+                </div>
+                <span class="pc-time">实时更新</span>
+              </div>
+              <p class="pc-body">正在滚动升级容器节点 (3/4)</p>
+              <div class="pc-progress">
+                <div class="pc-progress-top">
+                  <span>发布进度</span>
+                  <span>78%</span>
+                </div>
+                <div class="pc-bar"><i style="width:78%"></i></div>
+              </div>
+              <div class="pc-tags">
+                <span class="pc-pill">研发流水线 / CI</span>
+                <span class="pc-pill neutral">已同步灵动岛</span>
+              </div>
+            </div>`
+        },
+        bilingual: {
+          hint: "POST /api/v1/push · 外文双语对照块",
+          code: `curl -X POST "$POSTER_URL/api/v1/push" \\
+  -H "Authorization: Bearer $POSTER_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "channel": "rss/ai",
+    "title": "新版本推理延迟下降 30%",
+    "bilingual": {
+      "translation": "新版本已全量上线，长上下文工具调用准确率显著提升。",
+      "original": "The new release is live with 30% lower latency and stronger tool use.",
+      "lang": "en"
+    }
+  }'`,
+          html: `
+            <div class="poster-card">
+              <div class="pc-head">
+                <div class="pc-title-wrap">
+                  <span class="pc-avatar">🌐</span>
+                  <p class="pc-title">新版本推理延迟下降 30%</p>
+                </div>
+                <span class="pc-time">2 分钟前</span>
+              </div>
+              <div class="pc-bilingual">
+                <div>新版本已全量上线，长上下文工具调用准确率显著提升。</div>
+                <div class="orig">The new release is live with 30% lower latency and stronger tool use.</div>
+              </div>
+              <div class="pc-tags">
+                <span class="pc-pill">RSS 订阅 / AI 动态</span>
+                <span class="pc-pill neutral">双语对照</span>
+              </div>
+            </div>`
+        },
+        short: {
+          hint: "GET /p/<key>/<title>/<body> · 一行极简短链",
+          code: `curl -G "$POSTER_URL/p/$POSTER_KEY/备份完成/数据库热备已归档" \\
+  --data-urlencode "channel=ops/backup" \\
+  --data-urlencode "copy=backup-20261214.db.zst"`,
+          html: `
+            <div class="poster-card">
+              <div class="pc-head">
+                <div class="pc-title-wrap">
+                  <span class="pc-avatar">💾</span>
+                  <p class="pc-title">备份完成</p>
+                </div>
+                <span class="pc-time">刚刚</span>
+              </div>
+              <p class="pc-body">数据库热备已归档，点击可一键复制归档文件名。</p>
+              <div class="pc-tags">
+                <span class="pc-pill">运维监控 / 备份</span>
+                <span class="pc-pill neutral">可复制</span>
+              </div>
+            </div>`
+        }
+      };
+
+      const codeEl = document.getElementById("demoCode");
+      const previewEl = document.getElementById("demoPreview");
+      const hintEl = document.getElementById("demoHint");
+      const tabs = document.querySelectorAll(".stage-tab");
+
+      function render(key) {
+        const d = demos[key] || demos.metrics;
+        codeEl.textContent = d.code;
+        previewEl.innerHTML = d.html;
+        hintEl.textContent = d.hint;
+        tabs.forEach(btn => {
+          btn.setAttribute("aria-selected", btn.dataset.demo === key ? "true" : "false");
+        });
+      }
+
+      tabs.forEach(btn => btn.addEventListener("click", () => render(btn.dataset.demo)));
+      render("metrics");
+
+      const promptText = document.getElementById("aiPromptText").textContent.trim();
+      function wireCopy(btn, idleText) {
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(promptText);
+            btn.textContent = "已复制提示词";
+            setTimeout(() => { btn.textContent = idleText; }, 1800);
+          } catch (_) {
+            window.location.hash = "#ai-prompt";
+          }
+        });
+      }
+      wireCopy(document.getElementById("heroCopyBtn"), "复制 AI 一行接入提示词");
+      wireCopy(document.getElementById("copyPromptBtn"), "复制提示词");
+    })();
+  </script>
+</body>
+</html>
