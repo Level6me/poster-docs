@@ -19,11 +19,9 @@ next_url: ./push-guide.html
 请先完整阅读 https://level6me.github.io/poster-docs/push-guide.html ，按需查阅同站点其他 Wiki 分页，然后按规范把本项目的【构建通知 / 服务告警 / 定时汇总】接入 Poster 推送。
 ```
 
-> **提示**：本站所有文档均为静态预渲染 HTML 与纯 Markdown 源文件，任意 AI 网页抓取工具均可直接完整读取，无前端 JS 渲染空白问题。
-
 ---
 
-## Wiki 全量分页导航
+## 文档目录
 
 ### 一、快速上手
 1. **[Wiki 总览与 AI 接入](./wiki.html)**（本页）：系统定位、AI 一行接入提示词与全站文档地图。
