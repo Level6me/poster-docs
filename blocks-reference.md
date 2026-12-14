@@ -1,100 +1,440 @@
-# Poster 结构化内容块（`blocks`）与交互动作深度参考
+---
+title: 消息规范与 7 种内容块
+section: 协议与内容规范
+prev_title: 推送接入指南与代码模板
+prev_url: ./push-guide.html
+next_title: 三级频道与实时数据卡片
+next_url: ./channels-cards.html
+---
 
-> 返回目录：[首页](./) ｜ [完整接入指南](./push-guide.html) ｜ [API 全量参考](./api-reference.html)
+# 消息规范与 7 种结构化内容块（`poster.push.v1`）
 
-Poster 推送协议（`poster.push.v1`）支持 **7 种标准结构化内容块** 与 **3 种交互动作**。服务端在入库前会对所有字段执行统一归一化清洗，空块或未知 `type` 会被静默丢弃。
+本文档是 Poster 推送内容规范 **`poster.push.v1`** 的完整技术参考，覆盖消息分层模型、全部顶层字段与别名、4 种推送级别、9 种语义色、7 种标准结构化内容块逐块深度规格、3 种交互动作、HTML 双层安全白名单、`PATCH` / `lite=1` 能力边界及全量混排示例。
 
 ---
 
-## 1. 字段长度与数量上限
+## 1. 协议单一事实源与版本演进
 
-| 字段 / 项目 | 上限 | 字段 / 项目 | 上限 |
-| --- | --- | --- | --- |
-| `channel` / `channel_name` | 48 字 | `max_tags` / `tag_len` | 16 个 / 32 字 |
-| `card_key` | 80 字 | `max_metrics` | 24 项 |
-| `title` / `subtitle` | 300 字 | `metric_key` / `label` / `value` | 48 / 64 / 120 字 |
-| `summary` | 280 字 | `metric_unit` / `delta` | 24 / 32 字 |
-| `body` / `markdown.text` | 200,000 字 | `progress.label` / `status` | 80 / 48 字 |
-| `footer` | 240 字 | `bilingual` 译文 / 原文 | 各 100,000 字 |
-| `thread` | 120 字 | `max_timeline` / `text` | 30 条 / 1,000 字 |
-| `copy` / `action.copy` | 2,000 / 4,000 字 | `max_images` / `caption` | 16 张 / 160 字 |
-| `max_actions` / `action.label` | 8 个 / 48 字 | `html` | 200,000 字 |
+- **运行时自描述契约**：向任意 Poster 服务发起 `GET /api/v1/schema`（免鉴权），即可获取与服务端运行时完全一致的机器可读 JSON 契约（含白名单、上限、别名与端点能力）。
+- **版本演进原则**：`v1` 内仅允许向后兼容的增量扩展（新增可选字段或新块类型，旧客户端静默忽略）；删除块类型、改变字段语义或收紧上限属于破坏性变更，需升级至 `v2`。
 
 ---
 
-## 2. 九种标准语义色（`tone`）与四种推送级别（`level`）
+## 2. 消息数据模型与分层
 
-- **标准语义色**：`accent`、`success`、`warning`、`danger`、`indigo`、`purple`、`teal`、`pink`、`neutral`（非法值静默回落默认值）。
-- **四种推送级别**：
-  - `passive`（别名 `silent`、`low`）：静默投递，不亮屏不响铃；
-  - `active`（别名 `normal`、`info`）：默认常规通知；
-  - `timeSensitive`（别名 `high`、`warning`、`urgent`）：高优通知，可突破 iOS 专注模式；
-  - `critical`（别名 `emergency`、`fatal`）：紧急通知。
+```text
+一条 Poster 推送 (kind: message | live_card)
+├── 顶层标量字段   title / subtitle / summary / body / footer / channel / subchannel / thread / tags / source
+├── 频道元数据     channel_name / channel_icon / channel_color / parent_channel_name / parent_channel_icon / parent_channel_color
+├── 顶层媒体字段   image / images / icon / url / copy / auto_copy
+├── 顶层控制字段   mode / card_key / card_mode / card_state / level / tone / notify / privacy / pinned / is_archive / ttl / delay / schedule_at / delete
+├── blocks[]       7 种标准结构化内容块（按传入顺序任意数量混排）
+├── actions[]      3 种交互动作（与 blocks 平级，最多 8 项）
+├── history{}      metrics 趋势历史采样点（配合实时卡 PATCH 自动累积，最多 24 点）
+└── meta{}         标准元数据（schema_version、source、sound、call 及扩展字段，<= 4KB）
+```
+
+### 常见误解澄清
+1. **7 种是「内容块」，不是「消息类型」**：消息 `kind` 只有 `message`（普通消息）和 `live_card`（实时卡片）两种；撤回通过布尔字段 `delete: true` 控制。
+2. **`kv` 不是第 8 种块**：它是 `metrics` 的兼容别名，入库归一化后统一为 `type: "metrics"`。
+3. **`actions` 不在 `blocks` 中**：交互动作是与 `blocks` 平级的顶层数组；表格通过 `markdown` 或 `html` 块表达。
+
+所有推送入口（`POST /api/v1/push`、`GET/POST /p/<key>/...`、`PUT/PATCH /api/v1/cards/<key>`、定时队列重放）均统一经过服务端归一化引擎清洗入库。
 
 ---
 
-## 3. 七种标准结构化内容块详解
+## 3. 顶层标准字段与常用别名
 
-### 3.1 `metrics`（别名 `kv`）
-- **必填**：`items`（别名 `data`）。
-- **三种输入形态均支持**：
-  1. 对象数组：`[{"key": "cpu", "label": "CPU", "value": "34", "unit": "%", "delta": "-4%", "tone": "success"}]`
-  2. 精简键值字典：`{"92#": "7.45元", "95#": "7.94元"}`
-  3. 嵌套对象字典：`{"cpu": {"label": "CPU", "value": "34", "unit": "%", "tone": "success"}}`
-- **特性**：
-  - 配合顶层 `history[key]`（至少 2 个数字点）自动绘制趋势折线；
-  - 实时卡 `PATCH` 按 `key` 深度合并并触发变化高亮。
+| 标准字段 | 类型 | 上限 / 枚举 | 常用别名 | 归一化与行为说明 |
+| --- | --- | --- | --- | --- |
+| `mode` | `string` | `new` / `upsert` / `patch` | `update_mode` | 默认 `new`；`PUT /cards/<key>` 固定为 `upsert` |
+| `kind` | `string` | `message` / `live_card` | — | `upsert` / `patch` 默认 `live_card`（不计未读、默认静默） |
+| `card_key` | `string` | `<= 80` 安全 slug | `id`, `collapse_key`, `collapseKey` | 同信箱同 `card_key` 原地更新并递增 `revision` |
+| `card_mode` | `string` | `persistent` / `process` | `cardMode` | 默认 `persistent`（常驻监控）；`process` 为过程进度卡，达 100% 或到 `ends_at` 自动流转为 `completed` |
+| `card_state` | `string` | `live` / `paused` / `completed` / `failed` | `cardState` | 卡片状态；超 `stale_after` 自动派生 `stale`；`PATCH` 回 `live` 自动恢复展示 |
+| `state_label` | `string` | `<= 24` 单行 | `stateLabel` | 可选自定义状态短文案（如 `已休市`、`已签收`、`上线成功`） |
+| `stale_after` | `int` | 秒（默认 `0`） | `staleAfter` | 超过该秒数未收到更新时，客户端自动展示「已过期」徽标 |
+| `ends_at` / `ends_in` | `float` / ISO-8601 / `int` | Unix 秒 / 相对秒数 | `endsAt`, `end_at`, `endsIn` | 进度卡计划结束时间；到点自动视为已结束并触发自动隐藏 |
+| `hide_after` | `int` | 秒（`>=0`，`-1` 不自动隐藏） | `hideAfter` | 进度卡结束后的自动隐藏延迟；默认 `0`（结束后立即收纳至「已结束」折叠区） |
+| `channel` | `string` | `<= 48`（支持 `父/子`） | `group` | 默认 `default`；首次出现自动建频道；`ops/prod` 自动解析父子层级 |
+| `subchannel` | `string` | `<= 48` | `sub_channel`, `subcategory`, `sub_category` | 与 `channel` 组合指定子分类（等价于 `channel: "父/子"`） |
+| `channel_name` / `channel_color` | `string` | 名称 `<= 48` / 语义色 | `channelName`, `channelColor` | 自动建频道或回填默认展示名与语义色 |
+| `channel_icon` / `channel_icon_force` | `string` / `bool` | Emoji `<= 16` 或安全图片 URL `<= 512` | `channelIcon`, `channelIconForce` | 推送时设置/更新目标分类图标；已锁定图标默认不覆写，传 `force: true` 可强制覆盖 |
+| `parent_channel_name` / `parent_channel_icon` / `parent_channel_color` | `string` | 同上 | `parentChannelName`, `parentChannelIcon`, `parentChannelColor` | 为自动创建的父频道指定中文名称、图标与主题色 |
+| `thread` | `string` | `<= 120` 单行 | `topic` | 自动剥离前导 `#`，用于话题聚合与通知线程分组 |
+| `tags` | `string[]` | 最多 16 个 × 32 字 | 支持逗号分隔字符串 | 自动剥离前导 `#`、去空白、保序去重 |
+| `title` | `string` | `<= 300` 单行 | — | 缺省且 `body` 首行为 `# 标题` 时自动提取；锁屏缺省回退频道名 |
+| `subtitle` | `string` | `<= 300` 单行 | — | 锁屏自动组合为 `副标题\n摘要` 双行预览 |
+| `summary` | `string` | `<= 280` 单行 | — | 缺省时按 `body → metrics → bilingual → markdown → progress → timeline → [图片]` 自动派生（`<= 140` 字） |
+| `body` | `string` | `<= 200,000` 多行 | `content`, `markdown`（字符串时） | 按 Markdown 渲染，统一 `\n` 换行并剔除 C0 控制字符 |
+| `footer` | `string` | `<= 240` 单行 | — | 显示在详情页最底部的注脚说明 |
+| `level` | `string` | 4 种级别（见 §4） | 见 §4 别名表 | `silent=1` 强制 `passive` |
+| `tone` | `string` | 9 种语义色（见 §4） | `color` | 非法值静默回退 `accent` |
+| `notify` | `bool` | 默认随 `kind` | — | `message` 默认 `true`；实时卡 `patch` 默认 `false`（静默更新），传 `true` 可弹窗提醒 |
+| `image` / `images` | `string` / `string[]` | 最多 16 张 | `blocks[type=gallery]` | 仅放行 `http(s)` 与 `/media/<hash>.<ext>`，跨字段去重；首图自动作为卡片缩略图与锁屏主图 |
+| `icon` | `string` | URL / Emoji | — | 支持公网 HTTPS 图片或 `/media/...`，iOS NSE 自动生成通讯录风格来源头像 |
+| `url` | `string` | `http(s)` | — | 点击通知跳转原文链接 |
+| `copy` / `auto_copy` | `string` / `bool` | `<= 2,000` 字 | `copy_text`, `autoCopy` | 详情页顶部显示复制条；`auto_copy=true` 打开详情自动复制 |
+| `privacy` | `bool` | 默认 `false` | — | `true` 时锁屏脱敏为「私密消息」、禁止下载锁屏附件、不进入小组件与灵动岛 |
+| `pinned` | `bool` | 默认 `false` | — | 置顶展示；iOS 小组件仅取 `pinned && !privacy` 的前 20 张实时卡 |
+| `is_archive` | `bool` | 默认 `true` | `isArchive` | 设为 `false` 时仅下发实时推送、不写入历史消息库 |
+| `ttl` | `int` | 秒 | `ttl_seconds` | 生存时间，到期后服务端自动清理 |
+| `delay` / `schedule_at` | `int` / 时间戳 | 秒 | `scheduleAt` | 持久化延迟/定时投递（服务重启不丢失） |
+| `delete` | `bool` | 默认 `false` | — | 传 `true` 时撤回对应 `card_key` / `id` 消息并下发静默撤回推送 |
+| `devices` | `string[]` | — | `device_keys` | 可选限定推送目标设备 |
+| `source` / `meta` | `string` / `object` | `<= 4KB` | `sender`, `sound`, `call` | 写入标准元数据（`sound` 用于 APNs 自定义提示音） |
 
-### 3.2 `progress`
-- **必填**：`percent`（别名 `value`，`0~100`，自动 clamp；布尔值视为非法并丢弃）。
-- **可选**：`label`、`status`、`tone`。
-- **特性**：唯一会同步渲染到 iOS 桌面小组件（Widget）与灵动岛（Live Activity）的内容块；顶层简写支持直接传数字（如 `"progress": 75`）。
+### 顶层控制实用示例
 
-### 3.3 `bilingual`
-- **必填**：`translation`（别名 `zh`、`target`）与 `original`（别名 `en`、`source`）至少一项非空。
-- **可选**：`lang`（语种标识，如 `"en"`、`"ja"`）。
-- **特性**：iOS 客户端支持一键切换双语对照 / 仅中文 / 仅原文阅读。
+#### 示例 A：验证码（隐私脱敏 + 自动复制 + 5 分钟自动销毁）
 
-### 3.4 `timeline`
-- **必填**：`items`（最多 30 条）。
-- **每项字段**：`time`（数字时间戳 `> 1e9` 自动格式化为 `HH:MM:SS`）、`title`、`text`（别名 `message`、`desc`）、`tone`。
-- **增量追加**：实时卡 `PATCH` 可传顶层 `timeline_append` 前插一条最新事件，超过 30 条自动截断旧记录。
+```bash
+curl -X POST "https://poster.example.com/api/v1/push" \
+  -H "Authorization: Bearer pst_your_push_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "channel": "security",
+    "title": "登录验证码",
+    "subtitle": "生产堡垒机",
+    "body": "您的动态验证码为 **839201**，5 分钟内有效，请勿泄露。",
+    "level": "timeSensitive",
+    "copy": "839201",
+    "auto_copy": true,
+    "privacy": true,
+    "ttl": 300
+  }'
+```
 
-### 3.5 `markdown`
-- **必填**：`text`（别名 `markdown`、`content`）。
-- **支持语法**：标题、粗斜体、删除线、GFM 表格、任务清单、代码块、图片。
-- **注意**：无顶层简写键，必须放进 `blocks` 数组（顶层 `body` 字段本身即按 Markdown 渲染）。
+#### 示例 B：延迟定时投递与中途撤回
 
-### 3.6 `gallery`
-- **必填**：`items` / `images` / `urls` 任一（支持对象数组、URL 字符串数组或逗号分隔字符串）。
-- **可选**：`layout` = `grid`（双列网格，默认）/ `hero`（首图大图 + 其余堆叠）/ `stack`（纵向堆叠并展示图注）。
-- **每项字段**：`url`（别名 `src`）、`caption`（别名 `alt`）。
-- **注意**：仅放行 `http(s)` 与 `/media/<sha256>.<ext>`，自动去重；无顶层简写键。
+```bash
+# 10 分钟后（600 秒）准点投递，指定 card_key 方便撤回
+curl -X POST "https://poster.example.com/api/v1/push" \
+  -H "Authorization: Bearer pst_your_push_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "card_key": "meeting-1500",
+    "channel": "calendar",
+    "title": "架构评审会议提醒",
+    "body": "15:00 开始，请提前准备演示材料。",
+    "delay": 600
+  }'
 
-### 3.7 `html`
-- **必填**：`html`（别名 `content`）。
+# 撤回已发送消息（同步清除锁屏横幅）
+curl -X POST "https://poster.example.com/api/v1/push" \
+  -H "Authorization: Bearer pst_your_push_key" \
+  -H "Content-Type: application/json" \
+  -d '{"card_key": "meeting-1500", "delete": true}'
+```
+
+---
+
+## 4. 四种推送通知级别与九种语义色
+
+### 4.1 四种推送级别（`level`）
+
+| 级别 (`level`) | 含义 | 支持别名 | APNs `interruption-level` / 优先级 / `relevance-score` | 实际行为与免打扰规则 |
+| --- | --- | --- | --- | --- |
+| **`passive`** | 静默收纳 | `silent`、`low` | `passive` / `5` / `0.1` | 不响铃、不弹横幅、不亮屏，仅静默入库（实时卡 `patch` 默认） |
+| **`active`** *(默认)* | 普通推送 | `normal`、`info` | `active` / `10` / `0.5` | 正常提醒；若频道处于**免打扰时段**，后端自动降级为 `passive` |
+| **`timeSensitive`** | 时效性高优 | `timesensitive`、`time_sensitive`、`time-sensitive`、`high`、`warning`、`urgent` | `time-sensitive` / `10` / `0.9` | 穿透专注模式与免打扰时段；收件箱显示「高优」标签 |
+| **`critical`** | 紧急告警 | `emergency`、`fatal` | `critical`（具权限时满音量）否则降级 `time-sensitive` / `10` / `1.0` | 穿透静音与免打扰；收件箱显示「紧急」标签 |
+
+### 4.2 九种标准语义色（`tone`）
+
+`accent`（强调蓝，默认）、`success`（成功绿）、`warning`（警告橙）、`danger`（危险红）、`indigo`（靛蓝）、`purple`（紫）、`teal`（青）、`pink`（粉）、`neutral`（中性灰）。全端自动适配浅色、深色与高对比度模式，传入非法值静默回退 `accent`。
+
+---
+
+## 5. 七种标准结构化内容块（`blocks`）逐块深度规格
+
+`blocks` 按传入顺序保留；空块或未知 `type` 在入库前静默丢弃。
+
+### 5.1 `metrics` 指标卡
+
+- **用途**：展示关键 KPI、价格、监控指标及趋势变化。
+- **必填**：`items`（别名 `data`）；块类型别名 `type: "kv"`。
+- **支持 3 种输入形态**：
+  1. 标准对象数组：`[{"key": "95", "label": "95#汽油", "value": "7.94", "unit": "元", "delta": "+0.09", "tone": "danger"}]`
+  2. 精简键值字典：`{"95": "7.94", "92": "7.45"}`
+  3. 嵌套对象字典：`{"95": {"label": "95#汽油", "value": "7.94", "unit": "元", "delta": "+0.09", "tone": "danger"}}`
+- **上限**：最多 **24** 项；`key` ≤ 48、`label` ≤ 64、`value` ≤ 120、`unit` ≤ 24、`delta` ≤ 32 字。
+- **趋势折线**：配合顶层 `history[key]`（≥ 2 个采样点），iOS 端使用 Swift Charts 绘制折线图；实时卡 `PATCH` 按 `key` 深度合并并高亮跳动变化项。
+
+```bash
+curl -X POST "https://poster.example.com/api/v1/push" \
+  -H "Authorization: Bearer pst_your_push_key" -H "Content-Type: application/json" \
+  -d '{
+    "channel": "monitor",
+    "title": "网关实时性能指标",
+    "blocks": [
+      {
+        "type": "metrics",
+        "items": [
+          {"key": "qps", "label": "峰值 QPS", "value": "12,480", "unit": "req/s", "delta": "+8%", "tone": "success"},
+          {"key": "p99", "label": "P99 延迟", "value": "42", "unit": "ms", "delta": "-5ms", "tone": "accent"}
+        ]
+      }
+    ],
+    "history": {
+      "qps": [10200, 11050, 11800, 12480],
+      "p99": [56, 51, 47, 42]
+    }
+  }'
+```
+
+### 5.2 `progress` 进度条
+
+- **用途**：展示部署、下载、同步、批处理任务的实时完成度。
+- **必填**：`percent`（别名 `value`，也支持顶层简写直接传数字如 `"progress": 75`）。
+- **可选**：`label`（≤ 80 字）、`status`（≤ 48 字）、`tone`。
+- **特性**：`percent` 自动 clamp 到 `0~100`（布尔值视为非法并丢弃）；**7 种块中唯一进入 iOS 桌面小组件与灵动岛的块**。
+
+```bash
+curl -X PUT "https://poster.example.com/api/v1/cards/docker-sync-01" \
+  -H "Authorization: Bearer pst_your_push_key" -H "Content-Type: application/json" \
+  -d '{
+    "channel": "ops",
+    "title": "镜像同步任务",
+    "pinned": true,
+    "summary": "正在同步 registry.example.com/app:v2.4.0",
+    "blocks": [
+      {"type": "progress", "label": "拉取镜像层", "percent": 75, "status": "3/4 层已完成", "tone": "accent"}
+    ]
+  }'
+```
+
+### 5.3 `bilingual` 双语对照
+
+- **用途**：外文社媒、新闻、论文摘要的中英/多语种对照阅读。
+- **必填**：`translation`（别名 `zh`、`target`）与 `original`（别名 `en`、`source`）**至少一个非空**。
+- **可选**：`lang`（语种标识，≤ 16 字，如 `"en"` / `"ja"`）。
+- **上限**：译文与原文各 ≤ 100,000 字；两段皆空时整块丢弃。iOS 客户端支持默认视图切换（双语 / 仅中文 / 仅原文）。
+
+```bash
+curl -X POST "https://poster.example.com/api/v1/push" \
+  -H "Authorization: Bearer pst_your_push_key" -H "Content-Type: application/json" \
+  -d '{
+    "channel": "rss/ai",
+    "title": "新版本推理延迟降低 30%",
+    "subtitle": "技术动态",
+    "blocks": [
+      {
+        "type": "bilingual",
+        "translation": "新版本已全量上线，推理延迟降低 30%，支持长上下文工具调用。",
+        "original": "The new release is now live for all users with 30% lower latency and improved long-context tool use.",
+        "lang": "en"
+      }
+    ],
+    "url": "https://example.com/post/123"
+  }'
+```
+
+### 5.4 `timeline` 时间线
+
+- **用途**：事件流、发布阶段、告警处置记录。
+- **必填**：`items`（数组，最多 **30** 条）。
+- **每项字段**：`time`（≤ 32 字；`> 1e9` 的数字时间戳自动格式化为 `HH:MM:SS`）、`title`（≤ 120 字）、`text`（≤ 1,000 字，别名 `message`/`desc`）、`tone`。
+- **增量前插**：实时卡支持顶层 `timeline_append` 增量**前插**到最前，超出 30 条自动截断旧记录。
+
+```bash
+curl -X POST "https://poster.example.com/api/v1/push" \
+  -H "Authorization: Bearer pst_your_push_key" -H "Content-Type: application/json" \
+  -d '{
+    "channel": "release",
+    "title": "支付服务故障演练记录",
+    "blocks": [
+      {
+        "type": "timeline",
+        "items": [
+          {"time": 1732953600, "title": "流量切回主区", "text": "错误率恢复 0.00%", "tone": "success"},
+          {"time": "16:28:12", "title": "触发熔断降级", "text": "自动切换至备区集群", "tone": "warning"},
+          {"time": "16:25:00", "title": "注入延迟故障", "text": "模拟数据库 RTT +500ms", "tone": "neutral"}
+        ]
+      }
+    ]
+  }'
+```
+
+### 5.5 `markdown` 富文本块
+
+- **用途**：在任意位置插入多段富文本排版（相比固定位置的顶层 `body`，`markdown` 块可出现多次并与其他块穿插）。
+- **必填**：`text`（别名 `markdown`、`content`，≤ 200,000 字）。
+- **支持语法**：H1–H3 标题、粗体/斜体/删除线、GFM 表格、分割线、任务清单 `- [x]`、代码块、`![图注](url)`。
+- **注意**：无顶层简写键，必须放进 `blocks` 数组。
+
+```bash
+curl -X POST "https://poster.example.com/api/v1/push" \
+  -H "Authorization: Bearer pst_your_push_key" -H "Content-Type: application/json" \
+  -d '{
+    "channel": "ops",
+    "title": "每日巡检报告",
+    "blocks": [
+      {
+        "type": "markdown",
+        "text": "### 核心服务状态\n| 服务 | 节点数 | 状态 |\n| --- | --- | --- |\n| API 网关 | 6 | 正常 |\n| SQLite WAL | 1 | 正常 |\n\n### 待办核对\n- [x] 证书有效期 > 30 天\n- [x] 磁盘使用率 < 70%"
+      }
+    ]
+  }'
+```
+
+### 5.6 `gallery` 多图画廊
+
+- **用途**：在正文任意位置插入多图画廊并指定排布方式。
+- **必填**：`items` / `images` / `urls` 任一（支持数组或逗号分隔字符串）。
+- **可选**：`layout` = `grid`（双列网格，默认）/ `hero`（首图大图 + 其余堆叠）/ `stack`（逐张纵向堆叠并展示图注）。
+- **每项字段**：`url`（别名 `src`）、`caption`（别名 `alt`，≤ 160 字）。
+- **上限与策略**：最多 **16** 张；仅放行 `http(s)` 与 `/media/<sha256>.<ext>`，自动去重；点击进入全屏灯箱并离线缓存。无顶层简写键，`PATCH` 更新时须整体传 `blocks`。
+
+```bash
+curl -X POST "https://poster.example.com/api/v1/push" \
+  -H "Authorization: Bearer pst_your_push_key" -H "Content-Type: application/json" \
+  -d '{
+    "channel": "camera",
+    "title": "安防抓拍（3 张）",
+    "blocks": [
+      {
+        "type": "gallery",
+        "layout": "stack",
+        "items": [
+          {"url": "/media/0a1b2c3d.jpg", "caption": "前门摄像头 · 18:02:11"},
+          {"url": "/media/4e5f6a7b.jpg", "caption": "庭院摄像头 · 18:02:14"}
+        ]
+      }
+    ]
+  }'
+```
+
+### 5.7 `html` 安全 HTML 排版块
+
+- **用途**：渲染自定义布局的日报、账单卡片、复杂表格。
+- **必填**：`html`（别名 `content`，≤ 200,000 字）。
 - **可选**：`mode` = `inline`（默认）/ `sandbox`。
-- **顶层简写**：支持顶层 `html` 或 `format: "html"` + `body`，配合 `html_mode`。
-- **安全白名单**：
-  - 彻底剔除 `script`、`iframe`、`object`、`embed`、`svg`、`math`、`template` 等高危标签；
-  - 拦截 `javascript:`、`url(`、`expression(`、`@import` 等危险 CSS；
-  - `sandbox` 模式下额外禁止 `form`/`input`/`button` 及定位劫持属性（`position`/`z-index`/`transform` 等），`<a href>` 与 `<img src>` 仅放行公网 HTTPS。
+- **顶层简写**：支持顶层 `html` 或 `format: "html"` + `body`，配合 `html_mode` 指定模式。
+
+#### 双层安全白名单详解
+
+| 安全维度 | 具体策略 |
+| --- | --- |
+| **`inline` 允许标签** | 61 个安全语义与排版标签：`section`、`div`、`h1-h6`、`p`、`span`、`strong`、`em`、`a`、`img`、`table/thead/tbody/tr/th/td`、`ul/ol/li`、`code/pre`、`blockquote`、`details/summary` 等 |
+| **连内容整块剔除** | `script`、`noscript`、`iframe`、`object`、`embed`、`applet`、`svg`、`math`、`template`、`textarea`、`title`、`head` |
+| **`sandbox` 额外禁止** | `form`、`input`、`button`、`select`、`base`、`meta`、`link` 等交互/劫持标签 |
+| **安全内联 CSS** | 允许 Flex/Grid、间距、边框、圆角、字号、颜色；拦截 `url(`、`expression(`、`javascript:`、`vbscript:`、`@import`、`behavior:` |
+| **`sandbox` 防点击劫持** | 额外剥离 `position`、`inset`、`z-index`、`opacity`、`pointer-events`、`top/left/right/bottom`、`transform`、`filter`、`mask` |
+| **链接与图片策略** | 强制 `rel="noopener noreferrer"`；`sandbox` 下的 `<a href>` 与 `<img src>` 仅放行公网 HTTPS；iOS 端统一在禁用 JS 的 `WKWebView` 中渲染并自动适配深浅色 |
+
+```bash
+curl -X POST "https://poster.example.com/api/v1/push" \
+  -H "Authorization: Bearer pst_your_push_key" -H "Content-Type: application/json" \
+  -d '{
+    "channel": "billing",
+    "title": "月度云资源账单",
+    "blocks": [
+      {
+        "type": "html",
+        "mode": "inline",
+        "html": "<section style=\"display:grid;gap:8px;padding:12px;border-radius:12px\"><h3>月度汇总</h3><p>本月总消费 <strong>¥328.50</strong>，较上月下降 12%。</p></section>"
+      }
+    ]
+  }'
+```
 
 ---
 
-## 4. 顶层简写与 `PATCH` 合并顺序
+## 6. 顶层简写键与 `PATCH` / `lite=1` 能力边界
 
-支持 5 个顶层简写键：`metrics`、`progress`、`bilingual`、`timeline`、`html`。
+`POST /api/v1/push` 与 `PUT / PATCH /api/v1/cards/<key>` 支持 5 个顶层简写键，归一化时自动合并进 `blocks`：
+- `metrics`：若已有 `metrics` 块则按 `key` 合并，否则插入 `blocks` 最前；
+- `progress`：替换已有 `progress` 块（保持位置），否则追加；
+- `bilingual`：去重后追加；
+- `timeline`：替换已有 `timeline` 块，否则追加；
+- `html`（或 `format="html"` + `body`）：追加 `html` 块。
 
-- `POST /api/v1/push` 与 `PUT /api/v1/cards/<key>`：先保留 `blocks`，再合并顶层简写（`metrics` 按 key 合并或插至最前，`progress`/`timeline` 原地替换或追加）。
-- `PATCH /api/v1/cards/<key>`：若传入 `blocks` 则先整体替换，再叠加顶层简写与 `timeline_append`；若更新 `gallery` / `markdown` 请整体传入 `blocks`。
-
----
-
-## 5. 三种标准交互动作（`actions`，最多 8 项）
-
-| `type` | 必填字段 | 可选字段 | 别名与策略 |
+| 端点 | `blocks` 全量支持 | 顶层简写支持 | 边界说明 |
 | --- | --- | --- | --- |
-| `open_url` | `label`、`url` | `tone` | 别名 `type: "url"`、`url → value`；缺省 `type` 视为 `open_url` |
-| `copy` | `label`、`value` | `tone` | 别名 `value → text`；点击一键复制到剪贴板 |
-| `webhook` | `label`、`url` | `method`、`tone` | `method` ∈ `GET`/`POST`（默认 `POST`）；服务端代发并强制公网 SSRF 校验 |
+| `POST /api/v1/push` | 7 种 | 5 种 | `gallery` / `markdown` 必须放进 `blocks` |
+| `PUT /api/v1/cards/<key>` | 7 种 | 5 种 | 固定 `mode=upsert`，覆盖整张卡片 |
+| `PATCH /api/v1/cards/<key>` | 传入时整体替换 | 5 种 + `timeline_append` | 先替换 `blocks`（若传），再叠加简写层：`metrics` 按 key 深度合并、`timeline_append` 前插 |
+| `GET /api/app/messages?lite=1` | 仅 `metrics`（前 3 项）+ `progress` | — | 其余 5 种标记 `truncated=true`，打开详情拉取 `GET /api/app/messages/<id>` |
+
+---
+
+## 7. 三种标准交互动作（`actions`，最多 8 项）
+
+| `type` | 必填 | 可选 | 别名 / 默认值 | URL 与安全策略 |
+| --- | --- | --- | --- | --- |
+| `open_url` | `label`、`url` | `tone` | `type:"url"`、`url→value`；缺省 `type` 视为 `open_url`；`tone` 默认 `neutral` | `http(s)`（iOS 外部打开仅放行 HTTPS） |
+| `copy` | `label`、`value` | `tone` | `value→text`；`value` ≤ 4,000 字 | 点击一键复制到剪贴板 |
+| `webhook` | `label`、`url` | `method`、`tone` | `url→value`；`method` ∈ `GET`/`POST`（默认 `POST`） | **仅公网 `http(s)`**，服务端代发并强制 SSRF + DNS Pinning 校验 |
+
+```json
+"actions": [
+  {"type": "open_url", "label": "打开监控大盘 ↗", "url": "https://grafana.example.com", "tone": "accent"},
+  {"type": "copy", "label": "复制发布单号", "value": "REL-20261214", "tone": "neutral"},
+  {"type": "webhook", "label": "确认放量", "url": "https://ci.example.com/api/promote", "method": "POST", "tone": "success"}
+]
+```
+
+---
+
+## 8. 归一化清洗规则与七块全量混排示例
+
+### 8.1 非法输入静默归一化
+
+```json
+// 请求输入
+{"blocks": [
+  {"type": "kv", "data": {"95": "7.94"}},
+  {"type": "progress", "value": 180},
+  {"type": "bilingual"},
+  {"type": "unknown_block", "text": "ignored"}
+]}
+
+// 后端归一化后入库的 blocks
+[
+  {"type": "metrics", "items": [{"key": "95", "label": "95", "value": "7.94", "unit": "", "delta": "", "tone": "accent"}]},
+  {"type": "progress", "label": "", "percent": 100, "tone": "accent"}
+]
+```
+
+### 8.2 七块全量混排完整示例
+
+```bash
+curl -X POST "https://poster.example.com/api/v1/push" \
+  -H "Authorization: Bearer pst_your_push_key" \
+  -H "Idempotency-Key: release-v2.4.0-daily" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "channel": "ops/release",
+    "parent_channel_name": "运维监控",
+    "channel_name": "灰度发布",
+    "thread": "发布日报",
+    "title": "v2.4.0 灰度日报",
+    "subtitle": "生产集群 us-east-1",
+    "level": "timeSensitive",
+    "tone": "accent",
+    "tags": ["发布", "灰度"],
+    "copy": "v2.4.0-build.18",
+    "blocks": [
+      {"type": "markdown", "text": "### 今日概览\n全部核心节点健康检查通过，详见下方指标。"},
+      {"type": "metrics", "items": [
+        {"key": "qps", "label": "峰值 QPS", "value": "12,480", "unit": "req/s", "delta": "+8%", "tone": "success"},
+        {"key": "err", "label": "错误率", "value": "0.02", "unit": "%", "delta": "-0.01%", "tone": "success"}
+      ]},
+      {"type": "progress", "label": "灰度进度", "percent": 75, "status": "3/4 批次", "tone": "accent"},
+      {"type": "timeline", "items": [
+        {"time": "16:30:00", "title": "第 3 批放量", "text": "75% 流量切换完成", "tone": "success"}
+      ]},
+      {"type": "bilingual", "translation": "灰度验证通过，准备全量。", "original": "Canary verified, ready for 100% rollout.", "lang": "en"},
+      {"type": "gallery", "layout": "hero", "items": [
+        {"url": "https://example.com/dashboard.png", "caption": "实时监控大盘"}
+      ]},
+      {"type": "html", "mode": "inline", "html": "<section style=\"display:grid;gap:8px\"><h4>发布结论</h4><p>各项 SLO 指标均优于基线。</p></section>"}
+    ],
+    "actions": [
+      {"type": "open_url", "label": "查看大盘 ↗", "url": "https://grafana.example.com", "tone": "accent"},
+      {"type": "copy", "label": "复制版本号", "value": "v2.4.0-build.18"},
+      {"type": "webhook", "label": "确认全量发布", "url": "https://ci.example.com/promote", "method": "POST", "tone": "success"}
+    ]
+  }'
+```

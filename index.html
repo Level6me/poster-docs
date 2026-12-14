@@ -667,9 +667,10 @@
         <span>Poster</span>
       </a>
       <div class="nav-links">
+        <a href="./wiki.html">Wiki 文档</a>
         <a href="./push-guide.html">接入指南</a>
         <a href="./blocks-reference.html">内容块</a>
-        <a href="./api-reference.html">API 参考</a>
+        <a href="./api-reference.html">API 手册</a>
       </div>
     </nav>
   </div>
@@ -682,7 +683,7 @@
           Poster 是一套自托管的私有推送与实时数据卡片系统。一条极简短链即可发出通知，一份结构化 JSON 即可渲染指标折线、双语对照、任务进度条与交互按钮；数据留在你自己的服务器，无第三方追踪。
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="./push-guide.html">阅读接入文档</a>
+          <a class="btn btn-primary" href="./wiki.html">进入 Wiki 文档中心</a>
           <button class="btn btn-glass" type="button" id="heroCopyBtn">复制 AI 一行接入提示词</button>
         </div>
         <div class="hero-meta">
@@ -763,30 +764,30 @@
 
     <section class="section">
       <div class="section-head">
-        <h2>完整文档</h2>
-        <p>所有文档均为静态页面，浏览器直接查阅，AI 抓取无任何 JS 渲染障碍。</p>
+        <h2>完整 Wiki 文档（9 篇分页手册）</h2>
+        <p>左侧固定 Wiki 目录、右侧页内大纲、代码块一键复制与上下篇翻页；纯静态 HTML 预渲染，AI 抓取零障碍。</p>
       </div>
       <div class="docs-list">
-        <a class="doc-link" href="./push-guide.html">
+        <a class="doc-link" href="./wiki.html">
           <div>
-            <strong>推送完整接入指南</strong>
-            <span>选型决策、极简短链、标准 JSON、父子频道、实时卡与 Python / Node / Shell / Go 零依赖代码模板。</span>
+            <strong>Wiki 总览与快速上手</strong>
+            <span>全站文档地图、推送选型决策、AI 一行提示词规范与多语言零依赖代码模板。</span>
           </div>
-          <span class="doc-go">查看指南</span>
+          <span class="doc-go">进入 Wiki</span>
         </a>
         <a class="doc-link" href="./blocks-reference.html">
           <div>
-            <strong>结构化内容块深度参考</strong>
-            <span>7 种标准 blocks 与 3 种交互动作的完整字段表、长度上限、归一化规则与 HTML 安全白名单。</span>
+            <strong>协议规范、内容块与实时卡</strong>
+            <span>顶层全字段表、4 级通知、9 种语义色、7 种 blocks 逐块示例、三级频道与实时卡生命周期。</span>
           </div>
-          <span class="doc-go">查看规格</span>
+          <span class="doc-go">查看协议规范</span>
         </a>
-        <a class="doc-link" href="./api-reference.html">
+        <a class="doc-link" href="./architecture.html">
           <div>
-            <strong>推送与辅助 API 参考</strong>
-            <span>全部写入、覆盖、增量刷新、撤回、图片上传、契约探针端点与常见错误码排查。</span>
+            <strong>架构、APNs、安全与部署运维</strong>
+            <span>SQLite WAL / FTS5 模型、APNs 灵动岛与 SSE 机制、SSRF 防护、Docker 与全量环境变量。</span>
           </div>
-          <span class="doc-go">查看手册</span>
+          <span class="doc-go">查看架构与运维</span>
         </a>
       </div>
     </section>
@@ -794,9 +795,11 @@
     <footer>
       <span>Poster · 自托管私有推送与实时数据卡片</span>
       <div class="foot-links">
+        <a href="./wiki.html">Wiki 总览</a>
         <a href="./push-guide.html">接入指南</a>
-        <a href="./blocks-reference.html">内容块参考</a>
+        <a href="./blocks-reference.html">内容块规范</a>
         <a href="./api-reference.html">API 手册</a>
+        <a href="./deployment.html">部署与 FAQ</a>
       </div>
     </footer>
   </main>
