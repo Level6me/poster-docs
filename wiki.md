@@ -7,7 +7,7 @@ next_url: ./push-guide.html
 
 # Poster 技术 Wiki 总览
 
-**Poster** 是一套轻量、自托管的个人推送通知与实时数据卡片系统，围绕原生 **iOS 客户端** 与自有推送协议 **`poster.push.v1`** 构建。单进程 Python + SQLite WAL 架构，零 Redis / MQ 重依赖，支持毫秒级 APNs / SSE 实时触达、iOS 灵动岛后台进度更新、三级频道自动归类与独立密钥多信箱隔离。
+**Poster** 是一套轻量、自托管的个人推送通知与实时数据卡片系统，围绕原生 **iOS 客户端** 与自有推送协议 **`poster.push.v1`** 构建。服务端已在 GitHub 基于 **Apache-2.0** 协议开源（[Level6me/poster](https://github.com/Level6me/poster)），采用单进程 Python + SQLite WAL 架构，零 Redis / MQ 重依赖，支持毫秒级 APNs / SSE 实时触达、iOS 灵动岛后台进度更新、三级频道自动归类与独立密钥多信箱隔离。
 
 ---
 

@@ -7,7 +7,27 @@ prev_url: ./security.html
 
 # 部署运维、环境变量与常见问题 FAQ
 
-本页覆盖 Poster 服务端的 Docker Compose 生产部署、本地 Python 运行、HTTPS 反向代理调优（含 SSE 零缓冲）、SQLite WAL 热备恢复、完整环境变量参考表以及高频故障排查。
+本页覆盖 Poster 开源服务端（[Level6me/poster](https://github.com/Level6me/poster)，Apache-2.0 协议）的一键自动安装、Docker Compose 生产部署、本地 Python 运行、HTTPS 反向代理调优（含 SSE 零缓冲）、SQLite WAL 热备恢复、完整环境变量参考表以及高频故障排查。
+
+---
+
+## 0. 一键部署 / 更新 / 卸载（推荐）
+
+官方维护的全流程部署脚本支持 **Docker Compose（`docker`）**、**Python venv + systemd（`systemd`）**、**uv + systemd（`uv`）**、**PM2（`pm2`）** 四种部署模式，自动生成 `.env` 与高强度随机密码、更新前自动 SQLite 热备并注册全局快捷命令 `poster`：
+
+```bash
+# 一行全新安装（交互自选 Docker / systemd / uv / PM2）
+curl -fsSL https://raw.githubusercontent.com/Level6me/poster/main/deploy.sh | bash -s -- install
+
+# 已安装后一键热备并更新
+poster update
+
+# 查看状态 / 日志 / 备份 / 卸载
+poster status
+poster logs
+poster backup
+poster uninstall
+```
 
 ---
 
