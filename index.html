@@ -590,6 +590,9 @@
 
     .lc-card {
       position: relative;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       gap: 11px;
@@ -676,10 +679,16 @@
     }
 
     .lc-subcard {
+      min-width: 0;
       padding: 10px 12px;
       border-radius: 13px;
       background: var(--subcard);
       border: 1px solid var(--hairline);
+    }
+
+    .lc-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .lc-sec-head {
@@ -1061,6 +1070,7 @@
 
     .lc-json-drawer {
       display: none;
+      max-width: 100%;
       margin: 4px 0 0;
       padding: 12px 13px;
       border-radius: 12px;
@@ -1071,6 +1081,7 @@
       line-height: 1.5;
       max-height: 260px;
       overflow: auto;
+      -webkit-overflow-scrolling: touch;
       white-space: pre-wrap;
       word-break: break-word;
     }
@@ -1281,9 +1292,50 @@
       #demoPreview { min-height: 148px; }
       .pc-metric-val { font-size: 16px; }
       .section { padding: 30px 0; }
+      .showcase-grid { gap: 14px; }
+      .lc-card {
+        padding: 15px 14px 14px;
+        border-radius: 18px;
+        gap: 10px;
+      }
+      .lc-head {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .lc-badges {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .lc-title { font-size: 15px; }
+      .lc-subcard { padding: 9px 10px; }
       .lc-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .lc-two-col { grid-template-columns: 1fr; }
       .lc-node-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lc-hero-kpi { gap: 8px; }
+      .lc-kpi-num { font-size: 20px; }
+      .lc-hero-kpi svg { width: 72px; height: 34px; flex-shrink: 0; }
+      .lc-rings-row { gap: 10px; }
+      .lc-strip-bars { gap: 1.5px; }
+      .lc-strip-bars i { height: 12px; }
+      .lc-steps { font-size: 10px; }
+      .lc-terminal { font-size: 10px; padding: 9px 10px; }
+      .lc-foot {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .lc-foot-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .lc-mini-btn {
+        min-height: 36px;
+        text-align: center;
+      }
+      .lc-json-drawer { font-size: 10.5px; max-height: 220px; }
       .cap-panel {
         padding: 20px 18px;
         border-radius: 18px;
@@ -1319,8 +1371,8 @@
         <span>Poster</span>
       </a>
       <div class="nav-links">
-        <a href="#showcase">实时卡示例</a>
-        <a href="./wiki.html">Wiki 文档</a>
+        <a href="#showcase">示例</a>
+        <a href="./wiki.html">Wiki</a>
         <a href="./push-guide.html">接入指南</a>
         <a class="hide-sm" href="./blocks-reference.html">内容块</a>
         <a class="hide-sm" href="./api-reference.html">API 手册</a>
@@ -1366,8 +1418,8 @@
 
     <section class="section" id="showcase">
       <div class="section-head">
-        <h2>真实场景实时卡画廊（Blocks v2 原生仪表盘）</h2>
-        <p>以下 4 张卡片均由标准 <code>poster.push.v1</code> JSON 在 iOS 原生渲染（数据已完全脱敏），覆盖运维监控、金融量化、AI 算力与 CI/CD 场景；点击「查看 JSON」或「复制 curl」即可在你的自托管实例一键复现。</p>
+        <h2>实时卡示例</h2>
+        <p>运维、金融、AI 与发布流水线示例，展开可查看 JSON 或复制推送命令。</p>
       </div>
 
       <div class="showcase-grid">
@@ -1375,12 +1427,12 @@
         <article class="lc-card" data-showcase="ops">
           <div class="lc-head">
             <div class="lc-title-group">
-              <h3 class="lc-title">prod-ap-01.example.com · 生产主机</h3>
-              <p class="lc-sub">Debian 12 · Intel Xeon 2C / 4 GB · 可折叠分区仪表盘</p>
+              <h3 class="lc-title">prod-ap-01.example.com</h3>
+              <p class="lc-sub">Debian 12 · Intel Xeon 2C / 4 GB</p>
             </div>
             <div class="lc-badges">
               <span class="lc-state live"><i></i>在线</span>
-              <span class="lc-ch-pill">🖥️ 运维 / Linux 主机</span>
+              <span class="lc-ch-pill">🖥️ 运维 / Linux</span>
             </div>
           </div>
 
@@ -1410,7 +1462,7 @@
             </svg>
           </div>
 
-          <div class="lc-subcard">
+          <div class="lc-subcard lc-table-wrap">
             <table class="lc-table" aria-label="磁盘挂载点">
               <thead>
                 <tr><th>挂载点</th><th>文件系统</th><th class="r">已用</th><th class="r">占比</th></tr>
@@ -1465,18 +1517,18 @@
         <article class="lc-card" data-showcase="finance">
           <div class="lc-head">
             <div class="lc-title-group">
-              <h3 class="lc-title">多资产量化组合 · 实时看板</h3>
-              <p class="lc-sub">美股科技 · 黄金现货 · 长期国债 · 现金管理</p>
+              <h3 class="lc-title">多资产组合看板</h3>
+              <p class="lc-sub">美股 · 黄金 · 长期国债 · 现金</p>
             </div>
             <div class="lc-badges">
               <span class="lc-state live"><i></i>交易中</span>
-              <span class="lc-ch-pill">📈 金融 / 实时行情</span>
+              <span class="lc-ch-pill">📈 金融 / 行情</span>
             </div>
           </div>
 
           <div class="lc-subcard lc-hero-kpi">
             <div>
-              <div class="lc-stat-label">组合模拟总净值（CNY）</div>
+              <div class="lc-stat-label">组合净值（CNY）</div>
               <div class="lc-kpi-num">¥1,284,650</div>
               <div class="lc-kpi-row">
                 <span class="pc-delta up">+2.36% (+¥29,610)</span>
@@ -1533,12 +1585,12 @@
         <article class="lc-card" data-showcase="ai">
           <div class="lc-head">
             <div class="lc-title-group">
-              <h3 class="lc-title">8×GPU 推理集群实时状态</h3>
-              <p class="lc-sub">vLLM · FP8 量化 · 平均首字延迟 380ms</p>
+              <h3 class="lc-title">8×GPU 推理集群</h3>
+              <p class="lc-sub">vLLM · FP8 · 首字延迟 380ms</p>
             </div>
             <div class="lc-badges">
               <span class="lc-state purple"><i></i>推理中</span>
-              <span class="lc-ch-pill">🤖 AI / GPU 集群</span>
+              <span class="lc-ch-pill">🤖 AI / GPU</span>
             </div>
           </div>
 
@@ -1609,12 +1661,12 @@
         <article class="lc-card" data-showcase="devops">
           <div class="lc-head">
             <div class="lc-title-group">
-              <h3 class="lc-title">app-core v2.4.0 生产滚动发布</h3>
-              <p class="lc-sub">commit a8c4e12 · 进度型卡片（自动同步灵动岛）</p>
+              <h3 class="lc-title">app-core v2.4.0 发布</h3>
+              <p class="lc-sub">commit a8c4e12 · 3/4 实例就绪</p>
             </div>
             <div class="lc-badges">
               <span class="lc-state proc"><i></i>灰度 75%</span>
-              <span class="lc-ch-pill">🚀 研发 / 发布流水线</span>
+              <span class="lc-ch-pill">🚀 研发 / CI</span>
             </div>
           </div>
 
