@@ -16,7 +16,7 @@ next_url: ./push-guide.html
 将下面这行提示词发给任意 AI 编程助手（可在末尾补充你的具体推送要求）：
 
 ```text
-请先完整阅读 https://level6me.github.io/poster-docs/push-guide.html 及同站 Wiki 文档，按规范结合本项目需求接入 Poster 推送与实时卡片。
+请先完整阅读 https://poster.level6.me/push-guide.html 及同站 Wiki 文档，按规范结合本项目需求接入 Poster 推送与实时卡片。
 ```
 
 ---

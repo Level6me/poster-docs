@@ -1,5 +1,6 @@
 title: Poster 文档中心
 description: Poster 自托管私有推送与实时数据卡片系统完整技术 Wiki。
+url: "https://poster.level6.me"
 markdown: kramdown
 kramdown:
   input: GFM
