@@ -26,6 +26,11 @@
       --warning: #f59e0b;
       --danger: #ef4444;
       --danger-soft: rgba(239, 68, 68, 0.12);
+      --indigo: #6366f1;
+      --purple: #8b5cf6;
+      --teal: #14b8a6;
+      --pink: #ec4899;
+      --subcard: rgba(148, 163, 184, 0.085);
       --code-bg: #0f172a;
       --code-text: #e2e8f0;
       --shadow-lg: 0 24px 60px -18px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
@@ -51,6 +56,7 @@
         --accent-soft: rgba(10, 132, 255, 0.18);
         --code-bg: #050810;
         --code-text: #dbeafe;
+        --subcard: rgba(255, 255, 255, 0.045);
         --shadow-lg: 0 28px 70px -18px rgba(0, 0, 0, 0.55);
         --shadow-sm: 0 10px 28px -12px rgba(0, 0, 0, 0.4);
       }
@@ -574,6 +580,503 @@
       text-wrap: balance;
     }
 
+    /* Live Card Industry Showcase */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .lc-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding: 18px 18px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-strong);
+      backdrop-filter: blur(24px) saturate(175%);
+      -webkit-backdrop-filter: blur(24px) saturate(175%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .lc-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .lc-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lc-title-group { min-width: 0; }
+
+    .lc-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 740;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .lc-sub {
+      margin: 2px 0 0;
+      font-size: 12.2px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .lc-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .lc-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .lc-state.live { background: var(--success-soft); color: var(--success); }
+    .lc-state.proc { background: var(--accent-soft); color: var(--accent); }
+    .lc-state.purple { background: rgba(139, 92, 246, 0.15); color: var(--purple); }
+
+    .lc-state i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .lc-ch-pill {
+      font-size: 10.8px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--subcard);
+      color: var(--text-secondary);
+      border: 1px solid var(--hairline);
+      white-space: nowrap;
+    }
+
+    .lc-subcard {
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--subcard);
+      border: 1px solid var(--hairline);
+    }
+
+    .lc-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 2px 0 -4px;
+      color: var(--text);
+    }
+
+    .lc-sec-head span:first-child {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lc-sec-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .lc-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .lc-stat-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .lc-stat-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .lc-stat-val {
+      font-size: 13px;
+      font-weight: 720;
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    .lc-rings-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lc-rings-stats {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+    }
+
+    .lc-dot-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .lc-dot-label i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .lc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.8px;
+    }
+
+    .lc-table th {
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0 4px 6px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .lc-table td {
+      padding: 6px 4px 2px;
+      vertical-align: middle;
+    }
+
+    .lc-table .mono {
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11.2px;
+    }
+
+    .lc-table .r { text-align: right; }
+
+    .lc-mini-bar {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .lc-mini-bar > i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .lc-chart-top {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .lc-hero-kpi {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lc-kpi-num {
+      font-size: 24px;
+      font-weight: 780;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .lc-kpi-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .lc-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .lc-stack-bar {
+      display: flex;
+      gap: 2px;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 7px 0 8px;
+    }
+
+    .lc-stack-bar > i {
+      display: block;
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .lc-legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 10px;
+      font-size: 11px;
+    }
+
+    .lc-legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .lc-node-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .lc-node {
+      padding: 6px 7px;
+      border-radius: 9px;
+      background: var(--glass);
+      border: 1px solid var(--hairline);
+    }
+
+    .lc-node-name {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 650;
+    }
+
+    .lc-node-name i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .lc-node-val {
+      font-size: 12px;
+      font-weight: 750;
+      margin-top: 2px;
+    }
+
+    .lc-node-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .lc-rank-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .lc-rank-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 9px;
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 11.8px;
+    }
+
+    .lc-rank-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: 8px;
+      opacity: 0.16;
+      pointer-events: none;
+    }
+
+    .lc-rank-row span { position: relative; z-index: 1; }
+    .lc-rank-row strong { position: relative; z-index: 1; font-size: 11.8px; }
+
+    .lc-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      text-align: center;
+      font-size: 10.5px;
+    }
+
+    .lc-step-dot {
+      width: 20px;
+      height: 20px;
+      margin: 0 auto 4px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .lc-step-dot.done { background: var(--success-soft); color: var(--success); }
+    .lc-step-dot.active { background: var(--accent-soft); color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .lc-step-dot.pending { background: var(--subcard); color: var(--text-muted); }
+
+    .lc-strip-bars {
+      display: grid;
+      grid-template-columns: repeat(20, minmax(0, 1fr));
+      gap: 2.5px;
+      margin-top: 6px;
+    }
+
+    .lc-strip-bars i {
+      display: block;
+      height: 15px;
+      border-radius: 2.5px;
+      background: var(--success);
+    }
+
+    .lc-strip-bars i.warn { background: var(--warning); }
+
+    .lc-terminal {
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: #0d1117;
+      color: #e6edf3;
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 10.6px;
+      line-height: 1.55;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .lc-term-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 10px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .lc-term-head i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+    }
+
+    .lc-term-line {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lc-term-ts { color: rgba(255, 255, 255, 0.42); margin-right: 5px; }
+    .lc-term-lv { color: #34d399; font-weight: 700; margin-right: 5px; }
+
+    .lc-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--hairline);
+      flex-wrap: wrap;
+    }
+
+    .lc-block-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .lc-block-tags code {
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--subcard);
+      color: var(--text-secondary);
+      border: 1px solid var(--hairline);
+    }
+
+    .lc-foot-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .lc-mini-btn {
+      border: 1px solid var(--hairline);
+      background: var(--glass);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lc-mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .lc-json-drawer {
+      display: none;
+      margin: 4px 0 0;
+      padding: 12px 13px;
+      border-radius: 12px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11.2px;
+      line-height: 1.5;
+      max-height: 260px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .lc-json-drawer.is-open { display: block; }
+
     /* Capabilities Asymmetric Grid */
     .cap-grid {
       display: grid;
@@ -734,6 +1237,7 @@
       .hero-copy { padding-top: 0; }
       .stage { min-height: 430px; }
       .span-7, .span-5, .span-6 { grid-column: span 12; }
+      .showcase-grid { grid-template-columns: 1fr; }
       .docs-list { grid-template-columns: 1fr; }
       .ai-prompt-row { flex-direction: column; }
     }
@@ -777,6 +1281,9 @@
       #demoPreview { min-height: 148px; }
       .pc-metric-val { font-size: 16px; }
       .section { padding: 30px 0; }
+      .lc-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lc-two-col { grid-template-columns: 1fr; }
+      .lc-node-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .cap-panel {
         padding: 20px 18px;
         border-radius: 18px;
@@ -812,6 +1319,7 @@
         <span>Poster</span>
       </a>
       <div class="nav-links">
+        <a href="#showcase">实时卡示例</a>
         <a href="./wiki.html">Wiki 文档</a>
         <a href="./push-guide.html">接入指南</a>
         <a class="hide-sm" href="./blocks-reference.html">内容块</a>
@@ -853,6 +1361,304 @@
           <span id="demoHint">POST /api/v1/push</span>
         </div>
         <div class="stage-swap" id="demoPreview"></div>
+      </div>
+    </section>
+
+    <section class="section" id="showcase">
+      <div class="section-head">
+        <h2>真实场景实时卡画廊（Blocks v2 原生仪表盘）</h2>
+        <p>以下 4 张卡片均由标准 <code>poster.push.v1</code> JSON 在 iOS 原生渲染（数据已完全脱敏），覆盖运维监控、金融量化、AI 算力与 CI/CD 场景；点击「查看 JSON」或「复制 curl」即可在你的自托管实例一键复现。</p>
+      </div>
+
+      <div class="showcase-grid">
+        <!-- 1. 服务器与运维 -->
+        <article class="lc-card" data-showcase="ops">
+          <div class="lc-head">
+            <div class="lc-title-group">
+              <h3 class="lc-title">prod-ap-01.example.com · 生产主机</h3>
+              <p class="lc-sub">Debian 12 · Intel Xeon 2C / 4 GB · 可折叠分区仪表盘</p>
+            </div>
+            <div class="lc-badges">
+              <span class="lc-state live"><i></i>在线</span>
+              <span class="lc-ch-pill">🖥️ 运维 / Linux 主机</span>
+            </div>
+          </div>
+
+          <div class="lc-subcard lc-stat-grid">
+            <div><div class="lc-stat-label">1分钟负载</div><div class="lc-stat-val" style="color:var(--success)">0.20</div></div>
+            <div><div class="lc-stat-label">5分钟负载</div><div class="lc-stat-val" style="color:var(--success)">0.22</div></div>
+            <div><div class="lc-stat-label">15分钟负载</div><div class="lc-stat-val" style="color:var(--success)">0.19</div></div>
+            <div><div class="lc-stat-label">开机时长</div><div class="lc-stat-val" style="color:var(--accent)">55天 14时</div></div>
+          </div>
+
+          <div class="lc-sec-head">
+            <span>⚙️ CPU · Intel Xeon</span>
+            <span class="lc-sec-badge">2 Core</span>
+          </div>
+          <div class="lc-subcard lc-rings-row">
+            <div class="lc-rings-stats">
+              <div><div class="lc-dot-label"><i style="background:var(--warning)"></i>系统</div><div class="lc-stat-val">7.4%</div></div>
+              <div><div class="lc-dot-label"><i style="background:var(--danger)"></i>用户</div><div class="lc-stat-val">5.7%</div></div>
+              <div><div class="lc-dot-label"><i style="background:var(--success)"></i>I/O 等待</div><div class="lc-stat-val">2.8%</div></div>
+              <div><div class="lc-dot-label"><i style="background:var(--text-muted)"></i>idle</div><div class="lc-stat-val">83.8%</div></div>
+            </div>
+            <svg width="64" height="64" viewBox="0 0 64 64" aria-label="CPU 占用 16%">
+              <circle cx="32" cy="32" r="24" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="6.5"/>
+              <circle cx="32" cy="32" r="24" fill="none" stroke="#10b981" stroke-width="6.5" stroke-dasharray="24.1 150.8" stroke-linecap="round" transform="rotate(-90 32 32)"/>
+              <text x="32" y="31" text-anchor="middle" fill="currentColor" font-size="12" font-weight="750">16%</text>
+              <text x="32" y="42" text-anchor="middle" fill="#64748b" font-size="9">2 C</text>
+            </svg>
+          </div>
+
+          <div class="lc-subcard">
+            <table class="lc-table" aria-label="磁盘挂载点">
+              <thead>
+                <tr><th>挂载点</th><th>文件系统</th><th class="r">已用</th><th class="r">占比</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">/dev/sda2</td>
+                  <td style="color:var(--text-muted)">ext4</td>
+                  <td class="r">9.0 / 21G</td>
+                  <td class="r" style="width:68px"><strong style="color:var(--success)">44%</strong><div class="lc-mini-bar"><i style="width:44%;background:var(--success)"></i></div></td>
+                </tr>
+                <tr>
+                  <td class="mono">/data</td>
+                  <td style="color:var(--text-muted)">xfs</td>
+                  <td class="r">68 / 100G</td>
+                  <td class="r" style="width:68px"><strong style="color:var(--warning)">68%</strong><div class="lc-mini-bar"><i style="width:68%;background:var(--warning)"></i></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="lc-subcard">
+            <div class="lc-chart-top">
+              <span style="color:var(--success)">● ↑ UP 6.7 KB/s</span>
+              <span style="color:var(--accent)">● ↓ DOWN 5.5 KB/s</span>
+            </div>
+            <svg viewBox="0 0 320 68" width="100%" height="68" preserveAspectRatio="none" aria-label="eth0 实时流量双线面积图">
+              <defs>
+                <linearGradient id="gUp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.28"/><stop offset="100%" stop-color="#10b981" stop-opacity="0.01"/></linearGradient>
+                <linearGradient id="gDown" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#007aff" stop-opacity="0.22"/><stop offset="100%" stop-color="#007aff" stop-opacity="0.01"/></linearGradient>
+              </defs>
+              <line x1="0" y1="22" x2="320" y2="22" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3 3"/>
+              <line x1="0" y1="45" x2="320" y2="45" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3 3"/>
+              <path d="M0 56 L30 52 L60 54 L90 47 L120 49 L150 35 L180 18 L210 31 L240 40 L270 21 L295 8 L320 14 L320 68 L0 68 Z" fill="url(#gUp)"/>
+              <path d="M0 56 L30 52 L60 54 L90 47 L120 49 L150 35 L180 18 L210 31 L240 40 L270 21 L295 8 L320 14" fill="none" stroke="#10b981" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M0 60 L30 57 L60 55 L90 52 L120 49 L150 45 L180 39 L210 34 L240 41 L270 30 L295 23 L320 21 L320 68 L0 68 Z" fill="url(#gDown)"/>
+              <path d="M0 60 L30 57 L60 55 L90 52 L120 49 L150 45 L180 39 L210 34 L240 41 L270 30 L295 23 L320 21" fill="none" stroke="#007aff" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <div class="lc-foot">
+            <div class="lc-block-tags"><code>stat_grid</code><code>section</code><code>rings</code><code>table</code><code>chart</code></div>
+            <div class="lc-foot-actions">
+              <button class="lc-mini-btn" type="button" data-toggle-json="ops">查看 JSON</button>
+              <button class="lc-mini-btn" type="button" data-copy-curl="ops">复制 curl</button>
+            </div>
+          </div>
+          <pre class="lc-json-drawer" id="json-ops"></pre>
+        </article>
+
+        <!-- 2. 金融与量化 -->
+        <article class="lc-card" data-showcase="finance">
+          <div class="lc-head">
+            <div class="lc-title-group">
+              <h3 class="lc-title">多资产量化组合 · 实时看板</h3>
+              <p class="lc-sub">美股科技 · 黄金现货 · 长期国债 · 现金管理</p>
+            </div>
+            <div class="lc-badges">
+              <span class="lc-state live"><i></i>交易中</span>
+              <span class="lc-ch-pill">📈 金融 / 实时行情</span>
+            </div>
+          </div>
+
+          <div class="lc-subcard lc-hero-kpi">
+            <div>
+              <div class="lc-stat-label">组合模拟总净值（CNY）</div>
+              <div class="lc-kpi-num">¥1,284,650</div>
+              <div class="lc-kpi-row">
+                <span class="pc-delta up">+2.36% (+¥29,610)</span>
+                <span class="lc-sec-badge" style="background:var(--success-soft);color:var(--success)">夏普 2.41</span>
+              </div>
+            </div>
+            <svg width="96" height="42" viewBox="0 0 96 42" aria-label="净值走势火花线">
+              <path d="M2 35 L14 31 L26 33 L38 27 L50 22 L62 24 L74 14 L84 9 L94 5" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="94" cy="5" r="3" fill="#10b981"/>
+            </svg>
+          </div>
+
+          <div class="lc-two-col">
+            <div class="lc-subcard">
+              <div class="lc-stat-label">伦敦金 XAU/USD</div>
+              <div class="lc-stat-val" style="font-size:18px;margin-top:4px">2,742.8 <span style="font-size:11px;color:var(--text-muted);font-weight:500">$/oz</span></div>
+              <div style="margin-top:6px"><span class="pc-delta up" style="background:rgba(245,158,11,0.15);color:var(--warning)">+1.18%</span></div>
+            </div>
+            <div class="lc-subcard" style="display:flex;align-items:center;gap:10px">
+              <svg width="54" height="54" viewBox="0 0 54 54" aria-label="仓位配置环">
+                <circle cx="27" cy="27" r="20" fill="none" stroke="#007aff" stroke-width="7.5" stroke-dasharray="52.8 125.7" transform="rotate(-90 27 27)"/>
+                <circle cx="27" cy="27" r="20" fill="none" stroke="#f59e0b" stroke-width="7.5" stroke-dasharray="35.2 125.7" stroke-dashoffset="-53.5" transform="rotate(-90 27 27)"/>
+                <circle cx="27" cy="27" r="20" fill="none" stroke="#10b981" stroke-width="7.5" stroke-dasharray="27.6 125.7" stroke-dashoffset="-89.4" transform="rotate(-90 27 27)"/>
+                <text x="27" y="30" text-anchor="middle" fill="currentColor" font-size="11" font-weight="750">92%</text>
+              </svg>
+              <div style="font-size:11px;line-height:1.55">
+                <div class="lc-dot-label"><i style="background:var(--accent)"></i>美股 42%</div>
+                <div class="lc-dot-label"><i style="background:var(--warning)"></i>黄金 28%</div>
+                <div class="lc-dot-label"><i style="background:var(--success)"></i>国债 22%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lc-subcard">
+            <div style="font-size:11.5px;font-weight:700;margin-bottom:7px">今日盈亏贡献 Top 3</div>
+            <div class="lc-rank-list">
+              <div class="lc-rank-row"><i class="lc-rank-fill" style="width:100%;background:var(--success)"></i><span>半导体科技 ETF</span><strong style="color:var(--success)">+¥12,800</strong></div>
+              <div class="lc-rank-row"><i class="lc-rank-fill" style="width:66%;background:var(--warning)"></i><span>现货黄金 ETF</span><strong style="color:var(--warning)">+¥8,450</strong></div>
+              <div class="lc-rank-row"><i class="lc-rank-fill" style="width:40%;background:var(--accent)"></i><span>长期国债组合</span><strong style="color:var(--accent)">+¥5,120</strong></div>
+            </div>
+          </div>
+
+          <div class="lc-foot">
+            <div class="lc-block-tags"><code>hero_kpi</code><code>row</code><code>donut</code><code>chart</code><code>rank_bars</code></div>
+            <div class="lc-foot-actions">
+              <button class="lc-mini-btn" type="button" data-toggle-json="finance">查看 JSON</button>
+              <button class="lc-mini-btn" type="button" data-copy-curl="finance">复制 curl</button>
+            </div>
+          </div>
+          <pre class="lc-json-drawer" id="json-finance"></pre>
+        </article>
+
+        <!-- 3. AI 与算力训练 -->
+        <article class="lc-card" data-showcase="ai">
+          <div class="lc-head">
+            <div class="lc-title-group">
+              <h3 class="lc-title">8×GPU 推理集群实时状态</h3>
+              <p class="lc-sub">vLLM · FP8 量化 · 平均首字延迟 380ms</p>
+            </div>
+            <div class="lc-badges">
+              <span class="lc-state purple"><i></i>推理中</span>
+              <span class="lc-ch-pill">🤖 AI / GPU 集群</span>
+            </div>
+          </div>
+
+          <div class="lc-two-col">
+            <div class="lc-subcard" style="text-align:center">
+              <div class="lc-stat-label">集群平均温度</div>
+              <svg width="112" height="62" viewBox="0 0 112 62" style="display:block;margin:4px auto 0" aria-label="GPU 温度 67°C">
+                <path d="M14 54 A42 42 0 0 1 98 54" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="8" stroke-linecap="round"/>
+                <path d="M14 54 A42 42 0 0 1 78 19" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round"/>
+                <text x="56" y="48" text-anchor="middle" fill="currentColor" font-size="16" font-weight="780">67°C</text>
+              </svg>
+            </div>
+            <div class="lc-subcard" style="display:flex;align-items:center;gap:10px">
+              <svg width="58" height="58" viewBox="0 0 58 58" aria-label="显存占用 78%">
+                <circle cx="29" cy="29" r="22" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="6.5"/>
+                <circle cx="29" cy="29" r="22" fill="none" stroke="#8b5cf6" stroke-width="6.5" stroke-dasharray="107.8 138.2" stroke-linecap="round" transform="rotate(-90 29 29)"/>
+                <text x="29" y="32" text-anchor="middle" fill="currentColor" font-size="12" font-weight="750">78%</text>
+              </svg>
+              <div>
+                <div class="lc-stat-label">吞吐量</div>
+                <div class="lc-stat-val" style="color:var(--accent)">1,420 tok/s</div>
+                <div class="lc-stat-label" style="margin-top:4px">并发 64 req</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lc-subcard">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:650">
+              <span>HBM3 显存构成（640 GB）</span>
+              <span style="color:var(--text-muted)">500 / 640 GB</span>
+            </div>
+            <div class="lc-stack-bar">
+              <i style="width:43.8%;background:var(--indigo)"></i>
+              <i style="width:27.5%;background:var(--purple)"></i>
+              <i style="width:6.9%;background:var(--warning)"></i>
+              <i style="width:21.8%;background:rgba(148,163,184,0.35)"></i>
+            </div>
+            <div class="lc-legend-grid">
+              <div class="lc-legend-item"><span class="lc-dot-label"><i style="background:var(--indigo)"></i>模型权重</span><strong>280G</strong></div>
+              <div class="lc-legend-item"><span class="lc-dot-label"><i style="background:var(--purple)"></i>KV Cache</span><strong>176G</strong></div>
+              <div class="lc-legend-item"><span class="lc-dot-label"><i style="background:var(--warning)"></i>激活值</span><strong>44G</strong></div>
+              <div class="lc-legend-item"><span class="lc-dot-label"><i style="background:var(--text-muted)"></i>空闲</span><strong>140G</strong></div>
+            </div>
+          </div>
+
+          <div class="lc-subcard lc-node-grid">
+            <div class="lc-node"><div class="lc-node-name"><i style="background:var(--success)"></i>GPU 0</div><div class="lc-node-val">94%</div><div class="lc-node-sub">68°C</div></div>
+            <div class="lc-node"><div class="lc-node-name"><i style="background:var(--success)"></i>GPU 1</div><div class="lc-node-val">91%</div><div class="lc-node-sub">66°C</div></div>
+            <div class="lc-node"><div class="lc-node-name"><i style="background:var(--success)"></i>GPU 2</div><div class="lc-node-val">89%</div><div class="lc-node-sub">65°C</div></div>
+            <div class="lc-node" style="border-color:rgba(245,158,11,0.45)"><div class="lc-node-name"><i style="background:var(--warning)"></i>GPU 3</div><div class="lc-node-val">98%</div><div class="lc-node-sub" style="color:var(--warning)">76°C</div></div>
+            <div class="lc-node"><div class="lc-node-name"><i style="background:var(--success)"></i>GPU 4</div><div class="lc-node-val">87%</div><div class="lc-node-sub">64°C</div></div>
+            <div class="lc-node"><div class="lc-node-name"><i style="background:var(--success)"></i>GPU 5</div><div class="lc-node-val">90%</div><div class="lc-node-sub">67°C</div></div>
+            <div class="lc-node"><div class="lc-node-name"><i style="background:var(--success)"></i>GPU 6</div><div class="lc-node-val">88%</div><div class="lc-node-sub">66°C</div></div>
+            <div class="lc-node"><div class="lc-node-name"><i style="background:var(--success)"></i>GPU 7</div><div class="lc-node-val">92%</div><div class="lc-node-sub">68°C</div></div>
+          </div>
+
+          <div class="lc-foot">
+            <div class="lc-block-tags"><code>row</code><code>gauge</code><code>rings</code><code>bar_stack</code><code>node_grid</code></div>
+            <div class="lc-foot-actions">
+              <button class="lc-mini-btn" type="button" data-toggle-json="ai">查看 JSON</button>
+              <button class="lc-mini-btn" type="button" data-copy-curl="ai">复制 curl</button>
+            </div>
+          </div>
+          <pre class="lc-json-drawer" id="json-ai"></pre>
+        </article>
+
+        <!-- 4. 研发与 CI/CD -->
+        <article class="lc-card" data-showcase="devops">
+          <div class="lc-head">
+            <div class="lc-title-group">
+              <h3 class="lc-title">app-core v2.4.0 生产滚动发布</h3>
+              <p class="lc-sub">commit a8c4e12 · 进度型卡片（自动同步灵动岛）</p>
+            </div>
+            <div class="lc-badges">
+              <span class="lc-state proc"><i></i>灰度 75%</span>
+              <span class="lc-ch-pill">🚀 研发 / 发布流水线</span>
+            </div>
+          </div>
+
+          <div class="lc-subcard lc-steps">
+            <div><div class="lc-step-dot done">✓</div><span>单测 154</span></div>
+            <div><div class="lc-step-dot done">✓</div><span>构建镜像</span></div>
+            <div><div class="lc-step-dot active">●</div><strong style="color:var(--accent)">灰度 75%</strong></div>
+            <div><div class="lc-step-dot pending">○</div><span style="color:var(--text-muted)">全量放量</span></div>
+          </div>
+
+          <div class="lc-subcard">
+            <div class="pc-progress-top" style="font-size:12px;margin-bottom:6px">
+              <span>实例滚动进度</span>
+              <span style="color:var(--accent)">3/4 Pod Ready · 75%</span>
+            </div>
+            <div class="pc-bar"><i style="width:75%"></i></div>
+          </div>
+
+          <div class="lc-subcard">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:650">
+              <span>金丝雀健康探测（近 20 分钟）</span>
+              <span style="color:var(--success)">100% · 14ms</span>
+            </div>
+            <div class="lc-strip-bars" aria-label="20 格绿色健康状态条">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+
+          <div class="lc-terminal">
+            <div class="lc-term-head"><i></i>deploy-prod.log</div>
+            <div class="lc-term-line"><span class="lc-term-ts">14:12:11</span><span class="lc-term-lv">INF</span>docker build app-core:2.4.0 succeeded (1.2s)</div>
+            <div class="lc-term-line"><span class="lc-term-ts">14:13:05</span><span class="lc-term-lv">INF</span>healthcheck GET /health -&gt; 200 ok (14ms)</div>
+            <div class="lc-term-line"><span class="lc-term-ts">14:14:20</span><span class="lc-term-lv">INF</span>canary traffic shifted to 75%, error_rate=0.00%</div>
+          </div>
+
+          <div class="lc-foot">
+            <div class="lc-block-tags"><code>steps</code><code>progress</code><code>status_strip</code><code>countdown</code><code>log_tail</code></div>
+            <div class="lc-foot-actions">
+              <button class="lc-mini-btn" type="button" data-toggle-json="devops">查看 JSON</button>
+              <button class="lc-mini-btn" type="button" data-copy-curl="devops">复制 curl</button>
+            </div>
+          </div>
+          <pre class="lc-json-drawer" id="json-devops"></pre>
+        </article>
       </div>
     </section>
 
@@ -1224,6 +2030,280 @@
       }
       wireCopy(document.getElementById("heroCopyBtn"), "复制 AI 一行接入提示词");
       wireCopy(document.getElementById("copyPromptBtn"), "复制提示词");
+
+      // 行业实时卡示例（全量脱敏：仅使用 example.com 与环境变量占位符）
+      const showcasePayloads = {
+        ops: {
+          kind: "live_card",
+          mode: "upsert",
+          card_key: "prod-ap-01-status",
+          card_mode: "persistent",
+          card_state: "live",
+          state_label: "在线",
+          pinned: true,
+          channel: "ops/linux",
+          channel_name: "Linux 主机监控",
+          title: "prod-ap-01.example.com · 生产主机",
+          subtitle: "Debian 12 · Intel Xeon 2C / 4 GB",
+          blocks: [
+            {
+              type: "stat_grid",
+              id: "srv-load",
+              columns: 4,
+              items: [
+                { label: "1分钟", value: "0.20", tone: "success" },
+                { label: "5分钟", value: "0.22", tone: "success" },
+                { label: "15分钟", value: "0.19", tone: "success" },
+                { label: "开机时长", value: "55天 14时", tone: "accent" }
+              ]
+            },
+            { type: "section", id: "sec-cpu", title: "CPU", icon: "cpu", badge: "2 Core", collapsible: true },
+            {
+              type: "rings",
+              id: "ring-cpu",
+              style: "segmented",
+              center_text: "16%",
+              center_sub: "2 C",
+              rings: [
+                { label: "系统", value: 7.4, max: 100, tone: "warning" },
+                { label: "用户", value: 5.7, max: 100, tone: "danger" },
+                { label: "I/O等待", value: 2.8, max: 100, tone: "success" }
+              ],
+              stats: [
+                { label: "系统", value: "7.4%", tone: "warning" },
+                { label: "用户", value: "5.7%", tone: "danger" },
+                { label: "I/O等待", value: "2.8%", tone: "success" },
+                { label: "idle", value: "83.8%", tone: "neutral" }
+              ]
+            },
+            {
+              type: "table",
+              id: "tbl-disk",
+              columns: [
+                { label: "挂载点", align: "leading" },
+                { label: "类型", align: "center" },
+                { label: "已用", align: "trailing" },
+                { label: "占比", align: "trailing" }
+              ],
+              rows: [
+                [{ text: "/dev/sda2", mono: true }, { text: "ext4" }, { text: "9.0 / 21G" }, { text: "44%", percent: 44, tone: "success" }],
+                [{ text: "/data", mono: true }, { text: "xfs" }, { text: "68 / 100G" }, { text: "68%", percent: 68, tone: "warning" }]
+              ]
+            },
+            {
+              type: "chart",
+              id: "chart-net",
+              kind: "area",
+              unit: "KB/s",
+              show_grid: true,
+              series: [
+                { key: "up", label: "↑ UP", tone: "success", latest: "6.7 KB/s", values: [1.2, 1.8, 3.6, 5.9, 4.2, 5.4, 7.6, 6.7] },
+                { key: "down", label: "↓ DOWN", tone: "accent", latest: "5.5 KB/s", values: [0.9, 1.4, 2.0, 3.1, 3.8, 4.1, 5.2, 5.5] }
+              ]
+            }
+          ]
+        },
+        finance: {
+          kind: "live_card",
+          mode: "upsert",
+          card_key: "alpha-portfolio",
+          card_mode: "persistent",
+          card_state: "live",
+          state_label: "交易中",
+          pinned: true,
+          channel: "finance/portfolio",
+          channel_name: "多资产实时行情",
+          title: "多资产量化组合 · 实时看板",
+          subtitle: "美股科技 · 黄金现货 · 长期国债 · 现金管理",
+          blocks: [
+            {
+              type: "hero_kpi",
+              id: "fin-nav",
+              label: "组合模拟总净值",
+              value: "¥1,284,650",
+              delta: "+2.36% (+¥29,610)",
+              delta_tone: "success",
+              badge: "夏普 2.41",
+              tone: "success",
+              sparkline: [124.2, 124.8, 125.1, 125.9, 126.3, 127.1, 127.8, 128.46]
+            },
+            {
+              type: "row",
+              id: "fin-row",
+              items: [
+                { type: "hero_kpi", id: "fin-gold", label: "伦敦金 XAU/USD", value: "2,742.8", unit: "$/oz", delta: "+1.18%", delta_tone: "warning", tone: "warning" },
+                {
+                  type: "donut",
+                  id: "fin-alloc",
+                  title: "仓位配置",
+                  center_text: "92%",
+                  center_sub: "总仓位",
+                  items: [
+                    { label: "美股", value: 42, display: "42%", tone: "accent" },
+                    { label: "黄金", value: 28, display: "28%", tone: "warning" },
+                    { label: "国债", value: 22, display: "22%", tone: "success" },
+                    { label: "现金", value: 8, display: "8%", tone: "neutral" }
+                  ]
+                }
+              ]
+            },
+            {
+              type: "rank_bars",
+              id: "fin-top",
+              title: "今日盈亏贡献 Top 3",
+              items: [
+                { label: "半导体科技 ETF", value: 12800, display: "+¥12,800", tone: "success" },
+                { label: "现货黄金 ETF", value: 8450, display: "+¥8,450", tone: "warning" },
+                { label: "长期国债组合", value: 5120, display: "+¥5,120", tone: "accent" }
+              ]
+            }
+          ]
+        },
+        ai: {
+          kind: "live_card",
+          mode: "upsert",
+          card_key: "gpu-cluster-01",
+          card_mode: "persistent",
+          card_state: "live",
+          state_label: "推理中",
+          channel: "ai/gpu",
+          channel_name: "GPU 推理集群",
+          title: "8×GPU 推理集群实时状态",
+          subtitle: "vLLM · FP8 量化 · 平均首字延迟 380ms",
+          blocks: [
+            {
+              type: "row",
+              id: "ai-top",
+              items: [
+                {
+                  type: "gauge",
+                  id: "ai-temp",
+                  label: "集群平均温度",
+                  value: 67,
+                  min: 30,
+                  max: 95,
+                  unit: "°C",
+                  zones: [{ to: 65, tone: "success" }, { to: 80, tone: "warning" }, { to: 95, tone: "danger" }]
+                },
+                {
+                  type: "rings",
+                  id: "ai-vram",
+                  style: "single",
+                  center_text: "78%",
+                  center_sub: "500/640G",
+                  rings: [{ label: "显存", value: 78, max: 100, tone: "purple" }],
+                  stats: [{ label: "吞吐", value: "1,420 tok/s", tone: "accent" }]
+                }
+              ]
+            },
+            {
+              type: "bar_stack",
+              id: "ai-hbm",
+              title: "HBM3 显存构成（640 GB）",
+              total_label: "500 / 640 GB",
+              show_legend: true,
+              segments: [
+                { label: "模型权重", value: 280, display: "280G", tone: "indigo" },
+                { label: "KV Cache", value: 176, display: "176G", tone: "purple" },
+                { label: "激活值", value: 44, display: "44G", tone: "warning" },
+                { label: "空闲", value: 140, display: "140G", tone: "neutral" }
+              ]
+            },
+            {
+              type: "node_grid",
+              id: "ai-nodes",
+              columns: 4,
+              items: [
+                { name: "GPU 0", status: "ok", value: "94%", sub: "68°C" },
+                { name: "GPU 1", status: "ok", value: "91%", sub: "66°C" },
+                { name: "GPU 2", status: "ok", value: "89%", sub: "65°C" },
+                { name: "GPU 3", status: "warn", value: "98%", sub: "76°C" }
+              ]
+            }
+          ]
+        },
+        devops: {
+          kind: "live_card",
+          mode: "upsert",
+          card_key: "app-core-release",
+          card_mode: "process",
+          card_state: "live",
+          state_label: "灰度 75%",
+          ends_in: 1800,
+          channel: "devops/pipeline",
+          channel_name: "生产发布流水线",
+          title: "app-core v2.4.0 生产滚动发布",
+          subtitle: "commit a8c4e12 · 3 / 4 实例已切换流量",
+          blocks: [
+            {
+              type: "steps",
+              id: "ci-steps",
+              direction: "horizontal",
+              items: [
+                { label: "单测 154", status: "done" },
+                { label: "构建镜像", status: "done" },
+                { label: "灰度 75%", status: "active" },
+                { label: "全量放量", status: "pending" }
+              ]
+            },
+            { type: "progress", label: "实例滚动进度", percent: 75, status: "3/4 Pod Ready", tone: "accent" },
+            {
+              type: "status_strip",
+              id: "ci-health",
+              title: "金丝雀健康探测（近 20 分钟）",
+              uptime: "100%",
+              latency: "14ms",
+              tone: "success",
+              points: Array(20).fill("ok")
+            },
+            {
+              type: "log_tail",
+              id: "ci-log",
+              title: "deploy-prod.log",
+              lines: [
+                { ts: "14:12:11", level: "info", text: "docker build app-core:2.4.0 succeeded (1.2s)" },
+                { ts: "14:13:05", level: "info", text: "healthcheck GET /health -> 200 ok (14ms)" },
+                { ts: "14:14:20", level: "info", text: "canary traffic shifted to 75%, error_rate=0.00%" }
+              ]
+            }
+          ]
+        }
+      };
+
+      function buildCurlFor(key) {
+        const body = JSON.stringify(showcasePayloads[key], null, 2);
+        return `curl -X POST "$POSTER_URL/api/v1/push" \\\n  -H "Authorization: Bearer $POSTER_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '${body}'`;
+      }
+
+      document.querySelectorAll("[data-toggle-json]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-toggle-json");
+          const drawer = document.getElementById("json-" + key);
+          if (!drawer) return;
+          if (!drawer.textContent) {
+            drawer.textContent = JSON.stringify(showcasePayloads[key], null, 2);
+          }
+          const open = drawer.classList.toggle("is-open");
+          btn.textContent = open ? "收起 JSON" : "查看 JSON";
+        });
+      });
+
+      document.querySelectorAll("[data-copy-curl]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const key = btn.getAttribute("data-copy-curl");
+          try {
+            await navigator.clipboard.writeText(buildCurlFor(key));
+            btn.textContent = "已复制 curl";
+            setTimeout(() => { btn.textContent = "复制 curl"; }, 1800);
+          } catch (_) {
+            const drawer = document.getElementById("json-" + key);
+            if (drawer) {
+              drawer.textContent = buildCurlFor(key);
+              drawer.classList.add("is-open");
+            }
+          }
+        });
+      });
     })();
   </script>
 </body>
