@@ -43,7 +43,7 @@ Poster 服务端同时维护 **原生 iOS APNs（HTTP/2）** 与 **SSE 实时事
 
 | 渲染界面 | 支持展示内容 | 关键边界 |
 | --- | --- | --- |
-| **iOS App 详情页** | 全部 7 种 `blocks` + 3 种 `actions` + 全屏氛围灯箱 + 离线图库 | HTML 统一在禁用 JS 的 `WKWebView` 渲染；外链仅放行 HTTPS |
+| **iOS App 列表与详情页** | 全部 **7 种基础块 + 19 种 Blocks v2 仪表盘块** + 3 种 `actions` + 全屏灯箱 + 离线图库 | 实时卡列表页原生外露最多 6 个 v2 可视化块（受 `display` 控制）；HTML 统一在禁用 JS 的 `WKWebView` 渲染；外链仅放行 HTTPS |
 | **iOS 锁屏通知（APNs + NSE）** | 标题、副标题、摘要、通讯录风格来源头像、首图附件、快捷复制、`thread-id` 分组、未读角标 | 不直接渲染结构化块；`privacy: true` 自动脱敏且跳过附件下载 |
 | **iOS 小组件 / 灵动岛** | `progress`（`percent` / `status`）+ `summary` | 仅取 `pinned && !privacy` 的实时卡 |
 
@@ -54,7 +54,7 @@ Poster 服务端同时维护 **原生 iOS APNs（HTTP/2）** 与 **SSE 实时事
 客户端连接 `GET /api/app/stream`（携带 `X-Poster-Key` 或管理会话）即可获得毫秒级状态同步：
 
 - **信箱级定向分发**：事件总线按 `owner_key_id` 隔离队列，杜绝跨信箱串话。
-- **断线重连补偿（`resync`）**：支持标准 HTTP `Last-Event-ID`；检测到断线窗口或队列溢出时，首帧 `connected` 事件附带 `"resync": true`，驱动客户端自动拉取增量/全量补偿同步。
+- **断线重连补偿（`resync`）与 15s 心跳**：服务端每 `15s` 发送 `: ping` 保活；仅 `connected` 与持久化 `sync_delta` 帧推进 `Last-Event-ID`（严格对应 `sync_events.seq`，杜绝内存事件序号串号污染）；检测到断线窗口超出保留范围时，首帧 `connected` 附带 `"resync": true`，驱动客户端自动补偿同步。
 - **标准 SSE 事件清单**：
   - `connected`：建连确认、当前权威未读数、`resync` 标记
   - `message_new`：新消息入库

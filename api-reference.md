@@ -25,7 +25,7 @@ Poster 服务端提供三组清晰分层的 HTTP API：
 | `GET / POST /p/<key>/<title>/<body>` | 极简 2 段路径推送 |
 | `GET / POST /p/<key>/<title>/<subtitle>/<body>` | 极简 3 段路径推送，均支持 Query/JSON 标准参数（`channel`/`subchannel`/`copy`/`auto_copy`/`icon`/`image`/`url`/`level`/`ttl`/`delay`/`silent`/`card_mode`/`ends_in`/`hide_after` 等） |
 | `PUT /api/v1/cards/<card_key>` | 创建或覆盖实时数据卡片（固定 `mode=upsert`、`kind=live_card`） |
-| `PATCH /api/v1/cards/<card_key>` | 原地增量刷新实时卡片：按 `key` 深度合并 `metrics`、追加趋势曲线与 `timeline_append`，默认 `notify=false` 静默更新 |
+| `PATCH /api/v1/cards/<card_key>` | 原地增量刷新实时卡片：按 `key` 深度合并 `metrics`、支持 **`patch_blocks` 按 `block.id` 定向更新/追加图表与日志**、追加 `timeline_append`，默认 `notify=false` 静默更新 |
 | `DELETE /api/v1/cards/<card_key>` | 按 `card_key` 撤回并删除实时卡片（同步下发静默撤回推送清除锁屏横幅） |
 | `DELETE /api/v1/messages/<id_or_card_key>` | 按消息 ID 或 `card_key` 撤回并删除普通消息 |
 

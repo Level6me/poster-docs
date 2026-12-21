@@ -28,8 +28,8 @@ next_url: ./push-guide.html
 2. **[推送接入指南与代码模板](./push-guide.html)**：推送形态选型决策、环境变量与安全红线、5 秒发第一条推送、Python / Node.js / Go / Shell / GitHub Actions 零依赖完整模板与 AI 验收清单。
 
 ### 二、协议与内容规范
-3. **[消息规范与 7 种内容块](./blocks-reference.html)**：`poster.push.v1` 完整技术参考——数据模型分层、全部顶层字段与别名、4 种推送级别（`level`）、9 种语义色（`tone`）、7 种标准结构化内容块（`metrics` / `progress` / `bilingual` / `timeline` / `markdown` / `gallery` / `html`）逐块深度规格与完整 `curl` 示例、3 种交互动作（`actions`）、HTML 双层安全白名单与 7 块全量混排示例。
-4. **[三级频道与实时数据卡片](./channels-cards.html)**：一级/二级/三级频道层级自动创建与元数据回填（`parent_channel_*`、`channel_*`）、实时卡片生命周期（`card_mode` / `card_state` / `stale_after` / `ends_in` / `hide_after`）、`PUT / PATCH / DELETE` 增量刷新、`history` 趋势折线与 iOS 灵动岛联动。
+3. **[消息规范与结构化内容块](./blocks-reference.html)**：`poster.push.v1` + **Blocks v2** 完整技术参考——数据模型分层、全部顶层字段与别名、4 种推送级别（`level`）、9 种语义色（`tone`）、7 种基础内容块 + **19 种原生仪表盘可视化块**（`section` / `row` / `hero_kpi` / `stat_grid` / `rings` / `gauge` / `bar_stack` / `chart` / `donut` / `heatmap` / `table` / `status_strip` / `node_grid` / `rank_bars` / `steps` / `log_tail` / `countdown` / `callout` / `divider`）、3 种交互动作（`actions`）与 HTML 安全白名单。
+4. **[三级频道与实时数据卡片](./channels-cards.html)**：一级/二级/三级频道层级自动创建与元数据回填（`parent_channel_*`、`channel_*`）、实时卡片生命周期（`card_mode` / `card_state` / `stale_after` / `ends_in` / `hide_after`）、`PUT / PATCH / DELETE` 与 **`patch_blocks` 按块 1Hz 局部增量刷新**、Bento 看板外露与 iOS 灵动岛联动。
 5. **[推送与 HTTP API 全量手册](./api-reference.html)**：全部推送写入端点、极简短链 `/p/<key>/...`、`Idempotency-Key` 幂等去重、媒体上传与读取、契约探针、客户端应用接口 `/api/app/*` 及响应/错误码排查表。
 
 ### 三、系统架构与安全

@@ -1,5 +1,5 @@
 ---
-title: 消息规范与 7 种内容块
+title: 消息规范与结构化内容块
 section: 协议与内容规范
 prev_title: 推送接入指南与代码模板
 prev_url: ./push-guide.html
@@ -7,9 +7,9 @@ next_title: 三级频道与实时数据卡片
 next_url: ./channels-cards.html
 ---
 
-# 消息规范与 7 种结构化内容块（`poster.push.v1`）
+# 消息规范与结构化内容块（`poster.push.v1` + Blocks v2）
 
-本文档是 Poster 推送内容规范 **`poster.push.v1`** 的完整技术参考，覆盖消息分层模型、全部顶层字段与别名、4 种推送级别、9 种语义色、7 种标准结构化内容块逐块深度规格、3 种交互动作、HTML 双层安全白名单、`PATCH` / `lite=1` 能力边界及全量混排示例。
+本文档是 Poster 推送内容规范 **`poster.push.v1`**（含 v1.3.0 向下兼容扩展的 **Blocks v2 仪表盘可视化块**）的完整技术参考，覆盖消息分层模型、全部顶层字段与别名、4 种推送级别、9 种语义色、7 种基础块 + 19 种原生仪表盘可视化块、`patch_blocks` 局部增量补丁、3 种交互动作、HTML 双层安全白名单及全量混排示例。
 
 ---
 
@@ -28,7 +28,7 @@ next_url: ./channels-cards.html
 ├── 频道元数据     channel_name / channel_icon / channel_color / parent_channel_name / parent_channel_icon / parent_channel_color
 ├── 顶层媒体字段   image / images / icon / url / copy / auto_copy
 ├── 顶层控制字段   mode / card_key / card_mode / card_state / level / tone / notify / privacy / pinned / is_archive / ttl / delay / schedule_at / delete
-├── blocks[]       7 种标准结构化内容块（按传入顺序任意数量混排）
+├── blocks[]       7 种基础结构化内容块 + 19 种 Blocks v2 原生仪表盘块（按传入顺序混排，最多 40 块）
 ├── actions[]      3 种交互动作（与 blocks 平级，最多 8 项）
 ├── history{}      metrics 趋势历史采样点（配合实时卡 PATCH 自动累积，最多 24 点）
 └── meta{}         标准元数据（schema_version、source、sound、call 及扩展字段，<= 4KB）
@@ -350,12 +350,50 @@ curl -X POST "https://poster.example.com/api/v1/push" \
 - `timeline`：替换已有 `timeline` 块，否则追加；
 - `html`（或 `format="html"` + `body`）：追加 `html` 块。
 
+### 5.8 Blocks v2：19 种通用原生仪表盘可视化块（v1.3.0+）
+
+面向服务器/运维监控、AI API 额度、财经行情、智能家居、Uptime 巡检与个人统计等通用场景，Poster 在 `poster.push.v1` 下向后兼容扩展了 **19 种纯原生可视化块**（iOS 端纯 SwiftUI `Canvas` / `Path` 绘制，零 WebView 开销；旧版本客户端安全忽略不崩溃）。
+
+#### 公共可选元数据（适用于全部 v2 块）
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `id` | `string` (≤48) | — | 卡片内唯一标识，供 `PATCH /api/v1/cards/<key>` 的 `patch_blocks` 定向增量更新 |
+| `display` | `"both" \| "list" \| "detail"` | `"both"` | 精准控制该块外露在实时卡列表页，还是仅在点开详情抽屉后展示 |
+| `surface` | `"card" \| "plain"` | `"card"` | 是否套用圆角嵌套子卡底板（Nested Surface） |
+
+#### 19 种 Blocks v2 逐块规格速查
+
+| 分类 | `type` | 核心字段 | 上限与特性 |
+| --- | --- | --- | --- |
+| **布局骨架** | `section` | `title`（必填）、`subtitle?`、`icon?`（SF Symbol/Emoji）、`tone?`、`badge?`、`collapsible?` | 彩色图标分区头 |
+| **布局骨架** | `row` | `items`（固定 2 个子块）、`ratio?: [w1, w2]` | Bento 2 列比例混排（禁止嵌套 `row`，大字号自动折行） |
+| **布局骨架** | `callout` | `text`（必填）、`title?`、`icon?`、`tone?` | 语义高亮提示 / 告警条（`text` ≤ 500 字） |
+| **布局骨架** | `divider` | `label?`（≤32） | 轻分隔线或居中微标题分隔 |
+| **仪表数值** | `hero_kpi` | `label`、`value`、`unit?`、`delta?`、`delta_tone?`、`badge?`、`sparkline?`（≤60 点）、`caption?` | 大号焦点主指标 + 涨跌胶囊 + 右侧迷你折线 |
+| **仪表数值** | `stat_grid` | `columns?: 2\|3\|4`、`items: [{label, value, unit?, sub?, tone?}]` | 最多 16 项，左侧彩色竖条高密度网格 |
+| **仪表数值** | `rings` | `style: "single"\|"segmented"\|"concentric"`、`rings: [{label, value, max, tone}]`、`center_text?`、`center_sub?`、`stats?` | 1~4 环，支持单环、多色分段环、Apple Watch 同心三环及左侧明细 |
+| **仪表数值** | `gauge` | `value`、`min?`、`max`、`label?`、`display_value?`、`unit?`、`tone?`、`zones?: [{to, tone}]` | 210° 半圆刻度仪表盘，最多 5 段颜色区间 |
+| **仪表数值** | `bar_stack` | `segments: [{label, value, display?, tone}]`、`title?`、`total_label?`、`show_legend?` | 1~8 段单行多色堆叠占比条 |
+| **图表趋势** | `chart` | `kind: "line"\|"area"\|"bar"\|"step"`、`series: [{key, label, tone, values?, metric_key?, latest?}]`、`unit?`、`y_min?`、`y_max?`、`height?`(60~220)、`show_grid?`、`x_labels?`、`footer_stats?` | 1~4 系列，每系列 ≤ 120 点；支持 `patch_blocks` 滑动窗口追加 |
+| **图表趋势** | `donut` | `items: [{label, value, display?, tone}]`、`title?`、`center_text?`、`center_sub?` | 1~8 项分类环形饼图 + 右侧图例 |
+| **图表趋势** | `heatmap` | `levels: number[]`（每格 `0..4`）、`columns?`(4~24)、`tone?`、`title?`、`legend_min?`、`legend_max?` | 最多 168 格，GitHub 风格强度热力矩阵 |
+| **列表状态** | `table` | `columns: [{label, align?}]`、`rows: [[cell]]`（cell 支持字符串或 `{text, tone?, mono?, badge?, dot?, percent?}`） | 2~6 列、≤ 25 行（列表页紧凑展示前 4 行） |
+| **列表状态** | `status_strip` | `points: ("ok"\|"warn"\|"down"\|"empty")[]`、`title?`、`uptime?`、`latency?`、`tone?`、`start_label?`、`end_label?` | 最多 60 格 Uptime 心跳状态条；支持 `patch_blocks` 追加心跳点 |
+| **列表状态** | `node_grid` | `columns?: 2\|3\|4`、`items: [{name, status: "ok"\|"warn"\|"down"\|"idle", value?, sub?}]` | 最多 24 节点的多节点状态方阵 |
+| **列表状态** | `rank_bars` | `items: [{label, value, max?, display?, tone}]`、`title?` | 最多 12 项，带水平比例底条排行列表 |
+| **运行态** | `steps` | `direction?: "horizontal"\|"vertical"`、`items: [{label, status: "done"\|"active"\|"failed"\|"pending", detail?}]` | 最多 8 步阶段流水线 |
+| **运行态** | `log_tail` | `lines: [{ts?, level?: "info"\|"warn"\|"error"\|"debug", text}]`、`title?`、`max_lines?`(3~12) | 最多 30 行深色等宽终端日志窗；支持 `patch_blocks` 追加日志 |
+| **运行态** | `countdown` | `label`、`target_ts`（Unix 秒或 ISO-8601）、`mode: "countdown"\|"elapsed"`、`tone?`、`finished_text?` | 客户端本地每秒自驱动正/倒计时，零网络推送流量 |
+
+---
+
 | 端点 | `blocks` 全量支持 | 顶层简写支持 | 边界说明 |
 | --- | --- | --- | --- |
-| `POST /api/v1/push` | 7 种 | 5 种 | `gallery` / `markdown` 必须放进 `blocks` |
-| `PUT /api/v1/cards/<key>` | 7 种 | 5 种 | 固定 `mode=upsert`，覆盖整张卡片 |
-| `PATCH /api/v1/cards/<key>` | 传入时整体替换 | 5 种 + `timeline_append` | 先替换 `blocks`（若传），再叠加简写层：`metrics` 按 key 深度合并、`timeline_append` 前插 |
-| `GET /api/app/messages?lite=1` | 仅 `metrics`（前 3 项）+ `progress` | — | 其余 5 种标记 `truncated=true`，打开详情拉取 `GET /api/app/messages/<id>` |
+| `POST /api/v1/push` | 26 种（7 基础 + 19 v2） | 5 种 | `gallery` / `markdown` 及全部 v2 块放进 `blocks` |
+| `PUT /api/v1/cards/<key>` | 26 种（7 基础 + 19 v2） | 5 种 | 固定 `mode=upsert`，覆盖整张卡片 |
+| `PATCH /api/v1/cards/<key>` | 传入时整体替换 + **`patch_blocks` 按 `id` 局部补丁** | 5 种 + `timeline_append` | 支持 `chart.append` / `log_tail.append_lines` / `status_strip.append_point` / 原地替换 / `remove: true`（含 `row` 子块） |
+| `GET /api/app/messages?lite=1` | `metrics`（前 3 项）+ `progress` + 最多 2 个轻量 v2 预览块 | — | 其余块与 `display:"detail"` 标记 `truncated=true`，打开详情拉取 `GET /api/app/messages/<id>` |
 
 ---
 

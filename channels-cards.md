@@ -90,6 +90,17 @@ curl -G "https://poster.example.com/p/pst_your_push_key/CI构建完成/main分�
 - **刷新节奏由推送端自行控制**：不同业务的实时卡可按实际需求决定推送频率（如行情/构建进度 `1~5 秒`、服务监控 `10~60 秒`、油价/天气按小时更新），客户端不额外限制业务节拍。
 - **协议最低刷新间隔为 `1 秒`（1 次/秒/卡）**：低于 `1 秒` 的高频连续 `PATCH` 会按 `1 秒` 周期自动合并最新帧，防止移动端过度重绘与耗电；关键状态切换（如 `live → completed / failed`）与新增卡片不受延迟影响、即时生效。
 
+### 2.4 按块局部增量更新（`patch_blocks`）与 Bento 列表外露
+
+结合 **Blocks v2（19 种原生仪表盘块）**，实时卡不再局限于单一指标瓷砖，列表页直接以 Bento 嵌套子卡原生渲染最多 6 个可视化块（自动跳过 `display: "detail"`），点开详情抽屉展示完整分区。
+
+在 1Hz 高频监控场景下，无需每次 `PATCH` 重传整张卡片的 `blocks` 数组，只需提交 **`patch_blocks`** 按 `block.id` 定向更新：
+
+- **图表滑动窗口追加**：`{"id": "net-eth0", "append": {"up": 6.7, "down": 5.5}, "latest": {"up": "6.7 K/s", "down": "5.5 K/s"}}`（自动保留最近 120 点）
+- **终端日志追加**：`{"id": "deploy-log", "append_lines": [{"ts": "11:32:01", "level": "info", "text": "healthy"}]}`（自动保留最近 30 行）
+- **心跳格追加**：`{"id": "api-up", "append_point": "ok", "uptime": "99.98%", "latency": "28 ms"}`（自动保留最近 60 格）
+- **原地替换字段 / 移除块**：支持直接覆盖同 `id` 块的任意字段（含 `row` 内部子块），或传 `{"id": "...", "remove": true}` 动态移除。
+
 ---
 
 ## 3. 实战场景完整示例
@@ -167,4 +178,71 @@ curl -X PATCH "https://poster.example.com/api/v1/cards/deploy-prod-42" \
 # 3. 如需手动撤回卡片
 curl -X DELETE "https://poster.example.com/api/v1/cards/deploy-prod-42" \
   -H "Authorization: Bearer pst_your_push_key"
+```
+
+### 场景 C：Blocks v2 多分区监控实时看板（Bento + 1Hz 按块局部追加）
+
+```bash
+# 1. 创建含三环负载 + 分段环 + 双折线网卡 + 详情页磁盘表的 Bento 实时看板
+curl -X PUT "https://poster.example.com/api/v1/cards/server-node-01" \
+  -H "Authorization: Bearer pst_your_push_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "channel": "ops/servers",
+    "title": "node-01.example.com",
+    "subtitle": "2C 1.1G · Linux",
+    "pinned": true,
+    "blocks": [
+      {"type": "section", "title": "CPU", "icon": "cpu", "tone": "accent", "badge": "2 C"},
+      {
+        "type": "rings",
+        "id": "ring-cpu",
+        "style": "segmented",
+        "center_text": "16%",
+        "rings": [
+          {"label": "系统", "value": 7.4, "max": 100, "tone": "warning"},
+          {"label": "用户", "value": 5.7, "max": 100, "tone": "danger"},
+          {"label": "I/O", "value": 2.8, "max": 100, "tone": "success"}
+        ],
+        "stats": [
+          {"label": "系统", "value": "7.4%", "tone": "warning"},
+          {"label": "用户", "value": "5.7%", "tone": "danger"},
+          {"label": "I/O", "value": "2.8%", "tone": "success"},
+          {"label": "空闲", "value": "83.8%", "tone": "neutral"}
+        ]
+      },
+      {"type": "section", "title": "磁盘分区", "icon": "internaldrive", "tone": "warning", "display": "detail"},
+      {
+        "type": "table",
+        "id": "disk-tbl",
+        "display": "detail",
+        "columns": [{"label": "名称"}, {"label": "已用", "align": "trailing"}, {"label": "大小", "align": "trailing"}, {"label": "已用%", "align": "trailing"}],
+        "rows": [[{"text": "/dev/sda2", "mono": true}, {"text": "9 G", "mono": true}, {"text": "21 G", "mono": true}, {"text": "44%", "percent": 44, "tone": "success"}]]
+      },
+      {"type": "section", "title": "网卡 eth0", "icon": "network", "tone": "indigo"},
+      {
+        "type": "chart",
+        "id": "net-eth0",
+        "kind": "area",
+        "height": 100,
+        "unit": "KB/s",
+        "y_min": 0,
+        "series": [
+          {"key": "up", "label": "UP ↑", "tone": "success", "latest": "6.7 K/s", "values": [0.2, 0.4, 6.2, 3.1, 6.7]},
+          {"key": "down", "label": "DOWN ↓", "tone": "accent", "latest": "5.5 K/s", "values": [0.1, 0.3, 2.8, 2.1, 5.5]}
+        ]
+      }
+    ]
+  }'
+
+# 2. 1Hz 极轻增量刷新：仅更新 CPU 环并给网卡曲线追加最新 1 个采样点
+curl -X PATCH "https://poster.example.com/api/v1/cards/server-node-01" \
+  -H "Authorization: Bearer pst_your_push_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "patch_blocks": [
+      {"id": "ring-cpu", "center_text": "21%", "rings": [{"label": "系统", "value": 9.1, "max": 100, "tone": "warning"}, {"label": "用户", "value": 8.4, "max": 100, "tone": "danger"}, {"label": "I/O", "value": 3.5, "max": 100, "tone": "success"}]},
+      {"id": "net-eth0", "append": {"up": 8.2, "down": 6.1}, "latest": {"up": "8.2 K/s", "down": "6.1 K/s"}}
+    ]
+  }'
 ```
