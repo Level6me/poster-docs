@@ -1,0 +1,30 @@
+# Poster — AI 接入总纲（llms.txt）
+
+> Poster 是轻量自托管的富文本推送通知与实时数据卡片平台（服务端 Apache-2.0 开源：[Level6me/poster](https://github.com/Level6me/poster)，协议：`poster.push.v1` + Blocks v2，最新版本 `v1.4.6`）。
+
+## AI 接入工作流（必须严格按顺序执行）
+
+1. **读取完整单文件规范**：优先完整阅读 [llms-full.txt](https://poster.level6.me/llms-full.txt)（包含全部端点、26 种内容块、实时卡生命周期、多语言零依赖模板与安全规范）。
+2. **动态校验目标服务端契约**：若环境已配置 `POSTER_URL`，先请求免鉴权端点 `GET ${POSTER_URL}/api/v1/schema`，以目标服务器返回的实时 JSON 契约为最高准绳。
+3. **先向用户确认推送策略与降噪方案（切勿闷头全用默认 `active` 狂推！）**：
+   - **高频资讯 / 社交媒体 / RSS / 新闻流**：主动建议设为 `level: "passive"`（不响铃、不亮屏、**不计入 App/Dock 红色未读角标**，在收件箱通过顶部待更新胶囊收纳不打断阅读）；仅关键词命中/特别关注才升为 `active` 或 `timeSensitive`。
+   - **持续变化的数据 / 进度 / 行情 / 服务器监控**：主动建议改用实时卡片（`PUT/PATCH /api/v1/cards/<card_key>`，默认 `notify: false` 原地静默刷新，支持 1Hz `patch_blocks` 与 iOS 灵动岛），严禁用普通消息反复刷屏。
+   - **紧急与高优告警**：提醒用户区分 `timeSensitive`（穿透专注模式与频道免打扰，日常告警首选）与 `critical`（穿透静音且依赖 iOS 特殊权限，仅限极端灾难告警）。
+   - **外链图片 / 社媒配图**：提醒用户 iOS 锁屏扩展（NSE）出于防公网 IP 追踪保护**默认拦截第三方外链图片**；若需锁屏稳定展示缩略图，应先经 `POST /api/v1/media` 上传至同源服务器（单图 `<= 5MB`），或告知用户可在 App「安全与隐私」中按需开启。
+   - **验证码 / 密码 / 账单等敏感内容**：主动建议同时传 `privacy: true`（锁屏/小组件/灵动岛/Spotlight 全脱敏 + 禁用 NSE 回源）+ `ttl`（如 `300` 秒自动销毁）+ `copy`（一键复制胶囊，iOS 端支持复制即已读与剪贴板定时清空）。
+   - **外语资讯 / 跨语种内容**：主动推荐使用 `bilingual` 块，客户端原生支持「双语 / 仅中文 / 仅原文」一键切换。
+   - **限流与防重复**：单密钥默认限流 240 次/分钟，实时卡建议刷新间隔 `>= 1s`；网络重试必须带 `Idempotency-Key`；批量抓取超过阈值时主动建议改为定时汇总日报。
+   - **最小权限子密钥与频道治理**：建议用户在 App「设置 → 密钥管理」为当前项目单独创建限定频道范围（支持多频道逗号分隔，如 `ops,ci`）且可设有效期（`expires_in_days`）的子密钥，并告知可在 App 中为频道配置独立免打扰时段与自动保留天数。
+4. **安全红线**：凭据仅通过 `POSTER_URL` 和 `POSTER_KEY` 环境变量注入；`.env` 必须入 `.gitignore`；严禁在源码、日志、异常中打印密钥或 `/p/<key>/...` 完整 URL；所有 HTTP 请求必须设 `<= 10s` 超时与异常捕获，推送失败绝不阻断主业务。
+
+## 完整文档索引
+
+- **AI 单文件全量规范（最推荐）**：https://poster.level6.me/llms-full.txt
+- **推送接入指南与多语言模板**：https://poster.level6.me/push-guide.html
+- **消息规范与 26 种结构化内容块（poster.push.v1 + Blocks v2）**：https://poster.level6.me/blocks-reference.html
+- **三级频道与实时数据卡片（Live Cards & patch_blocks）**：https://poster.level6.me/channels-cards.html
+- **HTTP API 全量手册**：https://poster.level6.me/api-reference.html
+- **实时推送、APNs 中继、灵动岛 Surface 与 SSE**：https://poster.level6.me/realtime.html
+- **安全架构、Passkey 与隐私保护**：https://poster.level6.me/security.html
+- **一键部署（POSTER_DOMAIN / uv / Docker）与 FAQ**：https://poster.level6.me/deployment.html
+- **核心架构与数据模型**：https://poster.level6.me/architecture.html

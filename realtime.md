@@ -13,29 +13,28 @@ Poster 服务端同时维护 **原生 iOS APNs（HTTP/2）** 与 **SSE 实时事
 
 ---
 
-## 1. 原生 iOS APNs（HTTP/2）
+## 1. 原生 iOS APNs（零配置官方中继 / 自建 `.p8` 双模式）
 
-### 1.1 Token 认证与长连接复用
-- 采用 Apple **Token-Based Authentication（ES256 JWT）**，无需每年手动更新推送证书。
-- `.p8` 私钥（EC P-256）启动解析后常驻内存；签发的 JWT 每 **45 分钟**自动轮换（安全低于 Apple 60 分钟上限）。
-- 通过 HTTP/2 持久连接池自动按每台设备上报的 `apns_env` 智能路由：
-  - 生产环境（Release / TestFlight / App Store）：`https://api.push.apple.com`
-  - 开发沙盒环境（Xcode Debug）：`https://api.sandbox.push.apple.com`
+### 1.1 官方零知识中继与直连 `.p8`
+- **默认开箱即用（官方零知识中继）**：部署时只需配置 `POSTER_DOMAIN`，默认通过 `POSTER_APNS_RELAY_URL`（`https://poster-apns.012343210.xyz/v1/apns`）向官方 iOS App 转发唤醒信号，无需任何 Apple Developer 账号与 `.p8` 证书；中继仅透传唤醒与脱敏元数据，不留存正文。
+- **自建 `.p8` 直连（独立构建 / 企业自签）**：配置 `POSTER_APNS_KEY_PATH` / `POSTER_APNS_KEY_P8` 后自动切换直连 Apple HTTP/2，采用 Apple **Token-Based Authentication（ES256 JWT）**（每 45 分钟自动轮换），并按设备自报 `apns_env` 自动路由生产/沙盒环境。
 
-### 1.2 4KB 载荷自动裁剪与富媒体扩展（NSE）
+### 1.2 4KB 载荷自动裁剪、富媒体扩展（NSE）与外链防追踪
 - 构造 APNs 载荷时自动附带 `"mutable-content": 1`，唤醒 iOS 端 `NotificationServiceExtension (NSE)`：
   - 下载并渲染来源头像（`INSendMessageIntent` 通讯录风格图标）；
-  - 下载首图作为锁屏通知富媒体附件，并将最多 8 张关联图片预写入 App Group 本地离线图库（支持后续阅后即焚离线阅读）。
+  - 下载首图作为锁屏通知富媒体附件，并将最多 8 张关联图片预写入 App Group 本地离线图库（支持后续阅后即焚离线阅读）；
+  - **外链防 IP 追踪保护**：NSE 默认仅自动拉取本服务器同源 `/media/` 图片，拦截第三方外链后台拉取以防伪造推送探测本机公网 IP（用户可在 App「安全与隐私」手动开启，或推送方先经 `POST /api/v1/media` 上传同源图片）。
 - **4KB 载荷安全裁剪顺序**：当序列化载荷超过 Apple 4096 字节上限时，按 `copy → media_urls → body → subtitle → title` 顺序在 UTF-8 字符边界安全截断，绝不因内容过长导致推送被 APNs 拒收。
 - **失效令牌自愈**：收到 Apple 返回 `Unregistered`、`BadDeviceToken`、`DeviceTokenNotForTopic` 或 `TopicDisallowed` 时，服务端自动将对应设备标记停用，避免无效重试。
 
-### 1.3 iOS 灵动岛（Live Activity）后台更新
-- 客户端将进度类实时卡固定至灵动岛后，调用 `POST /api/app/devices/live-activity` 上报 ActivityKit Push Token 与绑定的 `card_key`。
-- 服务端收到该 `card_key` 的 `PUT` / `PATCH` 更新时，自动向 `apns-topic: <bundle_id>.push-type.liveactivity` 发送 `apns-push-type: liveactivity` 推送，携带 `progress.percent`、`progress.status` 与 `summary`，在 App 完全挂起时仍能实时更新锁屏进度条。
+### 1.3 iOS 灵动岛（Live Activity）与桌面小组件 Surface 投影
+- 客户端支持 ActivityKit 实时活动更新令牌与 **Push-to-Start** 令牌（`POST /api/app/devices/live-activity` / `live-activity/start-token`），可在 App 完全挂起甚至未启动该活动时由服务端远程拉起并持续刷新灵动岛。
+- 实时卡支持可选 `surface` / `surface_preset` / `surface_graphics` 协议字段，驱动桌面小组件与灵动岛展示进度、核心指标、状态徽标与趋势图形，同时保留 `progress + summary` 兜底兼容。
 - 当实时卡被删除或置为 `"privacy": true` 时，自动发送结束信号并注销令牌。
 
-### 1.4 静默撤回与跨端角标同步
+### 1.4 静默撤回、跨端角标同步与 `passive` 角标排除
 - 删除消息（`DELETE /api/v1/messages/<id>` 或推送 `"delete": true`）时，服务端发送 `apns-push-type: background`（`content-available: 1`，优先级 `5`）静默推送，通知 iOS 客户端撤回通知中心旧横幅并刷新未读角标。
+- **角标分级口径**：App 图标、底栏与 Dock 红色未读角标默认**仅统计 `active` 及以上级别消息，自动排除 `passive` 静默消息**，确保高频资讯收纳不干扰重要通知提醒。
 
 ---
 
@@ -44,8 +43,8 @@ Poster 服务端同时维护 **原生 iOS APNs（HTTP/2）** 与 **SSE 实时事
 | 渲染界面 | 支持展示内容 | 关键边界 |
 | --- | --- | --- |
 | **iOS App 列表与详情页** | 全部 **7 种基础块 + 19 种 Blocks v2 仪表盘块** + 3 种 `actions` + 全屏灯箱 + 离线图库 | 实时卡列表页原生外露最多 6 个 v2 可视化块（受 `display` 控制）；HTML 统一在禁用 JS 的 `WKWebView` 渲染；外链仅放行 HTTPS |
-| **iOS 锁屏通知（APNs + NSE）** | 标题、副标题、摘要、通讯录风格来源头像、首图附件、快捷复制、`thread-id` 分组、未读角标 | 不直接渲染结构化块；`privacy: true` 自动脱敏且跳过附件下载 |
-| **iOS 小组件 / 灵动岛** | `progress`（`percent` / `status`）+ `summary` | 仅取 `pinned && !privacy` 的实时卡 |
+| **iOS 锁屏通知（APNs + NSE）** | 标题、副标题、摘要、通讯录风格来源头像、同源首图附件、`thread-id` 分组、排除 `passive` 的未读角标 | 不直接渲染结构化块；`privacy: true` 自动脱敏且跳过回源与附件下载；第三方外链图片默认拦截防 IP 追踪 |
+| **iOS 小组件 / 灵动岛** | `surface` / `surface_preset` / `surface_graphics` 投影 + `progress`（`percent` / `status`）+ `summary` | 仅取 `pinned && !privacy` 的实时卡，支持 ActivityKit 远程更新与 Push-to-Start |
 
 ---
 

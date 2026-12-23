@@ -60,6 +60,7 @@ Poster 服务端提供三组清晰分层的 HTTP API：
 | `POST /api/app/auth/refresh` | 续期当前有效会话令牌 |
 | `POST /api/app/auth/logout` | 登出并吊销当前令牌 |
 | `POST /api/app/auth/revoke-all` | 递增全局 `session_epoch`，一键令所有历史管理会话失效 |
+| `GET / POST / DELETE /api/app/auth/invites[/<id>]` | 管理员查看未过期邀请码、生成 15 分钟一次性注册邀请码或立即作废 |
 
 ### 3.2 数据读取与实时流
 
@@ -67,7 +68,7 @@ Poster 服务端提供三组清晰分层的 HTTP API：
 | --- | --- |
 | `GET /api/app/bootstrap` | 首屏聚合接口（参数 `include_feed=1&limit=30`），一次性返回 `channels`、`devices`、`keys`、`unread`、`apns`、`settings`、`mailbox` 及首批消息/实时卡 |
 | `GET /api/app/stream` | SSE 实时事件流（支持 `Last-Event-ID` 断线重连补偿） |
-| `GET /api/app/messages` | 分页查询消息列表，支持 `channel`（传父分类自动包含全部后代子分类）、`thread`、`tag`、`kind`、`unread=1`、`starred=1`、`include_hidden=1`、`q`（FTS5 全文检索）、`limit`、`offset`、`lite=1` |
+| `GET /api/app/messages` | 分页查询消息列表，支持 `channel`（传父分类自动包含全部后代子分类）、`thread`、`tag`、`kind`、`unread=1`、`starred=1`、`read_later=1`、`include_hidden=1`、`q`（FTS5 全文检索）、`limit`、`offset`、`lite=1` |
 | `GET /api/app/threads` | 按话题线程聚合查询消息流（返回 `is_thread`、`count`、`unread`、`latest`） |
 | `GET /api/app/messages/<id>` | 获取单条完整消息（含全部未裁剪的 `blocks`、`body`、`history`） |
 | `GET /api/app/cards` | 获取全部实时数据卡片列表 |
@@ -79,15 +80,15 @@ Poster 服务端提供三组清晰分层的 HTTP API：
 
 | 方法与路径 | 说明 |
 | --- | --- |
-| `POST /api/app/messages/<id>/(read\|unread\|star\|pin)` | 单条消息已读/未读/收藏/置顶变更，返回权威 `unread` 与 `channels` |
+| `POST /api/app/messages/<id>/(read\|unread\|star\|pin\|read-later)` | 单条消息已读/未读/收藏/置顶/稍后阅读变更，返回权威 `unread` 与 `channels` |
 | `POST /api/app/messages/read-all` | 一键全部已读（可选按 `channel` 限定；传父分类同步标已读全部子分类） |
 | `DELETE /api/app/messages/<id_or_key>` | 删除消息或实时卡 |
 | `POST /api/app/channels` / `DELETE /api/app/channels/<id>` | 创建/更新频道（支持 `parent_id`、Emoji/图片图标、`icon_locked`、免打扰、保留天数）或级联删除频道及其下全部内容 |
 | `POST /api/app/channels/<id>/clear` | 按 `scope`（`all` / `inbox` / `live_cards`）清空频道及其下多级子分类内容，返回 `{ok, channel, scope, deleted, unread, channels}` |
 | `POST /api/app/devices` / `PUT / DELETE /api/app/devices/<id>` | 注册/修改/删除 APNs 设备订阅 |
-| `POST /api/app/devices/live-activity` / `live-activity/unregister` | 绑定或注销 iOS 灵动岛 ActivityKit 推送令牌 |
-| `POST /api/app/devices/<id>/test` | 向指定设备发送诊断测试推送 |
-| `POST /api/app/keys` / `DELETE /api/app/keys/<id>` | 创建（可选 `channel_scope`）或吊销推送密钥 |
+| `POST /api/app/devices/live-activity` / `live-activity/start-token` / `live-activity/unregister` | 绑定、上报 Push-to-Start 或注销 iOS 灵动岛 ActivityKit 推送令牌 |
+| `POST /api/app/devices/<id>/test` / `POST /api/app/push-test` | 发送设备/链路诊断测试推送（带 5 次/30 秒防刷限流） |
+| `POST /api/app/keys` / `DELETE /api/app/keys/<id>` | 创建（支持逗号分隔多频道 `channel_scope` 与可选 `expires_in_days`/`expires_at` 有效期）或吊销推送密钥 |
 | `POST /api/app/actions/webhook` | 服务端代发消息内 `webhook` 交互动作（强制公网 SSRF + DNS Pinning 校验） |
 
 ---

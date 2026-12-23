@@ -11,18 +11,25 @@ prev_url: ./security.html
 
 ---
 
-## 0. 一键部署 / 更新 / 卸载（推荐）
+## 0. 一键安装与极简部署（推荐 · 仅需填写域名）
 
-官方维护的全流程部署脚本支持 **Docker Compose（`docker`）**、**Python venv + systemd（`systemd`）**、**uv + systemd（`uv`）**、**PM2（`pm2`）** 四种部署模式，自动生成 `.env` 与高强度随机密码、更新前自动 SQLite 热备并注册全局快捷命令 `poster`：
+已发布至 PyPI（[`poster-server`](https://pypi.org/project/poster-server/)），部署时**仅需传入你的服务端域名 `POSTER_DOMAIN`**，Passkey 无密码认证、常见可信反代网段、Web Push VAPID 与官方零知识 APNs 中继均自动启用，无需手动填写额外密钥或 Apple `.p8` 证书：
 
 ```bash
-# 一行全新安装（交互自选 Docker / systemd / uv / PM2）
-curl -fsSL https://raw.githubusercontent.com/Level6me/poster/main/deploy.sh | bash -s -- install
+# 方式 A：uv / uvx 一行运行（推荐）
+uv tool install poster-server
+POSTER_DOMAIN=poster.example.com poster   # 启动服务
+poster invite                             # 生成一次性 Passkey 邀请码
+uv tool upgrade poster-server             # 升级到最新版本
 
-# 已安装后一键热备并更新
-poster update
+# 免安装直接体验
+POSTER_DOMAIN=poster.example.com uvx poster-server
 
-# 查看状态 / 日志 / 备份 / 卸载
+# 方式 B：一键常驻托管脚本（支持 docker / systemd / uv / pm2，更新自动 SQLite 热备）
+curl -fsSL https://raw.githubusercontent.com/Level6me/poster/main/deploy.sh | bash -s -- install --domain poster.example.com
+
+# 已安装后常用运维命令
+poster update     # 自动热备数据库 + 拉取升级 + 健康校验
 poster status
 poster logs
 poster backup
@@ -188,12 +195,15 @@ docker compose up -d
 
 | 变量名 | 默认值 | 说明 |
 | --- | --- | --- |
+| `POSTER_DOMAIN` | 空 | **唯一推荐配置项**：服务端访问域名（如 `poster.example.com`），自动启用 Passkey 无密码登录、可信反代网段与官方 APNs 中继 |
+| `POSTER_APNS_RELAY_URL` | `https://poster-apns.012343210.xyz/v1/apns` | 默认内置官方零知识 APNs 中继，无需 `.p8` 证书即可推送至官方 iOS App；设为 `off` 关闭，配置本地 `.p8` 时自动直连 Apple |
 | `POSTER_HOST` | `0.0.0.0` | HTTP 服务监听地址 |
 | `POSTER_PORT` | `8095` | HTTP 服务监听端口 |
 | `POSTER_BIND_HOST` | `127.0.0.1` | Docker Compose 宿主机映射地址 |
 | `POSTER_BIND_PORT` | `8095` | Docker Compose 宿主机映射端口 |
 | `POSTER_DB_PATH` | `./data/poster.db` | SQLite 数据库路径，同级目录自动存放 `media/` |
 | `POSTER_DEFAULT_PUSH_KEY` | 自动生成 `pst_...` | 首次建库时创建的默认推送密钥 |
+| `POSTER_PUSH_RATE_LIMIT` | `240` | 单个有效推送密钥每 60 秒最大写入次数 |
 | `POSTER_LOG_LEVEL` | `INFO` | 日志级别（`DEBUG` / `INFO` / `WARNING` / `ERROR`） |
 | `TZ` | `Asia/Shanghai` | 服务时区，决定频道免打扰时段判定基准 |
 

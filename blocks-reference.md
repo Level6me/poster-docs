@@ -74,8 +74,8 @@ next_url: ./channels-cards.html
 | `image` / `images` | `string` / `string[]` | 最多 16 张 | `blocks[type=gallery]` | 仅放行 `http(s)` 与 `/media/<hash>.<ext>`，跨字段去重；首图自动作为卡片缩略图与锁屏主图 |
 | `icon` | `string` | URL / Emoji | — | 支持公网 HTTPS 图片或 `/media/...`，iOS NSE 自动生成通讯录风格来源头像 |
 | `url` | `string` | `http(s)` | — | 点击通知跳转原文链接 |
-| `copy` / `auto_copy` | `string` / `bool` | `<= 2,000` 字 | `copy_text`, `autoCopy` | 详情页顶部显示复制条；`auto_copy=true` 打开详情自动复制 |
-| `privacy` | `bool` | 默认 `false` | — | `true` 时锁屏脱敏为「私密消息」、禁止下载锁屏附件、不进入小组件与灵动岛 |
+| `copy` / `auto_copy` | `string` / `bool` | `<= 2,000` 字 | `copy_text`, `autoCopy` | 列表与详情页显示一键复制胶囊（支持复制后自动标已读与剪贴板定时清空）；iOS 端不再静默覆盖剪贴板，由用户主动确认复制 |
+| `privacy` | `bool` | 默认 `false` | — | `true` 时锁屏脱敏为「私密消息」、禁用 NSE 回源与锁屏附件、不进入小组件/灵动岛/Spotlight，且支持客户端「禁止本地缓存私密消息」 |
 | `pinned` | `bool` | 默认 `false` | — | 置顶展示；iOS 小组件仅取 `pinned && !privacy` 的前 20 张实时卡 |
 | `is_archive` | `bool` | 默认 `true` | `isArchive` | 设为 `false` 时仅下发实时推送、不写入历史消息库 |
 | `ttl` | `int` | 秒 | `ttl_seconds` | 生存时间，到期后服务端自动清理 |
@@ -135,7 +135,7 @@ curl -X POST "https://poster.example.com/api/v1/push" \
 
 | 级别 (`level`) | 含义 | 支持别名 | APNs `interruption-level` / 优先级 / `relevance-score` | 实际行为与免打扰规则 |
 | --- | --- | --- | --- | --- |
-| **`passive`** | 静默收纳 | `silent`、`low` | `passive` / `5` / `0.1` | 不响铃、不弹横幅、不亮屏，仅静默入库（实时卡 `patch` 默认） |
+| **`passive`** | 静默收纳 | `silent`、`low` | `passive` / `5` / `0.1` | 不响铃、不弹横幅、不亮屏、**默认不计入 App/Dock 红色未读角标**；收件箱通过顶部待更新胶囊延迟刷入，强烈推荐用于高频社媒/RSS 资讯流 |
 | **`active`** *(默认)* | 普通推送 | `normal`、`info` | `active` / `10` / `0.5` | 正常提醒；若频道处于**免打扰时段**，后端自动降级为 `passive` |
 | **`timeSensitive`** | 时效性高优 | `timesensitive`、`time_sensitive`、`time-sensitive`、`high`、`warning`、`urgent` | `time-sensitive` / `10` / `0.9` | 穿透专注模式与免打扰时段；收件箱显示「高优」标签 |
 | **`critical`** | 紧急告警 | `emergency`、`fatal` | `critical`（具权限时满音量）否则降级 `time-sensitive` / `10` / `1.0` | 穿透静音与免打扰；收件箱显示「紧急」标签 |
