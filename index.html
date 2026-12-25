@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#f2f5f9" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#080d16" media="(prefers-color-scheme: dark)">
   <title>Poster — 自托管私有推送与实时数据卡片</title>
+  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="apple-touch-icon" href="./assets/app-icon.png">
   <meta name="description" content="Poster 是轻量自托管的个人推送通知与实时数据卡片系统，支持极简短链、26 种结构化与原生仪表盘内容块、多级频道分类与 AI 一行提示词快速接入。">
   <style>
     :root {
@@ -125,14 +127,12 @@
     .brand-mark {
       width: 28px;
       height: 28px;
-      border-radius: 9px;
-      background: linear-gradient(145deg, #0a84ff, #0055d4);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 15px;
-      font-weight: 800;
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 4px 12px rgba(0, 122, 255, 0.3);
+      border-radius: 7px;
+      display: block;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
     }
 
     .nav-links {
@@ -1367,7 +1367,7 @@
   <div class="nav-shell">
     <nav class="nav" aria-label="主导航">
       <a class="brand" href="./">
-        <span class="brand-mark" aria-hidden="true">P</span>
+        <img class="brand-mark" src="./assets/app-icon.png" alt="" width="28" height="28">
         <span>Poster</span>
       </a>
       <div class="nav-links">

@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#f2f5f9" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#080d16" media="(prefers-color-scheme: dark)">
   <title>Poster Push 隐私政策</title>
+  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="apple-touch-icon" href="./assets/app-icon.png">
   <meta name="description" content="Poster Push iOS / iPadOS 客户端隐私政策：说明本地数据存储、权限使用、自托管服务器与 Apple 服务的边界。">
   <style>
     :root {
@@ -34,8 +36,8 @@
       background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 16px; }
-    .brand-mark { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
-      background: linear-gradient(135deg, #007aff, #5ac8fa); color: #fff; font-weight: 800; font-size: 13px; }
+    .brand-mark { width: 26px; height: 26px; border-radius: 7px; display: block; object-fit: cover; flex-shrink: 0;
+      border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15,23,42,.10); }
     .nav a.link { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; }
     .nav a.link:hover { color: var(--accent); }
     main { max-width: 880px; margin: 28px auto 64px; padding: 0 16px; }
@@ -63,7 +65,7 @@
 <body>
   <div class="nav-shell">
     <nav class="nav" aria-label="主导航">
-      <a class="brand" href="./"><span class="brand-mark">P</span><span>Poster</span></a>
+      <a class="brand" href="./"><img class="brand-mark" src="./assets/app-icon.png" alt="" width="26" height="26"><span>Poster</span></a>
       <a class="link" href="./">返回文档中心 →</a>
     </nav>
   </div>

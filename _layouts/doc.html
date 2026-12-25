@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#f3f6fa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#090e17" media="(prefers-color-scheme: dark)">
   <title>{{ page.title }} — Poster Wiki</title>
+  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="apple-touch-icon" href="./assets/app-icon.png">
   <meta name="description" content="{{ page.description | default: site.description }}">
   <style>
     :root {
@@ -130,13 +132,12 @@
     .brand-mark {
       width: 28px;
       height: 28px;
-      border-radius: 8px;
-      background: linear-gradient(145deg, #0a84ff, #0055d4);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 14px;
-      font-weight: 800;
+      border-radius: 7px;
+      display: block;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
     }
 
     .brand-badge {
@@ -630,7 +631,7 @@
       <div class="topbar-left">
         <button class="menu-btn" id="menuToggle" type="button" aria-label="打开文档目录">☰ 目录</button>
         <a class="brand" href="./">
-          <span class="brand-mark" aria-hidden="true">P</span>
+          <img class="brand-mark" src="./assets/app-icon.png" alt="" width="28" height="28">
           <span>Poster</span>
           <span class="brand-badge">Wiki</span>
         </a>
