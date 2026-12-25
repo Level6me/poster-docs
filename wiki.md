@@ -16,7 +16,7 @@ next_url: ./push-guide.html
 将下面这行提示词发给任意 AI 编程助手（可在末尾补充你的具体推送要求）：
 
 ```text
-请先完整阅读 https://poster.level6.me/llms.txt 与 https://poster.level6.me/llms-full.txt（并优先探测目标服务的 /api/v1/schema），结合本项目推送场景先向我确认通知等级（如高频资讯/社媒默认 passive 静默不计角标）、推送形态（普通消息 vs 实时卡）、频道规划与隐私脱敏方案，再按规范完成接入与验证。
+阅读 https://poster.level6.me/llms.txt 并按规范为当前项目接入 Poster 推送。
 ```
 
 > **AI 专用纯文本入口**：[`/llms.txt`](./llms.txt)（精简总纲与防打扰指引） · [`/llms-full.txt`](./llms-full.txt)（单文件完整接入规范，零 HTML 噪音，适合所有 AI Agent 一次抓取）。

@@ -9,7 +9,7 @@
 将下面这行提示词发给你的 AI 助手（可在末尾补充你的具体推送要求）：
 
 ```text
-请先完整阅读 https://poster.level6.me/push-guide.html 及同站 Wiki 文档，按规范结合本项目需求接入 Poster 推送与实时卡片。
+阅读 https://poster.level6.me/llms.txt 并按规范为当前项目接入 Poster 推送。
 ```
 
 ---
