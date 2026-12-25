@@ -76,7 +76,8 @@ next_url: ./channels-cards.html
 | `url` | `string` | `http(s)` | — | 点击通知跳转原文链接 |
 | `copy` / `auto_copy` | `string` / `bool` | `<= 2,000` 字 | `copy_text`, `autoCopy` | 列表与详情页显示一键复制胶囊（支持复制后自动标已读与剪贴板定时清空）；iOS 端不再静默覆盖剪贴板，由用户主动确认复制 |
 | `privacy` | `bool` | 默认 `false` | — | `true` 时锁屏脱敏为「私密消息」、禁用 NSE 回源与锁屏附件、不进入小组件/灵动岛/Spotlight，且支持客户端「禁止本地缓存私密消息」 |
-| `pinned` | `bool` | 默认 `false` | — | 置顶展示；iOS 小组件仅取 `pinned && !privacy` 的前 20 张实时卡 |
+| `pinned` | `bool` | 默认 `false` | — | 置顶展示；iOS 桌面小组件优先展示 `kind == live_card && !privacy && surface.enabled != false` 的前 12 张活跃/置顶实时卡 |
+| `surface` | `object` | 可选 | — | Surface v2 投影提示（`enabled` / `live_activity` / `template` / `block_id` / `icon` / `compact_trailing` / `stale_after` / `dismiss_after`），驱动小组件、实时活动与灵动岛，详见 [实时推送与 Surface 规范](./realtime.html) |
 | `is_archive` | `bool` | 默认 `true` | `isArchive` | 设为 `false` 时仅下发实时推送、不写入历史消息库 |
 | `ttl` | `int` | 秒 | `ttl_seconds` | 生存时间，到期后服务端自动清理 |
 | `delay` / `schedule_at` | `int` / 时间戳 | 秒 | `scheduleAt` | 持久化延迟/定时投递（服务重启不丢失） |
@@ -188,7 +189,7 @@ curl -X POST "https://poster.example.com/api/v1/push" \
 - **用途**：展示部署、下载、同步、批处理任务的实时完成度。
 - **必填**：`percent`（别名 `value`，也支持顶层简写直接传数字如 `"progress": 75`）。
 - **可选**：`label`（≤ 80 字）、`status`（≤ 48 字）、`tone`。
-- **特性**：`percent` 自动 clamp 到 `0~100`（布尔值视为非法并丢弃）；**7 种块中唯一进入 iOS 桌面小组件与灵动岛的块**。
+- **特性**：`percent` 自动 clamp 到 `0~100`（布尔值视为非法并丢弃）；属于 **Surface v2 Tier 1 原生直出块**，可直接投射至 iOS 桌面小组件、实时活动与灵动岛（连同 `countdown`、`hero_kpi`、`metrics` 等 18 种 Tier 1~3 块均支持统一投影，详见 [Surface v2 规范](./realtime.html)）。
 
 ```bash
 curl -X PUT "https://poster.example.com/api/v1/cards/docker-sync-01" \

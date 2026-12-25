@@ -19,7 +19,7 @@ Poster 服务端遵循「**默认安全、最小权限、纵深防御**」设计
 | --- | --- | --- | --- |
 | **推送调用方** | `Authorization: Bearer <pst_key>` / `X-Poster-Key` / URL `<key>` | 仅限该密钥（及可选 `channel_scope`） | 推送消息、更新/撤回实时卡、上传媒体 |
 | **普通设备客户端** | `X-Poster-Key: <pst_key>` | 仅限本密钥信箱（`owner_key_id`） | 读写本信箱消息/实时卡/频道、管理自身设备订阅、签发子密钥 |
-| **Passkey / 管理员会话** | Passkey 无密码通行密钥（默认，配置 `POSTER_DOMAIN` 自动开启）或管理密码会话 | 个人账号全部信箱（管理员具备全局管理与邀请码权限） | 读写信箱、多设备会话管理、生成/作废邀请码、全局配置 |
+| **Passkey / 管理员会话** | 纯原生 iOS/iPadOS Passkey + Web 后台 Passkey（配置 `POSTER_DOMAIN` 自动开启；`v1.4.15` 起已彻底移除 Web 兜底跳转页与换码接口）或可选密码会话 | 个人账号全部信箱（管理员具备全局管理与邀请码权限，严格隔离跨租户主密钥） | 读写信箱、多设备会话管理、生成/作废邀请码、全局配置 |
 | **免密公开访问** | 无凭据（需显式 `POSTER_ALLOW_PUBLIC=1`） | 仅默认信箱 | **默认只读**（写接口一律返回 403，除非显式开启 `POSTER_ALLOW_PUBLIC_WRITES=1`） |
 
 ### 1.1 子密钥最小权限（多频道 `channel_scope` + 有效期 `expires_at`）
@@ -65,7 +65,7 @@ Poster 服务端遵循「**默认安全、最小权限、纵深防御**」设计
 - **HTML 双层白名单**：
   - 连同内容整块剔除 `script`、`iframe`、`object`、`embed`、`svg`、`math`、`template`、`head`、`title` 等高危标签；
   - `inline` 模式仅保留 61 个安全排版标签与白名单 CSS 属性，剔除 `url(`、`expression(`、`javascript:`、`@import`；
-  - `sandbox` 模式额外剥离 `form`/`input`/`button` 及定位劫持 CSS（`position`/`z-index`/`opacity`/`pointer-events`/`transform`），链接与图片仅放行公网 HTTPS；
+  - `sandbox` 模式额外剥离 `form`/`input`/`button` 及定位劫持 CSS（`position`/`z-index`/`opacity`/`pointer-events`/`transform`），支持邮件安全 `<head><style>`、`rgb()/rgba()` 与安全表格属性，链接与图片仅放行公网 HTTPS；
   - iOS 客户端统一在禁用 JavaScript 的 `WKWebView` 中渲染，并通过自定义 `WKURLSchemeHandler` 加载本地离线媒体。
 
 ---

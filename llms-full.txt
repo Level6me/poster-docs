@@ -1,4 +1,4 @@
-# Poster 完整 AI 接入规范与协议手册（llms-full.txt · v1.4.6）
+# Poster 完整 AI 接入规范与协议手册（llms-full.txt · v1.4.18）
 
 > 本文档面向 AI 编程助手与自动化 Agent，单文件涵盖 Poster 全部核心能力、协议规范、主动降噪建议、安全红线与零依赖接入模板。
 > 如目标环境已配置 `POSTER_URL`，请优先请求 `GET ${POSTER_URL}/api/v1/schema`（免鉴权）获取目标服务器的实时精确契约。
@@ -20,7 +20,7 @@
    - `critical` 会穿透静音且依赖 Apple Critical Alerts 特殊权限（无权限时自动降级 `timeSensitive`），仅限最高级别灾难告警，切勿滥用。
 4. **外链配图防追踪限制（社媒图片 / 网页截图）**
    - iOS 通知服务扩展（NSE）出于防公网 IP 追踪保护，**默认拦截第三方外链图片**，仅自动放行同源服务器媒体。
-   - 若用户希望锁屏稳定展示配图，应优先先调用 `POST /api/v1/media`（单图 `<= 5MB`，支持 PNG/JPEG/WebP/GIF）上传至同源服务器再引用返回的 `/media/<sha256>.<ext>`；或明确告知用户可在 App「设置 → 安全与隐私」中手动开启「通知自动拉取外链配图」。
+   - 若用户希望锁屏稳定展示配图，应优先先调用 `POST /api/v1/media`（单图 `<= 5MB`，支持 PNG/JPEG/WebP/GIF/AVIF）上传至同源服务器再引用返回的 `/media/<sha256>.<ext>`；或明确告知用户可在 App「设置 → 安全与隐私」中手动开启「通知自动拉取外链配图」。
 5. **敏感内容（验证码、密码、密钥、账单、私密日志）**
    - 必须建议同时设置：`"privacy": true`（锁屏脱敏为「私密消息」、禁止 NSE 回源与锁屏图、不入小组件/灵动岛/Spotlight，且客户端支持「禁止本地缓存私密消息」）+ `"ttl": 300`（到期自动销毁）+ `"copy": "123456"`（详情与卡片一键复制胶囊，iOS 端支持复制后自动标已读及剪贴板定时清空；不要依赖静默 `auto_copy` 覆盖剪贴板）。
 6. **外语 / 跨语种资讯**
@@ -52,13 +52,13 @@
 
 | 端点 | 用途 | 关键特性 |
 | --- | --- | --- |
-| `POST /api/v1/push` | 标准 JSON 推送（普通消息 / 实时卡） | 支持完整 26 种块、多级频道、幂等头 `Idempotency-Key` |
+| `POST /api/v1/push` | 标准 JSON 推送（普通消息 / 实时卡） | 支持完整 26 种块、Surface v2、多级频道、幂等头 `Idempotency-Key` 与入站 `Content-Encoding: gzip` |
 | `GET/POST /p/<key>/[title]/[subtitle]/<body>` | 极简 1~3 段短链推送 | 支持 Query 参数：`channel`/`subchannel`/`level`/`copy`/`url`/`icon`/`image`/`ttl`/`delay`/`silent`/`privacy` |
-| `PUT /api/v1/cards/<card_key>` | 创建或覆盖实时数据卡 | 固定 `kind: "live_card"`、`mode: "upsert"` |
+| `PUT /api/v1/cards/<card_key>` | 创建或覆盖实时数据卡 | 固定 `kind: "live_card"`、`mode: "upsert"`，支持入站 `gzip` 与 `surface` 远程拉起灵动岛 |
 | `PATCH /api/v1/cards/<card_key>` | 原地增量刷新实时卡 | 深度合并 `metrics`、支持 `patch_blocks` 按 `block.id` 1Hz 局部追加图表/日志/状态条、默认 `notify: false` |
 | `DELETE /api/v1/cards/<card_key>` | 撤回/删除实时卡 | 同步静默撤回锁屏横幅并结束对应灵动岛 |
 | `DELETE /api/v1/messages/<id_or_card_key>` | 撤回/删除消息 | 同步静默撤回锁屏横幅并刷新角标 |
-| `POST /api/v1/media` | 上传图片媒体 | 支持 multipart/二进制/Base64，`<= 5MB`，返回 `/media/<sha256>.<ext>` |
+| `POST /api/v1/media` | 上传图片媒体 | 支持 PNG/JPEG/WebP/GIF/AVIF（multipart/二进制/Base64，`<= 5MB`），返回 `/media/<sha256>.<ext>` |
 | `GET /api/v1/schema` | 协议自描述契约 | 免鉴权，实时返回 `poster.push.v1` 完整 JSON 规格 |
 | `GET /health` | 健康探测 | 免鉴权，返回 `{"status":"ok","version":...,"schema_version":1}` |
 
@@ -77,15 +77,26 @@
   - `level`: `"passive"` | `"active"`（默认）| `"timeSensitive"` | `"critical"`（别名 `silent`/`low` → `passive`；`high`/`warning`/`urgent` → `timeSensitive`）
   - `tone`: `accent` | `success` | `warning` | `danger` | `indigo` | `purple` | `teal` | `pink` | `neutral`
   - `privacy`: `bool`（敏感脱敏）
-  - `pinned`: `bool`（置顶；iOS 桌面小组件优先展示置顶且非私密实时卡）
+  - `pinned`: `bool`（置顶；iOS 桌面小组件与实时活动自动取 `kind == live_card && !privacy && surface.enabled != false` 的前 12 张活跃/置顶实时卡）
   - `notify`: `bool`（实时卡 `PATCH` 默认 `false`；告警时设 `true`）
   - `ttl`: 秒数（到期自动清理）
   - `delay` / `schedule_at`: 延迟/定时投递（配合 `card_key` + `"delete": true` 可中途撤回）
-- **实时卡生命周期与表面（Surface）**：
+- **实时卡生命周期与表面投影（Surface v2）**：
   - `card_mode`: `"persistent"`（常驻监控）| `"process"`（过程任务）
   - `card_state`: `"live"` | `"paused"` | `"completed"` | `"failed"`
   - `state_label`、`stale_after`（失联秒数）、`ends_in` / `ends_at`、`hide_after`（终态后自动归档秒数）
-  - `surface` / `surface_preset` / `surface_graphics`：可选声明 iOS 桌面小组件与灵动岛（Live Activity，支持 Push-to-Start）的原生视觉投影布局。
+  - `surface`（全可选，不传则服务端按 `blocks` 自动推导）：
+    - `enabled`: `bool`（`false` 禁止外投小组件与实时活动）
+    - `live_activity`: `"auto" | "start" | "update" | "end" | "none"`（`start` 经 APNs Push-to-Start 远程拉起灵动岛与锁屏实时活动；`end` 结束并按 `dismiss_after` 自动解散）
+    - `template`: `"progress"`（进度条）| `"kpi"`（主值 + `delta` + 最多 3 项副指标）| `"timer"`（原生倒计时/正计时）| `"status"`（状态摘要）
+    - `block_id`: 绑定指定 `block.id` 作为投影源（多块看板强烈建议指定）
+    - `icon`: SF Symbol 图标名（≤64 字）；`compact_trailing`: 灵动岛紧凑右侧短文案（≤8 字）；`stale_after` / `dismiss_after`: 秒数
+  - **四类形态与 26 块准入分层**：
+    - 桌面小组件支持小号（单卡紧凑）/ 中号（单卡 + 迷你折线 `sparkline` ≤16 点或状态色带 `status_points` ≤24 格）/ 大号（前 4 张多卡看板）；锁屏小组件支持圆/矩/单行；灵动岛支持紧凑左/右、最小态圆形进度环 `Gauge` 与长按展开态；实时活动支持锁屏与 Apple Watch `.small`（单次载荷 ≤1024B，最小更新间隔 2s）。
+    - **Tier 1 全形态原生直出**：`progress`、`countdown`、`hero_kpi`、`metrics`、`stat_grid`、`rings`、`gauge`、`steps`
+    - **Tier 2 小组件迷你图 + 灵动岛提炼主值**：`status_strip`、`bar_stack`、`chart`、`donut`、`rank_bars`、`node_grid`
+    - **Tier 3 文本摘要降级**：`callout`、`timeline`、`bilingual`、`markdown`
+    - **Tier 4 禁止外投**：`html`、`gallery`、`table`、`log_tail`、`heatmap`、`divider`（`section`/`row` 自动递归穿透提取内部子块）。
 
 ---
 

@@ -146,10 +146,10 @@ curl -X PATCH "https://poster.example.com/api/v1/cards/oil-monitor" \
   }'
 ```
 
-### 场景 B：过程任务进度卡 + iOS 灵动岛联动
+### 场景 B：过程任务进度卡 + iOS 灵动岛 Push-to-Start 联动
 
 ```bash
-# 1. 启动过程任务（预计 10 分钟结束，完成后保留 5 分钟再自动收纳）
+# 1. 启动过程任务并经 surface.live_activity="start" 远程直接拉起灵动岛与实时活动
 curl -X PUT "https://poster.example.com/api/v1/cards/deploy-prod-42" \
   -H "Authorization: Bearer pst_your_push_key" \
   -H "Content-Type: application/json" \
@@ -161,17 +161,25 @@ curl -X PUT "https://poster.example.com/api/v1/cards/deploy-prod-42" \
     "hide_after": 300,
     "pinned": true,
     "summary": "正在构建容器镜像",
-    "progress": {"label": "发布流水线", "percent": 25, "status": "1/4 构建镜像", "tone": "accent"}
+    "progress": {"label": "发布流水线", "percent": 25, "status": "1/4 构建镜像", "tone": "accent"},
+    "surface": {
+      "live_activity": "start",
+      "template": "progress",
+      "icon": "shippingbox.fill",
+      "compact_trailing": "25%"
+    }
   }'
 
-# 2. 后台推进进度（同步更新 iOS 灵动岛与锁屏小组件）
+# 2. 后台推进进度（同步原地刷新 iOS 灵动岛、锁屏实时活动与桌面小组件，完成后 30s 自动解散）
 curl -X PATCH "https://poster.example.com/api/v1/cards/deploy-prod-42" \
   -H "Authorization: Bearer pst_your_push_key" \
   -H "Content-Type: application/json" \
   -d '{
+    "card_state": "completed",
     "summary": "全部节点滚动升级完成",
     "progress": {"percent": 100, "status": "4/4 已完成", "tone": "success"},
     "state_label": "上线成功",
+    "surface": {"live_activity": "end", "dismiss_after": 30},
     "notify": true
   }'
 

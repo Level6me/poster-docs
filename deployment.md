@@ -204,6 +204,7 @@ docker compose up -d
 | `POSTER_DB_PATH` | `./data/poster.db` | SQLite 数据库路径，同级目录自动存放 `media/` |
 | `POSTER_DEFAULT_PUSH_KEY` | 自动生成 `pst_...` | 首次建库时创建的默认推送密钥 |
 | `POSTER_PUSH_RATE_LIMIT` | `240` | 单个有效推送密钥每 60 秒最大写入次数 |
+| `POSTER_MEDIA_RATE_LIMIT` | `600` | 已认证密钥/会话每 60 秒最大媒体上传次数（超限返回 `429` + `Retry-After`） |
 | `POSTER_LOG_LEVEL` | `INFO` | 日志级别（`DEBUG` / `INFO` / `WARNING` / `ERROR`） |
 | `TZ` | `Asia/Shanghai` | 服务时区，决定频道免打扰时段判定基准 |
 

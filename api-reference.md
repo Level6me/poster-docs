@@ -20,7 +20,7 @@ Poster 服务端提供三组清晰分层的 HTTP API：
 
 | 方法与路径 | 说明 |
 | --- | --- |
-| `POST /api/v1/push` | 标准 JSON 富文本/结构化推送入口，支持幂等头 `Idempotency-Key` |
+| `POST /api/v1/push` | 标准 JSON 富文本/结构化推送入口，支持幂等头 `Idempotency-Key` 与入站 `Content-Encoding: gzip` 压缩请求体 |
 | `GET / POST /p/<key>/<body>` | 极简 1 段路径推送 |
 | `GET / POST /p/<key>/<title>/<body>` | 极简 2 段路径推送 |
 | `GET / POST /p/<key>/<title>/<subtitle>/<body>` | 极简 3 段路径推送，均支持 Query/JSON 标准参数（`channel`/`subchannel`/`copy`/`auto_copy`/`icon`/`image`/`url`/`level`/`ttl`/`delay`/`silent`/`card_mode`/`ends_in`/`hide_after` 等） |
@@ -42,7 +42,7 @@ Poster 服务端提供三组清晰分层的 HTTP API：
 | 方法与路径 | 鉴权 | 说明 |
 | --- | --- | --- |
 | `POST /api/v1/register` | 免登录自助 | 零登录设备注册：自动签发/复用 `pst_` 密钥，绑定 APNs Token 并返回一次性 `device_secret` 与设备会话令牌 |
-| `POST /api/v1/media` | Push Key | 上传图片（PNG/JPEG/WebP/GIF，单图 `<= 5MB`），支持 `multipart/form-data`、原始二进制流与 JSON Base64；按 SHA-256 去重返回 `/media/<sha256>.<ext>` |
+| `POST /api/v1/media` | Push Key | 上传图片（PNG/JPEG/WebP/GIF/AVIF，单图 `<= 5MB`），支持 `multipart/form-data`、原始二进制流与 JSON Base64；按 SHA-256 去重返回 `/media/<sha256>.<ext>`（限流返回 `Retry-After`） |
 | `GET /media/<id>` | Capability URL | 读取已上传媒体（响应头 `Cache-Control: private, no-store`，若启用阅后即焚则从首次读取开始计时销毁） |
 | `GET /api/v1/schema` | 免鉴权 | 返回机器可读的 `poster.push.v1` 完整 JSON 契约 |
 | `GET /health` | 免鉴权 | 服务健康检查，返回 `{"status":"ok","version":...,"schema_version":1}` |
@@ -66,15 +66,16 @@ Poster 服务端提供三组清晰分层的 HTTP API：
 
 | 方法与路径 | 说明 |
 | --- | --- |
-| `GET /api/app/bootstrap` | 首屏聚合接口（参数 `include_feed=1&limit=30`），一次性返回 `channels`、`devices`、`keys`、`unread`、`apns`、`settings`、`mailbox` 及首批消息/实时卡 |
+| `GET /api/app/bootstrap` | 首屏聚合接口（参数 `include_feed=1&limit=30`），一次性返回 `channels`、`devices`、`keys`、`unread`、`apns`、`settings`、`mailbox` 及首批消息/实时卡（实时卡保留完整块结构；支持 `ETag` / `304` 条件缓存） |
 | `GET /api/app/stream` | SSE 实时事件流（支持 `Last-Event-ID` 断线重连补偿） |
-| `GET /api/app/messages` | 分页查询消息列表，支持 `channel`（传父分类自动包含全部后代子分类）、`thread`、`tag`、`kind`、`unread=1`、`starred=1`、`read_later=1`、`include_hidden=1`、`q`（FTS5 全文检索）、`limit`、`offset`、`lite=1` |
+| `GET /api/app/messages` | 分页查询消息列表，支持 `channel`（传父分类自动包含全部后代子分类）、`thread`、`tag`、`kind`、`unread=1`、`starred=1`、`read_later=1`、`include_hidden=1`、`q`（FTS5 全文检索与中文多词检索）、`limit`、`offset`、`lite=1`（`<=600` 字短消息智能免裁剪直接返回完整正文）与 `ETag` / `304` 条件缓存 |
+| `GET /api/app/messages/batch` | 批量获取最多 20 条完整消息正文（`?ids=1,2,3`），供客户端静默预取实现详情 0ms 秒开 |
 | `GET /api/app/threads` | 按话题线程聚合查询消息流（返回 `is_thread`、`count`、`unread`、`latest`） |
-| `GET /api/app/messages/<id>` | 获取单条完整消息（含全部未裁剪的 `blocks`、`body`、`history`） |
-| `GET /api/app/cards` | 获取全部实时数据卡片列表 |
+| `GET /api/app/messages/<id>` | 获取单条完整消息（含全部未裁剪的 `blocks`、`body`、`history`，支持 `ETag` / `304`） |
+| `GET /api/app/cards` | 获取全部实时数据卡片列表（支持 `ETag` / `304`） |
 | `GET /api/app/channels` | 获取频道列表及多级层级统计（含 `parent_id`、`icon_locked`、聚合 `unread`/`total`/`live_cards` 与直属 `direct_unread`） |
 | `GET /api/app/devices` | 获取当前可见设备订阅列表 |
-| `GET /api/app/keys` | 获取推送密钥列表（设备视角仅返回自身密钥） |
+| `GET /api/app/keys` | 获取推送密钥列表及按 `sent_key_id` 统计的实际推送频道/消息数（设备视角仅返回自身密钥） |
 
 ### 3.3 写操作与管理接口
 
@@ -84,6 +85,7 @@ Poster 服务端提供三组清晰分层的 HTTP API：
 | `POST /api/app/messages/read-all` | 一键全部已读（可选按 `channel` 限定；传父分类同步标已读全部子分类） |
 | `DELETE /api/app/messages/<id_or_key>` | 删除消息或实时卡 |
 | `POST /api/app/channels` / `DELETE /api/app/channels/<id>` | 创建/更新频道（支持 `parent_id`、Emoji/图片图标、`icon_locked`、免打扰、保留天数）或级联删除频道及其下全部内容 |
+| `POST /api/app/channels/batch-delete` | 批量删除多个频道及其下属子分类与内容（极速分块清理，支持 `ids` 数组） |
 | `POST /api/app/channels/<id>/clear` | 按 `scope`（`all` / `inbox` / `live_cards`）清空频道及其下多级子分类内容，返回 `{ok, channel, scope, deleted, unread, channels}` |
 | `POST /api/app/devices` / `PUT / DELETE /api/app/devices/<id>` | 注册/修改/删除 APNs 设备订阅 |
 | `POST /api/app/devices/live-activity` / `live-activity/start-token` / `live-activity/unregister` | 绑定、上报 Push-to-Start 或注销 iOS 灵动岛 ActivityKit 推送令牌 |
