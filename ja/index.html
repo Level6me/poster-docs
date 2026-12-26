@@ -1,0 +1,2489 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f5f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080d16" media="(prefers-color-scheme: dark)">
+  <title>Poster — セルフホスト型プライベートプッシュ通知＆ライブデータカード</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/app-icon.png">
+  <link rel="alternate" hreflang="zh-Hans" href="https://poster.level6.me/">
+  <link rel="alternate" hreflang="en" href="https://poster.level6.me/en/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://poster.level6.me/zh-hant/">
+  <link rel="alternate" hreflang="ja" href="https://poster.level6.me/ja/">
+  <link rel="alternate" hreflang="x-default" href="https://poster.level6.me/">
+  <meta name="description" content="Poster は、セルフホスト型の軽量パーソナルプッシュ通知＆ライブデータカードシステムです。シンプルな短縮URL、26種類の構造化・ネイティブダッシュボードブロック、3階層チャンネル分類、AI 1行プロンプトによる迅速な統合に対応しています。">
+  <style>
+    :root {
+      --bg: #f2f5f9;
+      --bg-orb-1: rgba(0, 122, 255, 0.14);
+      --bg-orb-2: rgba(56, 189, 248, 0.12);
+      --glass: rgba(255, 255, 255, 0.74);
+      --glass-strong: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --hairline: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.11);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.13);
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --indigo: #6366f1;
+      --purple: #8b5cf6;
+      --teal: #14b8a6;
+      --pink: #ec4899;
+      --subcard: rgba(148, 163, 184, 0.085);
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow-lg: 0 24px 60px -18px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 8px 24px -10px rgba(15, 23, 42, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #080d16;
+        --bg-orb-1: rgba(10, 132, 255, 0.22);
+        --bg-orb-2: rgba(56, 189, 248, 0.12);
+        --glass: rgba(20, 29, 46, 0.72);
+        --glass-strong: rgba(26, 37, 58, 0.86);
+        --glass-border: rgba(255, 255, 255, 0.11);
+        --hairline: rgba(255, 255, 255, 0.08);
+        --text: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --accent: #0a84ff;
+        --accent-soft: rgba(10, 132, 255, 0.18);
+        --code-bg: #050810;
+        --code-text: #dbeafe;
+        --subcard: rgba(255, 255, 255, 0.045);
+        --shadow-lg: 0 28px 70px -18px rgba(0, 0, 0, 0.55);
+        --shadow-sm: 0 10px 28px -12px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      touch-action: pan-x pan-y;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(680px 420px at 12% 6%, var(--bg-orb-1), transparent 70%),
+        radial-gradient(560px 380px at 88% 14%, var(--bg-orb-2), transparent 68%),
+        var(--bg);
+      line-height: 1.65;
+      min-height: 100vh;
+      touch-action: pan-x pan-y;
+      overflow-x: clip;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    .nav-shell {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding-top: env(safe-area-inset-top, 0px);
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: block;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-links a {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      background: var(--accent-soft);
+      color: var(--accent);
+      outline: none;
+    }
+
+    .lang-menu {
+      position: relative;
+      flex-shrink: 0;
+      margin-left: 4px;
+    }
+    .lang-menu summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--glass-strong);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .lang-menu summary::-webkit-details-marker { display: none; }
+    .lang-menu summary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .lang-menu .lang-short { display: none; }
+    .lang-menu .lang-list {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 136px;
+      padding: 5px;
+      border-radius: 14px;
+      background: var(--glass-strong);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      z-index: 90;
+      display: grid;
+      gap: 2px;
+    }
+    .lang-menu .lang-list a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .lang-menu .lang-list a:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .lang-menu .lang-list a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    @media (max-width: 640px) {
+      .lang-menu .lang-full { display: none; }
+      .lang-menu .lang-short { display: inline; }
+    }
+
+    /* Hero */
+    .hero {
+      padding: 48px 0 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.08fr);
+      gap: 40px;
+      align-items: start;
+    }
+
+    .hero-copy {
+      padding-top: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(28px, 3.2vw, 42px);
+      line-height: 1.18;
+      letter-spacing: -0.028em;
+      font-weight: 760;
+      text-wrap: balance;
+    }
+
+    .hero-lead {
+      margin: 0 0 28px;
+      font-size: 17px;
+      color: var(--text-secondary);
+      max-width: 48ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, background 0.16s ease;
+      font-family: inherit;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 10px 24px -8px rgba(0, 122, 255, 0.55);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-glass {
+      background: var(--glass-strong);
+      color: var(--text);
+      border-color: var(--glass-border);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(16px);
+    }
+
+    .btn-glass:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 3px var(--success-soft);
+    }
+
+    /* Interactive Stage */
+    .stage {
+      min-width: 0;
+      max-width: 100%;
+      min-height: 454px;
+      display: flex;
+      flex-direction: column;
+      background: var(--glass);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .stage-tabs {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .stage-tabs::-webkit-scrollbar { display: none; }
+
+    .stage-progress {
+      height: 2px;
+      border-radius: 999px;
+      background: var(--hairline);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .stage-progress > i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .stage-progress.running > i {
+      animation: stageBar 4.5s linear forwards;
+    }
+
+    .stage.is-paused .stage-progress.running > i {
+      animation-play-state: paused;
+    }
+
+    @keyframes stageBar {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .stage-swap {
+      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.22s ease;
+      will-change: opacity, transform;
+    }
+
+    .stage-swap.is-fading-out {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.992);
+      filter: blur(2px);
+    }
+
+    .stage-swap.is-entering {
+      opacity: 0;
+      transform: translateY(5px) scale(0.992);
+      filter: blur(2px);
+      transition: none;
+    }
+
+    .stage-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .stage-tab[aria-selected="true"] {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .stage-code {
+      position: relative;
+      height: 206px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.52;
+      overflow: auto;
+      margin: 0 0 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    #demoPreview {
+      flex: 1;
+      min-height: 158px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .preview-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0 0 8px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Simulated Poster Liquid Glass Card */
+    .poster-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      padding: 15px 16px 14px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .poster-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: var(--accent);
+    }
+
+    .poster-card.is-live::before {
+      background: var(--success);
+    }
+
+    .pc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .pc-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .pc-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .pc-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    .pc-time {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .pc-body {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 6px 0 10px;
+    }
+
+    .pc-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+
+    .pc-metric {
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid var(--hairline);
+    }
+
+    .pc-metric-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .pc-metric-val {
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .pc-delta {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .pc-delta.up { background: var(--success-soft); color: var(--success); }
+    .pc-delta.bad { background: var(--danger-soft); color: var(--danger); }
+
+    .pc-progress {
+      margin: 8px 0 10px;
+    }
+
+    .pc-progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .pc-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+
+    .pc-bar > i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #007aff, #38bdf8);
+    }
+
+    .pc-bilingual {
+      display: grid;
+      gap: 6px;
+      margin: 8px 0 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(148, 163, 184, 0.09);
+      border: 1px solid var(--hairline);
+      font-size: 13px;
+    }
+
+    .pc-bilingual .orig {
+      color: var(--text-muted);
+      font-size: 12.5px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--hairline);
+    }
+
+    .pc-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pc-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pc-pill.neutral {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+    }
+
+    /* Sections */
+    .section {
+      padding: 44px 0;
+    }
+
+    .section-head {
+      margin-bottom: 24px;
+      max-width: 62ch;
+    }
+
+    .section-head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 32px);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 15.5px;
+      text-wrap: balance;
+    }
+
+    /* Live Card Industry Showcase */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .lc-card {
+      position: relative;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding: 18px 18px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-strong);
+      backdrop-filter: blur(24px) saturate(175%);
+      -webkit-backdrop-filter: blur(24px) saturate(175%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .lc-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .lc-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lc-title-group { min-width: 0; }
+
+    .lc-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 740;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .lc-sub {
+      margin: 2px 0 0;
+      font-size: 12.2px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .lc-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .lc-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .lc-state.live { background: var(--success-soft); color: var(--success); }
+    .lc-state.proc { background: var(--accent-soft); color: var(--accent); }
+    .lc-state.purple { background: rgba(139, 92, 246, 0.15); color: var(--purple); }
+
+    .lc-state i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .lc-ch-pill {
+      font-size: 10.8px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--subcard);
+      color: var(--text-secondary);
+      border: 1px solid var(--hairline);
+      white-space: nowrap;
+    }
+
+    .lc-subcard {
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--subcard);
+      border: 1px solid var(--hairline);
+    }
+
+    .lc-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .lc-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 2px 0 -4px;
+      color: var(--text);
+    }
+
+    .lc-sec-head span:first-child {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lc-sec-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .lc-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .lc-stat-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .lc-stat-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .lc-stat-val {
+      font-size: 13px;
+      font-weight: 720;
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    .lc-rings-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lc-rings-stats {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+    }
+
+    .lc-dot-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .lc-dot-label i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .lc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.8px;
+    }
+
+    .lc-table th {
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0 4px 6px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .lc-table td {
+      padding: 6px 4px 2px;
+      vertical-align: middle;
+    }
+
+    .lc-table .mono {
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11.2px;
+    }
+
+    .lc-table .r { text-align: right; }
+
+    .lc-mini-bar {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .lc-mini-bar > i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .lc-chart-top {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .lc-hero-kpi {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lc-kpi-num {
+      font-size: 24px;
+      font-weight: 780;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .lc-kpi-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .lc-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .lc-stack-bar {
+      display: flex;
+      gap: 2px;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 7px 0 8px;
+    }
+
+    .lc-stack-bar > i {
+      display: block;
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .lc-legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 10px;
+      font-size: 11px;
+    }
+
+    .lc-legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .lc-node-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .lc-node {
+      padding: 6px 7px;
+      border-radius: 9px;
+      background: var(--glass);
+      border: 1px solid var(--hairline);
+    }
+
+    .lc-node-name {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 650;
+    }
+
+    .lc-node-name i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .lc-node-val {
+      font-size: 12px;
+      font-weight: 750;
+      margin-top: 2px;
+    }
+
+    .lc-node-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .lc-rank-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .lc-rank-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 9px;
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 11.8px;
+    }
+
+    .lc-rank-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: 8px;
+      opacity: 0.16;
+      pointer-events: none;
+    }
+
+    .lc-rank-row span { position: relative; z-index: 1; }
+    .lc-rank-row strong { position: relative; z-index: 1; font-size: 11.8px; }
+
+    .lc-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      text-align: center;
+      font-size: 10.5px;
+    }
+
+    .lc-step-dot {
+      width: 20px;
+      height: 20px;
+      margin: 0 auto 4px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .lc-step-dot.done { background: var(--success-soft); color: var(--success); }
+    .lc-step-dot.active { background: var(--accent-soft); color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .lc-step-dot.pending { background: var(--subcard); color: var(--text-muted); }
+
+    .lc-strip-bars {
+      display: grid;
+      grid-template-columns: repeat(20, minmax(0, 1fr));
+      gap: 2.5px;
+      margin-top: 6px;
+    }
+
+    .lc-strip-bars i {
+      display: block;
+      height: 15px;
+      border-radius: 2.5px;
+      background: var(--success);
+    }
+
+    .lc-strip-bars i.warn { background: var(--warning); }
+
+    .lc-terminal {
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: #0d1117;
+      color: #e6edf3;
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 10.6px;
+      line-height: 1.55;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .lc-term-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 10px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .lc-term-head i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+    }
+
+    .lc-term-line {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lc-term-ts { color: rgba(255, 255, 255, 0.42); margin-right: 5px; }
+    .lc-term-lv { color: #34d399; font-weight: 700; margin-right: 5px; }
+
+    .lc-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--hairline);
+      flex-wrap: wrap;
+    }
+
+    .lc-block-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .lc-block-tags code {
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--subcard);
+      color: var(--text-secondary);
+      border: 1px solid var(--hairline);
+    }
+
+    .lc-foot-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .lc-mini-btn {
+      border: 1px solid var(--hairline);
+      background: var(--glass);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lc-mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .lc-json-drawer {
+      display: none;
+      max-width: 100%;
+      margin: 4px 0 0;
+      padding: 12px 13px;
+      border-radius: 12px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11.2px;
+      line-height: 1.5;
+      max-height: 260px;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .lc-json-drawer.is-open { display: block; }
+
+    /* Capabilities Asymmetric Grid */
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .cap-panel {
+      background: var(--glass);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+
+    .cap-panel h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      letter-spacing: -0.015em;
+    }
+
+    .cap-panel p {
+      margin: 0 0 14px;
+      color: var(--text-secondary);
+      font-size: 14.5px;
+    }
+
+    .block-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .block-chip {
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 10px;
+      background: var(--glass-strong);
+      border: 1px solid var(--hairline);
+      color: var(--text);
+    }
+
+    .block-chip code {
+      font-family: "SF Mono", ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    /* AI One-Line Prompt Box */
+    .ai-box {
+      background: var(--glass-strong);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      gap: 14px;
+    }
+
+    .ai-prompt-row {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .ai-prompt-text {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Docs Directory Strip */
+    .docs-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .doc-link {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 22px;
+      border-radius: var(--radius-md);
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .doc-link:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .doc-link strong {
+      font-size: 16.5px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .doc-link span {
+      font-size: 13.8px;
+      color: var(--text-secondary);
+    }
+
+    .doc-link .doc-go {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    footer {
+      padding: 36px 0 56px;
+      border-top: 1px solid var(--hairline);
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    footer .foot-links {
+      display: flex;
+      gap: 18px;
+    }
+
+    footer a:hover { color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 30px 0 28px;
+        gap: 24px;
+      }
+      .hero-copy { padding-top: 0; }
+      .stage { min-height: 430px; }
+      .span-7, .span-5, .span-6 { grid-column: span 12; }
+      .showcase-grid { grid-template-columns: 1fr; }
+      .docs-list { grid-template-columns: 1fr; }
+      .ai-prompt-row { flex-direction: column; }
+    }
+
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      .nav { padding: 10px 14px; }
+      .nav-links { gap: 2px; }
+      .nav-links a {
+        padding: 6px 10px;
+        font-size: 13px;
+      }
+      .nav-links .hide-sm { display: none; }
+      .hero h1 { font-size: 28px; }
+      .hero-lead { font-size: 15.5px; margin-bottom: 22px; }
+      .hero-actions {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .hero-actions .btn,
+      .ai-prompt-row .btn {
+        width: 100%;
+        min-height: 46px;
+      }
+      .hero-meta {
+        gap: 10px 14px;
+        font-size: 12.8px;
+      }
+      .stage {
+        min-height: 0;
+        padding: 14px;
+        border-radius: 20px;
+      }
+      .stage-code {
+        height: auto;
+        min-height: 156px;
+        font-size: 11.5px;
+        padding: 12px 13px;
+        -webkit-overflow-scrolling: touch;
+      }
+      #demoPreview { min-height: 148px; }
+      .pc-metric-val { font-size: 16px; }
+      .section { padding: 30px 0; }
+      .showcase-grid { gap: 14px; }
+      .lc-card {
+        padding: 15px 14px 14px;
+        border-radius: 18px;
+        gap: 10px;
+      }
+      .lc-head {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .lc-badges {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .lc-title { font-size: 15px; }
+      .lc-subcard { padding: 9px 10px; }
+      .lc-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lc-two-col { grid-template-columns: 1fr; }
+      .lc-node-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lc-hero-kpi { gap: 8px; }
+      .lc-kpi-num { font-size: 20px; }
+      .lc-hero-kpi svg { width: 72px; height: 34px; flex-shrink: 0; }
+      .lc-rings-row { gap: 10px; }
+      .lc-strip-bars { gap: 1.5px; }
+      .lc-strip-bars i { height: 12px; }
+      .lc-steps { font-size: 10px; }
+      .lc-terminal { font-size: 10px; padding: 9px 10px; }
+      .lc-foot {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .lc-foot-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .lc-mini-btn {
+        min-height: 36px;
+        text-align: center;
+      }
+      .lc-json-drawer { font-size: 10.5px; max-height: 220px; }
+      .cap-panel {
+        padding: 20px 18px;
+        border-radius: 18px;
+      }
+      .ai-box {
+        padding: 20px 18px;
+        border-radius: 18px;
+      }
+      .ai-prompt-text {
+        font-size: 12.5px;
+        padding: 12px 14px;
+      }
+      footer {
+        flex-direction: column;
+        padding: 28px 0 40px;
+      }
+      footer .foot-links {
+        flex-wrap: wrap;
+        gap: 12px 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-shell">
+    <nav class="nav" aria-label="メインナビゲーション">
+      <a class="brand" href="./">
+        <img class="brand-mark" src="/assets/app-icon.png" alt="" width="28" height="28">
+        <span>Poster</span>
+      </a>
+      <div class="nav-links">
+        <a class="hide-sm" href="#showcase">サンプル</a>
+        <a href="./wiki.html">Wiki</a>
+        <a href="./push-guide.html">導入ガイド</a>
+        <a class="hide-sm" href="./blocks-reference.html">ブロック仕様</a>
+        <a class="hide-sm" href="./api-reference.html">API リファレンス</a>
+        <a class="hide-sm" href="https://github.com/Level6me/poster" target="_blank" rel="noopener">GitHub</a>
+        <details class="lang-menu" id="langMenu">
+          <summary aria-label="言語を切替">
+            <span aria-hidden="true">🌐</span>
+            <span class="lang-full">日本語</span>
+            <span class="lang-short">日本語</span>
+          </summary>
+          <div class="lang-list" role="menu">
+            <a href="/" hreflang="zh-Hans"><span>简体中文</span></a>
+            <a href="/en/" hreflang="en"><span>English</span></a>
+            <a href="/zh-hant/" hreflang="zh-Hant"><span>繁體中文</span></a>
+            <a href="/ja/" class="active" hreflang="ja"><span>日本語</span><span>✓</span></a>
+          </div>
+        </details>
+      </div>
+    </nav>
+  </div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>任意のプロジェクトイベントを、<br>スマホのライブガラスカードへ</h1>
+        <p class="hero-lead">
+          Poster は、セルフホスト型のプライベートプッシュ通知＆ライブデータカードシステムです。1本のシンプルな短縮 URL で通知を送信でき、1つの構造化 JSON でマルチシリーズ折れ線・棒グラフ、3重リングメーター、コンパクトテーブル、ハートビートバー、対訳表示、インタラクティブボタンまでネイティブ描画。データはすべて自分のサーバーに留まり、サードパーティのトラッキングはありません。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="./wiki.html">Wiki ドキュメントへ</a>
+          <button class="btn btn-glass" type="button" id="heroCopyBtn">AI 1行導入プロンプトをコピー</button>
+        </div>
+        <div class="hero-meta">
+          <span><i class="dot" aria-hidden="true"></i>プロトコル poster.push.v1</span>
+          <span>Apache-2.0 オープンソースサーバー</span>
+          <span>完全セルフホスト · キー別受信トレイ分離</span>
+        </div>
+      </div>
+
+      <div class="stage" id="demoStage" aria-label="インタラクティブ通知プレビュー">
+        <div class="stage-tabs" role="tablist">
+          <button class="stage-tab" role="tab" aria-selected="true" data-demo="metrics">メトリクス警告</button>
+          <button class="stage-tab" role="tab" aria-selected="false" data-demo="live">ライブ進捗カード</button>
+          <button class="stage-tab" role="tab" aria-selected="false" data-demo="bilingual">対訳ニュース</button>
+          <button class="stage-tab" role="tab" aria-selected="false" data-demo="short">短縮 URL</button>
+        </div>
+        <div class="stage-progress" id="stageProgress" aria-hidden="true"><i></i></div>
+        <pre class="stage-code stage-swap" id="demoCode"></pre>
+        <div class="preview-label stage-swap" id="demoLabelRow">
+          <span>iOS カード描画プレビュー</span>
+          <span id="demoHint">POST /api/v1/push</span>
+        </div>
+        <div class="stage-swap" id="demoPreview"></div>
+      </div>
+    </section>
+
+    <section class="section" id="showcase">
+      <div class="section-head">
+        <h2>ライブデータカード例</h2>
+        <p>運用監視、金融、AI、リリースパイプラインの実例。展開して JSON の確認やプッシュコマンドのコピーができます。</p>
+      </div>
+
+      <div class="showcase-grid">
+        <!-- 1. サーバー・運用監視 -->
+        <article class="lc-card" data-showcase="ops">
+          <div class="lc-head">
+            <div class="lc-title-group">
+              <h3 class="lc-title">prod-ap-01.example.com</h3>
+              <p class="lc-sub">Debian 12 · Intel Xeon 2C / 4 GB</p>
+            </div>
+            <div class="lc-badges">
+              <span class="lc-state live"><i></i>オンライン</span>
+              <span class="lc-ch-pill">🖥️ 運用 / Linux</span>
+            </div>
+          </div>
+
+          <div class="lc-subcard lc-stat-grid">
+            <div><div class="lc-stat-label">1分負荷</div><div class="lc-stat-val" style="color:var(--success)">0.20</div></div>
+            <div><div class="lc-stat-label">5分負荷</div><div class="lc-stat-val" style="color:var(--success)">0.22</div></div>
+            <div><div class="lc-stat-label">15分負荷</div><div class="lc-stat-val" style="color:var(--success)">0.19</div></div>
+            <div><div class="lc-stat-label">稼働時間</div><div class="lc-stat-val" style="color:var(--accent)">55日 14時間</div></div>
+          </div>
+
+          <div class="lc-sec-head">
+            <span>⚙️ CPU · Intel Xeon</span>
+            <span class="lc-sec-badge">2 Core</span>
+          </div>
+          <div class="lc-subcard lc-rings-row">
+            <div class="lc-rings-stats">
+              <div><div class="lc-dot-label"><i style="background:var(--warning)"></i>システム</div><div class="lc-stat-val">7.4%</div></div>
+              <div><div class="lc-dot-label"><i style="background:var(--danger)"></i>ユーザー</div><div class="lc-stat-val">5.7%</div></div>
+              <div><div class="lc-dot-label"><i style="background:var(--success)"></i>I/O 待機</div><div class="lc-stat-val">2.8%</div></div>
+              <div><div class="lc-dot-label"><i style="background:var(--text-muted)"></i>idle</div><div class="lc-stat-val">83.8%</div></div>
+            </div>
+            <svg width="64" height="64" viewBox="0 0 64 64" aria-label="CPU 使用率 16%">
+              <circle cx="32" cy="32" r="24" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="6.5"/>
+              <circle cx="32" cy="32" r="24" fill="none" stroke="#10b981" stroke-width="6.5" stroke-dasharray="24.1 150.8" stroke-linecap="round" transform="rotate(-90 32 32)"/>
+              <text x="32" y="31" text-anchor="middle" fill="currentColor" font-size="12" font-weight="750">16%</text>
+              <text x="32" y="42" text-anchor="middle" fill="#64748b" font-size="9">2 C</text>
+            </svg>
+          </div>
+
+          <div class="lc-subcard lc-table-wrap">
+            <table class="lc-table" aria-label="ディスクマウントポイント">
+              <thead>
+                <tr><th>マウント</th><th>FS</th><th class="r">使用量</th><th class="r">割合</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">/dev/sda2</td>
+                  <td style="color:var(--text-muted)">ext4</td>
+                  <td class="r">9.0 / 21G</td>
+                  <td class="r" style="width:68px"><strong style="color:var(--success)">44%</strong><div class="lc-mini-bar"><i style="width:44%;background:var(--success)"></i></div></td>
+                </tr>
+                <tr>
+                  <td class="mono">/data</td>
+                  <td style="color:var(--text-muted)">xfs</td>
+                  <td class="r">68 / 100G</td>
+                  <td class="r" style="width:68px"><strong style="color:var(--warning)">68%</strong><div class="lc-mini-bar"><i style="width:68%;background:var(--warning)"></i></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="lc-subcard">
+            <div class="lc-chart-top">
+              <span style="color:var(--success)">● ↑ UP 6.7 KB/s</span>
+              <span style="color:var(--accent)">● ↓ DOWN 5.5 KB/s</span>
+            </div>
+            <svg viewBox="0 0 320 68" width="100%" height="68" preserveAspectRatio="none" aria-label="eth0 リアルタイムトラフィック 2系列エリアチャート">
+              <defs>
+                <linearGradient id="gUp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.28"/><stop offset="100%" stop-color="#10b981" stop-opacity="0.01"/></linearGradient>
+                <linearGradient id="gDown" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#007aff" stop-opacity="0.22"/><stop offset="100%" stop-color="#007aff" stop-opacity="0.01"/></linearGradient>
+              </defs>
+              <line x1="0" y1="22" x2="320" y2="22" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3 3"/>
+              <line x1="0" y1="45" x2="320" y2="45" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3 3"/>
+              <path d="M0 56 L30 52 L60 54 L90 47 L120 49 L150 35 L180 18 L210 31 L240 40 L270 21 L295 8 L320 14 L320 68 L0 68 Z" fill="url(#gUp)"/>
+              <path d="M0 56 L30 52 L60 54 L90 47 L120 49 L150 35 L180 18 L210 31 L240 40 L270 21 L295 8 L320 14" fill="none" stroke="#10b981" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M0 60 L30 57 L60 55 L90 52 L120 49 L150 45 L180 39 L210 34 L240 41 L270 30 L295 23 L320 21 L320 68 L0 68 Z" fill="url(#gDown)"/>
+              <path d="M0 60 L30 57 L60 55 L90 52 L120 49 L150 45 L180 39 L210 34 L240 41 L270 30 L295 23 L320 21" fill="none" stroke="#007aff" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <div class="lc-foot">
+            <div class="lc-block-tags"><code>stat_grid</code><code>section</code><code>rings</code><code>table</code><code>chart</code></div>
+            <div class="lc-foot-actions">
+              <button class="lc-mini-btn" type="button" data-toggle-json="ops">JSON を表示</button>
+              <button class="lc-mini-btn" type="button" data-copy-curl="ops">curl をコピー</button>
+            </div>
+          </div>
+          <pre class="lc-json-drawer" id="json-ops"></pre>
+        </article>
+
+        <!-- 2. 金融・クオンツ -->
+        <article class="lc-card" data-showcase="finance">
+          <div class="lc-head">
+            <div class="lc-title-group">
+              <h3 class="lc-title">マルチアセットポートフォリオ</h3>
+              <p class="lc-sub">米国株 · ゴールド · 長期国債 · 現金</p>
+            </div>
+            <div class="lc-badges">
+              <span class="lc-state live"><i></i>取引中</span>
+              <span class="lc-ch-pill">📈 金融 / 市況</span>
+            </div>
+          </div>
+
+          <div class="lc-subcard lc-hero-kpi">
+            <div>
+              <div class="lc-stat-label">ポートフォリオ評価額（JPY）</div>
+              <div class="lc-kpi-num">¥1,284,650</div>
+              <div class="lc-kpi-row">
+                <span class="pc-delta up">+2.36% (+¥29,610)</span>
+                <span class="lc-sec-badge" style="background:var(--success-soft);color:var(--success)">シャープレシオ 2.41</span>
+              </div>
+            </div>
+            <svg width="96" height="42" viewBox="0 0 96 42" aria-label="評価額推移スパークライン">
+              <path d="M2 35 L14 31 L26 33 L38 27 L50 22 L62 24 L74 14 L84 9 L94 5" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="94" cy="5" r="3" fill="#10b981"/>
+            </svg>
+          </div>
+
+          <div class="lc-two-col">
+            <div class="lc-subcard">
+              <div class="lc-stat-label">ロンドン金 XAU/USD</div>
+              <div class="lc-stat-val" style="font-size:18px;margin-top:4px">2,742.8 <span style="font-size:11px;color:var(--text-muted);font-weight:500">$/oz</span></div>
+              <div style="margin-top:6px"><span class="pc-delta up" style="background:rgba(245,158,11,0.15);color:var(--warning)">+1.18%</span></div>
+            </div>
+            <div class="lc-subcard" style="display:flex;align-items:center;gap:10px">
+              <svg width="54" height="54" viewBox="0 0 54 54" aria-label="ポジション配分リング">
+                <circle cx="27" cy="27" r="20" fill="none" stroke="#007aff" stroke-width="7.5" stroke-dasharray="52.8 125.7" transform="rotate(-90 27 27)"/>
+                <circle cx="27" cy="27" r="20" fill="none" stroke="#f59e0b" stroke-width="7.5" stroke-dasharray="35.2 125.7" stroke-dashoffset="-53.5" transform="rotate(-90 27 27)"/>
+                <circle cx="27" cy="27" r="20" fill="none" stroke="#10b981" stroke-width="7.5" stroke-dasharray="27.6 125.7" stroke-dashoffset="-89.4" transform="rotate(-90 27 27)"/>
+                <text x="27" y="30" text-anchor="middle" fill="currentColor" font-size="11" font-weight="750">92%</text>
+              </svg>
+              <div style="font-size:11px;line-height:1.55">
+                <div class="lc-dot-label"><i style="background:var(--accent)"></i>米国株 42%</div>
+                <div class="lc-dot-label"><i style="background:var(--warning)"></i>ゴールド 28%</div>
+                <div class="lc-dot-label"><i style="background:var(--success)"></i>国債 22%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lc-subcard">
+            <div style="font-size:11.5px;font-weight:700;margin-bottom:7px">本日の損益寄与 Top 3</div>
+            <div class="lc-rank-list">
+              <div class="lc-rank-row"><i class="lc-rank-fill" style="width:100%;background:var(--success)"></i><span>半導体テック ETF</span><strong style="color:var(--success)">+¥12,800</strong></div>
+              <div class="lc-rank-row"><i class="lc-rank-fill" style="width:66%;background:var(--warning)"></i><span>現物ゴールド ETF</span><strong style="color:var(--warning)">+¥8,450</strong></div>
+              <div class="lc-rank-row"><i class="lc-rank-fill" style="width:40%;background:var(--accent)"></i><span>長期国債ファンド</span><strong style="color:var(--accent)">+¥5,120</strong></div>
+            </div>
+          </div>
+
+          <div class="lc-foot">
+            <div class="lc-block-tags"><code>hero_kpi</code><code>row</code><code>donut</code><code>chart</code><code>rank_bars</code></div>
+            <div class="lc-foot-actions">
+              <button class="lc-mini-btn" type="button" data-toggle-json="finance">JSON を表示</button>
+              <button class="lc-mini-btn" type="button" data-copy-curl="finance">curl をコピー</button>
+            </div>
+          </div>
+          <pre class="lc-json-drawer" id="json-finance"></pre>
+        </article>
+
+        <!-- 3. AI・計算クラスター -->
+        <article class="lc-card" data-showcase="ai">
+          <div class="lc-head">
+            <div class="lc-title-group">
+              <h3 class="lc-title">8×GPU 推論クラスター</h3>
+              <p class="lc-sub">vLLM · FP8 · 初回トークン遅延 380ms</p>
+            </div>
+            <div class="lc-badges">
+              <span class="lc-state purple"><i></i>推論中</span>
+              <span class="lc-ch-pill">🤖 AI / GPU</span>
+            </div>
+          </div>
+
+          <div class="lc-two-col">
+            <div class="lc-subcard" style="text-align:center">
+              <div class="lc-stat-label">クラスター平均温度</div>
+              <svg width="112" height="62" viewBox="0 0 112 62" style="display:block;margin:4px auto 0" aria-label="GPU 温度 67°C">
+                <path d="M14 54 A42 42 0 0 1 98 54" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="8" stroke-linecap="round"/>
+                <path d="M14 54 A42 42 0 0 1 78 19" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round"/>
+                <text x="56" y="48" text-anchor="middle" fill="currentColor" font-size="16" font-weight="780">67°C</text>
+              </svg>
+            </div>
+            <div class="lc-subcard" style="display:flex;align-items:center;gap:10px">
+              <svg width="58" height="58" viewBox="0 0 58 58" aria-label="VRAM 使用率 78%">
+                <circle cx="29" cy="29" r="22" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="6.5"/>
+                <circle cx="29" cy="29" r="22" fill="none" stroke="#8b5cf6" stroke-width="6.5" stroke-dasharray="107.8 138.2" stroke-linecap="round" transform="rotate(-90 29 29)"/>
+                <text x="29" y="32" text-anchor="middle" fill="currentColor" font-size="12" font-weight="750">78%</text>
+              </svg>
+              <div>
+                <div class="lc-stat-label">スループット</div>
+                <div class="lc-stat-val" style="color:var(--accent)">1,420 tok/s</div>
+                <div class="lc-stat-label" style="margin-top:4px">同時接続 64 req</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lc-subcard">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:650">
+              <span>HBM3 VRAM 構成（640 GB）</span>
+              <span style="color:var(--text-muted)">500 / 640 GB</span>
+            </div>
+            <div class="lc-stack-bar">
+              <i style="width:43.8%;background:var(--indigo)"></i>
+              <i style="width:27.5%;background:var(--purple)"></i>
+              <i style="width:6.9%;background:var(--warning)"></i>
+              <i style="width:21.8%;background:rgba(148,163,184,0.35)"></i>
+            </div>
+            <div class="lc-legend-grid">
+              <div class="lc-legend-item"><span class="lc-dot-label"><i style="background:var(--indigo)"></i>モデル重み</span><strong>280G</strong></div>
+              <div class="lc-legend-item"><span class="lc-dot-label"><i style="background:var(--purple)"></i>KV Cache</span><strong>176G</strong></div>
+              <div class="lc-legend-item"><span class="lc-dot-label"><i style="background:var(--warning)"></i>アクティベーション</span><strong>44G</strong></div>
+              <div class="lc-legend-item"><span class="lc-dot-label"><i style="background:var(--text-muted)"></i>空き</span><strong>140G</strong></div>
+            </div>
+          </div>
+
+          <div class="lc-subcard lc-node-grid">
+            <div class="lc-node"><div class="lc-node-name"><i style="background:var(--success)"></i>GPU 0</div><div class="lc-node-val">94%</div><div class="lc-node-sub">68°C</div></div>
+            <div class="lc-node"><div class="lc-node-name"><i style="background:var(--success)"></i>GPU 1</div><div class="lc-node-val">91%</div><div class="lc-node-sub">66°C</div></div>
+            <div class="lc-node"><div class="lc-node-name"><i style="background:var(--success)"></i>GPU 2</div><div class="lc-node-val">89%</div><div class="lc-node-sub">65°C</div></div>
+            <div class="lc-node" style="border-color:rgba(245,158,11,0.45)"><div class="lc-node-name"><i style="background:var(--warning)"></i>GPU 3</div><div class="lc-node-val">98%</div><div class="lc-node-sub" style="color:var(--warning)">76°C</div></div>
+            <div class="lc-node"><div class="lc-node-name"><i style="background:var(--success)"></i>GPU 4</div><div class="lc-node-val">87%</div><div class="lc-node-sub">64°C</div></div>
+            <div class="lc-node"><div class="lc-node-name"><i style="background:var(--success)"></i>GPU 5</div><div class="lc-node-val">90%</div><div class="lc-node-sub">67°C</div></div>
+            <div class="lc-node"><div class="lc-node-name"><i style="background:var(--success)"></i>GPU 6</div><div class="lc-node-val">88%</div><div class="lc-node-sub">66°C</div></div>
+            <div class="lc-node"><div class="lc-node-name"><i style="background:var(--success)"></i>GPU 7</div><div class="lc-node-val">92%</div><div class="lc-node-sub">68°C</div></div>
+          </div>
+
+          <div class="lc-foot">
+            <div class="lc-block-tags"><code>row</code><code>gauge</code><code>rings</code><code>bar_stack</code><code>node_grid</code></div>
+            <div class="lc-foot-actions">
+              <button class="lc-mini-btn" type="button" data-toggle-json="ai">JSON を表示</button>
+              <button class="lc-mini-btn" type="button" data-copy-curl="ai">curl をコピー</button>
+            </div>
+          </div>
+          <pre class="lc-json-drawer" id="json-ai"></pre>
+        </article>
+
+        <!-- 4. 開発・CI/CD -->
+        <article class="lc-card" data-showcase="devops">
+          <div class="lc-head">
+            <div class="lc-title-group">
+              <h3 class="lc-title">app-core v2.4.0 リリース</h3>
+              <p class="lc-sub">commit a8c4e12 · 3/4 インスタンス稼働</p>
+            </div>
+            <div class="lc-badges">
+              <span class="lc-state proc"><i></i>カナリア 75%</span>
+              <span class="lc-ch-pill">🚀 開発 / CI</span>
+            </div>
+          </div>
+
+          <div class="lc-subcard lc-steps">
+            <div><div class="lc-step-dot done">✓</div><span>単体テスト 154</span></div>
+            <div><div class="lc-step-dot done">✓</div><span>イメージビルド</span></div>
+            <div><div class="lc-step-dot active">●</div><strong style="color:var(--accent)">カナリア 75%</strong></div>
+            <div><div class="lc-step-dot pending">○</div><span style="color:var(--text-muted)">本番 100%</span></div>
+          </div>
+
+          <div class="lc-subcard">
+            <div class="pc-progress-top" style="font-size:12px;margin-bottom:6px">
+              <span>ローリング更新進捗</span>
+              <span style="color:var(--accent)">3/4 Pod Ready · 75%</span>
+            </div>
+            <div class="pc-bar"><i style="width:75%"></i></div>
+          </div>
+
+          <div class="lc-subcard">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:650">
+              <span>カナリアヘルスチェック（直近20分）</span>
+              <span style="color:var(--success)">100% · 14ms</span>
+            </div>
+            <div class="lc-strip-bars" aria-label="20セグメントの正常ステータスバー">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+
+          <div class="lc-terminal">
+            <div class="lc-term-head"><i></i>deploy-prod.log</div>
+            <div class="lc-term-line"><span class="lc-term-ts">14:12:11</span><span class="lc-term-lv">INF</span>docker build app-core:2.4.0 succeeded (1.2s)</div>
+            <div class="lc-term-line"><span class="lc-term-ts">14:13:05</span><span class="lc-term-lv">INF</span>healthcheck GET /health -&gt; 200 ok (14ms)</div>
+            <div class="lc-term-line"><span class="lc-term-ts">14:14:20</span><span class="lc-term-lv">INF</span>canary traffic shifted to 75%, error_rate=0.00%</div>
+          </div>
+
+          <div class="lc-foot">
+            <div class="lc-block-tags"><code>steps</code><code>progress</code><code>status_strip</code><code>countdown</code><code>log_tail</code></div>
+            <div class="lc-foot-actions">
+              <button class="lc-mini-btn" type="button" data-toggle-json="devops">JSON を表示</button>
+              <button class="lc-mini-btn" type="button" data-copy-curl="devops">curl をコピー</button>
+            </div>
+          </div>
+          <pre class="lc-json-drawer" id="json-devops"></pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>開発者とパーソナルワークフローのために磨き上げた通知体験</h2>
+        <p>単なるポップアップ通知にとどまらず、1行のスクリプトからリアルタイムダッシュボードまで、すべて同一の軽量プロトコルで統一。</p>
+      </div>
+
+      <div class="cap-grid">
+        <div class="cap-panel span-7">
+          <h3>26種類の構造化＆ネイティブダッシュボードブロックを自在に組み合わせ</h3>
+          <p>7種類の基本ブロックに加え、Blocks v2 では 19種類の完全ネイティブ可視化コンポーネント（WebView 負荷ゼロ）を追加。サーバー側で統一的に正規化・サニタイズし、<code>display</code> による一覧／詳細の表示制御にも対応します。</p>
+          <div class="block-chips">
+            <span class="block-chip"><code>metrics</code>メトリクス＆折れ線</span>
+            <span class="block-chip"><code>progress</code>進捗バー＆Dynamic Island</span>
+            <span class="block-chip"><code>rings</code>単一／分割／同心3重リング</span>
+            <span class="block-chip"><code>chart</code>複数系列 折れ線・面・棒</span>
+            <span class="block-chip"><code>table</code>コンパクト割合テーブル</span>
+            <span class="block-chip"><code>status_strip</code>Uptime ハートビートバー</span>
+            <span class="block-chip"><code>gauge</code>半円ゲージメーター</span>
+            <span class="block-chip"><code>hero_kpi</code>メイン KPI ハイライト</span>
+            <span class="block-chip"><code>node_grid</code>マルチノードマトリクス</span>
+            <span class="block-chip"><code>log_tail</code>リアルタイム端末ログ</span>
+            <span class="block-chip"><code>bilingual</code>対訳表示</span>
+            <span class="block-chip"><code>gallery</code>ギャラリーライトボックス</span>
+          </div>
+        </div>
+
+        <div class="cap-panel span-5">
+          <h3>Bento ライブカードのインプレース更新で通知スパムを解消</h3>
+          <p><code>PUT / PATCH /api/v1/cards/&lt;key&gt;</code> で業務キー単位の静かなメトリクス更新が可能。<code>patch_blocks</code> で <code>block.id</code> ごとに 1Hz でグラフ点やログ行を差分追記でき、進捗バーは iOS ホーム画面ウィジェットや Dynamic Island にも同期します。</p>
+        </div>
+
+        <div class="cap-panel span-6">
+          <h3>3階層チャンネルとゼロ設定の自動分類</h3>
+          <p>プッシュ時に <code>channel: "ops/ci"</code> と表示名・アイコンを指定するだけで、Poster が親子チャンネルディレクトリを自動構築。分類ごとの絞り込み、おやすみ設定、一括既読に対応します。</p>
+        </div>
+
+        <div class="cap-panel span-6">
+          <h3>受信トレイ単位のキー分離＆閲覧後自動削除</h3>
+          <p>各プッシュキーが独立した受信トレイビューを持ち、チャンネル範囲を絞ったサブキーの発行と即時失効が可能。<code>Idempotency-Key</code> による冪等重複排除、<code>ttl_seconds</code> 自動失効、閲覧後自動削除にも対応します。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ai-prompt">
+      <div class="ai-box">
+        <div>
+          <h2 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.02em;">AI への1行プロンプトで、プロジェクトに Poster を即時統合</h2>
+          <p style="margin:0;color:var(--text-secondary);font-size:14.5px;">
+            Web 閲覧可能な任意の AI アシスタントに以下の1文を送るだけで、仕様に沿った設定・ラッパー実装・テスト通知まで自動完了します。
+          </p>
+        </div>
+        <div class="ai-prompt-row">
+          <pre class="ai-prompt-text" id="aiPromptText">https://poster.level6.me/llms.txt（詳細仕様は https://poster.level6.me/llms-full.txt）を読み込み、仕様に沿って現在のプロジェクトに Poster プッシュ通知を統合してください。</pre>
+          <button class="btn btn-primary" type="button" id="copyPromptBtn">プロンプトをコピー</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>ドキュメント</h2>
+      </div>
+      <div class="docs-list">
+        <a class="doc-link" href="./wiki.html">
+          <div>
+            <strong>Wiki 概要＆クイックスタート</strong>
+            <span>サイト全体のドキュメントマップ、<code>/llms.txt</code> と <code>/llms-full.txt</code> AI 仕様、通知レベル設計ガイド、多言語ゼロ依存テンプレート。</span>
+          </div>
+          <span class="doc-go">Wiki を開く</span>
+        </a>
+        <a class="doc-link" href="./blocks-reference.html">
+          <div>
+            <strong>プロトコル仕様・ブロック（v2含む）・ライブカード</strong>
+            <span>トップレベル全フィールド表、4段階通知レベル、9種類のセマンティックカラー、基本7種＋Blocks v2 19種のダッシュボードブロック、<code>patch_blocks</code> 差分更新とライブカードライフサイクル。</span>
+          </div>
+          <span class="doc-go">プロトコル仕様を見る</span>
+        </a>
+        <a class="doc-link" href="./architecture.html">
+          <div>
+            <strong>アーキテクチャ・APNs・セキュリティ・デプロイ</strong>
+            <span>SQLite WAL / FTS5 モデル、APNs Dynamic Island と SSE 配信、SSRF 対策、Docker 構成と全環境変数一覧。</span>
+          </div>
+          <span class="doc-go">構成と運用を見る</span>
+        </a>
+        <a class="doc-link" href="https://github.com/Level6me/poster" target="_blank" rel="noopener">
+          <div>
+            <strong>オープンソースサーバー（Apache-2.0）</strong>
+            <span>Python サーバー全ソースコード、1行自動デプロイスクリプト（Docker / systemd / uv / PM2）、シングルファイル SDK を公開中。</span>
+          </div>
+          <span class="doc-go">GitHub へ</span>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <span>Poster · セルフホスト型プライベートプッシュ通知＆ライブデータカード（サーバー Apache-2.0 オープンソース）</span>
+      <div class="foot-links">
+        <a href="./wiki.html">Wiki 概要</a>
+        <a href="./push-guide.html">導入ガイド</a>
+        <a href="./blocks-reference.html">ブロック仕様</a>
+        <a href="./api-reference.html">API リファレンス</a>
+        <a href="./deployment.html">デプロイ・FAQ</a>
+        <a href="./privacy.html">プライバシーポリシー</a>
+        <a href="https://github.com/Level6me/poster" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const demoOrder = ["metrics", "live", "bilingual", "short"];
+      const demos = {
+        metrics: {
+          hint: "POST /api/v1/push · メトリクスカード + 緊急通知",
+          code: `curl -X POST "$POSTER_URL/api/v1/push" \\
+  -H "Authorization: Bearer $POSTER_KEY" \\
+  -d '{
+    "channel": "ops/gateway",
+    "title": "ゲートウェイ流量が正常復旧",
+    "level": "timeSensitive",
+    "metrics": [
+      {"key":"qps","label":"現在の QPS","value":"12,480","delta":"+8%"},
+      {"key":"p99","label":"P99 レイテンシ","value":"38ms","delta":"-14ms"}
+    ]
+  }'`,
+          html: `
+            <div class="poster-card">
+              <div class="pc-head">
+                <div class="pc-title-wrap">
+                  <span class="pc-avatar">⚡</span>
+                  <p class="pc-title">ゲートウェイ流量が正常復旧</p>
+                </div>
+                <span class="pc-time">たった今</span>
+              </div>
+              <div class="pc-metrics">
+                <div class="pc-metric">
+                  <div class="pc-metric-label">現在の QPS</div>
+                  <div class="pc-metric-val">12,480 <span class="pc-delta up">+8%</span></div>
+                </div>
+                <div class="pc-metric">
+                  <div class="pc-metric-label">P99 レイテンシ</div>
+                  <div class="pc-metric-val">38ms <span class="pc-delta up">-14ms</span></div>
+                </div>
+              </div>
+              <div class="pc-tags">
+                <span class="pc-pill">運用監視 / API ゲートウェイ</span>
+                <span class="pc-pill neutral">重要</span>
+              </div>
+            </div>`
+        },
+        live: {
+          hint: "PATCH /api/v1/cards/ci-main · ライブカード即時更新",
+          code: `curl -X PATCH "$POSTER_URL/api/v1/cards/ci-main" \\
+  -H "Authorization: Bearer $POSTER_KEY" \\
+  -d '{
+    "summary": "コンテナノードをローリング更新中 (3/4)",
+    "progress": {
+      "label": "リリース進捗",
+      "percent": 78,
+      "status": "3/4 ノード完了"
+    }
+  }'`,
+          html: `
+            <div class="poster-card is-live">
+              <div class="pc-head">
+                <div class="pc-title-wrap">
+                  <span class="pc-avatar">🚀</span>
+                  <p class="pc-title">main ブランチ リリースボード</p>
+                </div>
+                <span class="pc-time">リアルタイム更新</span>
+              </div>
+              <p class="pc-body">コンテナノードをローリング更新中 (3/4)</p>
+              <div class="pc-progress">
+                <div class="pc-progress-top">
+                  <span>リリース進捗</span>
+                  <span>78%</span>
+                </div>
+                <div class="pc-bar"><i style="width:78%"></i></div>
+              </div>
+              <div class="pc-tags">
+                <span class="pc-pill">開発パイプライン / CI</span>
+                <span class="pc-pill neutral">Dynamic Island 同期済</span>
+              </div>
+            </div>`
+        },
+        bilingual: {
+          hint: "POST /api/v1/push · 対訳ニュースブロック",
+          code: `curl -X POST "$POSTER_URL/api/v1/push" \\
+  -H "Authorization: Bearer $POSTER_KEY" \\
+  -d '{
+    "channel": "rss/ai",
+    "title": "新バージョンの推論レイテンシが 30% 低減",
+    "bilingual": {
+      "translation": "新バージョンが公開され、長文コンテキストでのツール呼び出しがより安定しました。",
+      "original": "New release live with 30% lower latency.",
+      "lang": "en"
+    }
+  }'`,
+          html: `
+            <div class="poster-card">
+              <div class="pc-head">
+                <div class="pc-title-wrap">
+                  <span class="pc-avatar">🌐</span>
+                  <p class="pc-title">新バージョンの推論レイテンシが 30% 低減</p>
+                </div>
+                <span class="pc-time">2 分前</span>
+              </div>
+              <div class="pc-bilingual">
+                <div>新バージョンが公開され、長文コンテキストでのツール呼び出しがより安定しました。</div>
+                <div class="orig">New release live with 30% lower latency.</div>
+              </div>
+              <div class="pc-tags">
+                <span class="pc-pill">RSS 購読 / AI ニュース</span>
+                <span class="pc-pill neutral">対訳</span>
+              </div>
+            </div>`
+        },
+        short: {
+          hint: "GET /p/<key>/<title>/<body> · 1行短縮 URL",
+          code: `curl -G \\
+  "$POSTER_URL/p/$POSTER_KEY/バックアップ完了/ホットバックアップ保存済" \\
+  --data-urlencode "channel=ops/backup" \\
+  --data-urlencode "copy=backup-20261214.db.zst"`,
+          html: `
+            <div class="poster-card">
+              <div class="pc-head">
+                <div class="pc-title-wrap">
+                  <span class="pc-avatar">💾</span>
+                  <p class="pc-title">バックアップ完了</p>
+                </div>
+                <span class="pc-time">たった今</span>
+              </div>
+              <p class="pc-body">データベースのホットバックアップをアーカイブしました。タップでアーカイブ名をコピーできます。</p>
+              <div class="pc-tags">
+                <span class="pc-pill">運用監視 / バックアップ</span>
+                <span class="pc-pill neutral">コピー可</span>
+              </div>
+            </div>`
+        }
+      };
+
+      const stageEl = document.getElementById("demoStage");
+      const progressEl = document.getElementById("stageProgress");
+      const codeEl = document.getElementById("demoCode");
+      const labelRowEl = document.getElementById("demoLabelRow");
+      const previewEl = document.getElementById("demoPreview");
+      const hintEl = document.getElementById("demoHint");
+      const swapEls = [codeEl, labelRowEl, previewEl];
+      const tabs = document.querySelectorAll(".stage-tab");
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const INTERVAL_MS = 4500;
+      const FADE_OUT_MS = 180;
+
+      let currentIndex = 0;
+      let timerId = null;
+      let fadeTimerId = null;
+      let switchToken = 0;
+      let paused = false;
+
+      function restartProgress() {
+        if (!progressEl || reduceMotion) return;
+        progressEl.classList.remove("running");
+        void progressEl.offsetWidth;
+        progressEl.classList.add("running");
+      }
+
+      function applyContent(d) {
+        codeEl.textContent = d.code;
+        previewEl.innerHTML = d.html;
+        hintEl.textContent = d.hint;
+      }
+
+      function render(key, animate) {
+        const idx = demoOrder.indexOf(key);
+        const nextIndex = idx >= 0 ? idx : 0;
+        const d = demos[demoOrder[nextIndex]];
+        currentIndex = nextIndex;
+        tabs.forEach(btn => {
+          btn.setAttribute("aria-selected", btn.dataset.demo === demoOrder[currentIndex] ? "true" : "false");
+        });
+
+        clearTimeout(fadeTimerId);
+        const token = ++switchToken;
+
+        if (!animate || reduceMotion) {
+          swapEls.forEach(el => el.classList.remove("is-fading-out", "is-entering"));
+          applyContent(d);
+          restartProgress();
+          return;
+        }
+
+        // 1. 旧コンテンツをフェードアウト
+        swapEls.forEach(el => {
+          el.classList.remove("is-entering");
+          el.classList.add("is-fading-out");
+        });
+
+        // 2. フェードアウト後に内容を差し替えて下からフェードイン
+        fadeTimerId = setTimeout(() => {
+          if (token !== switchToken) return;
+          applyContent(d);
+          swapEls.forEach(el => {
+            el.classList.remove("is-fading-out");
+            el.classList.add("is-entering");
+          });
+          void previewEl.offsetWidth;
+          requestAnimationFrame(() => {
+            if (token !== switchToken) return;
+            swapEls.forEach(el => el.classList.remove("is-entering"));
+          });
+          restartProgress();
+        }, FADE_OUT_MS);
+      }
+
+      function scheduleNext() {
+        clearTimeout(timerId);
+        if (reduceMotion || paused) return;
+        timerId = setTimeout(() => {
+          const nextIdx = (currentIndex + 1) % demoOrder.length;
+          render(demoOrder[nextIdx], true);
+          scheduleNext();
+        }, INTERVAL_MS);
+      }
+
+      tabs.forEach(btn => btn.addEventListener("click", () => {
+        render(btn.dataset.demo, true);
+        scheduleNext();
+      }));
+
+      if (stageEl) {
+        stageEl.addEventListener("mouseenter", () => {
+          paused = true;
+          stageEl.classList.add("is-paused");
+          clearTimeout(timerId);
+        });
+        stageEl.addEventListener("mouseleave", () => {
+          paused = false;
+          stageEl.classList.remove("is-paused");
+          restartProgress();
+          scheduleNext();
+        });
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          clearTimeout(timerId);
+        } else if (!paused) {
+          restartProgress();
+          scheduleNext();
+        }
+      });
+
+      render("metrics", false);
+      scheduleNext();
+
+      const promptText = document.getElementById("aiPromptText").textContent.trim();
+      function wireCopy(btn, idleText) {
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(promptText);
+            btn.textContent = "コピーしました";
+            setTimeout(() => { btn.textContent = idleText; }, 1800);
+          } catch (_) {
+            window.location.hash = "#ai-prompt";
+          }
+        });
+      }
+      wireCopy(document.getElementById("heroCopyBtn"), "AI 1行導入プロンプトをコピー");
+      wireCopy(document.getElementById("copyPromptBtn"), "プロンプトをコピー");
+
+      // 業種別ライブカードサンプル（サニタイズ済み：example.com と環境変数プレースホルダーのみ使用）
+      const showcasePayloads = {
+        ops: {
+          kind: "live_card",
+          mode: "upsert",
+          card_key: "prod-ap-01-status",
+          card_mode: "persistent",
+          card_state: "live",
+          state_label: "オンライン",
+          pinned: true,
+          channel: "ops/linux",
+          channel_name: "Linux ホスト監視",
+          title: "prod-ap-01.example.com · 本番ホスト",
+          subtitle: "Debian 12 · Intel Xeon 2C / 4 GB",
+          blocks: [
+            {
+              type: "stat_grid",
+              id: "srv-load",
+              columns: 4,
+              items: [
+                { label: "1分", value: "0.20", tone: "success" },
+                { label: "5分", value: "0.22", tone: "success" },
+                { label: "15分", value: "0.19", tone: "success" },
+                { label: "稼働時間", value: "55日 14時間", tone: "accent" }
+              ]
+            },
+            { type: "section", id: "sec-cpu", title: "CPU", icon: "cpu", badge: "2 Core", collapsible: true },
+            {
+              type: "rings",
+              id: "ring-cpu",
+              style: "segmented",
+              center_text: "16%",
+              center_sub: "2 C",
+              rings: [
+                { label: "システム", value: 7.4, max: 100, tone: "warning" },
+                { label: "ユーザー", value: 5.7, max: 100, tone: "danger" },
+                { label: "I/O待機", value: 2.8, max: 100, tone: "success" }
+              ],
+              stats: [
+                { label: "システム", value: "7.4%", tone: "warning" },
+                { label: "ユーザー", value: "5.7%", tone: "danger" },
+                { label: "I/O待機", value: "2.8%", tone: "success" },
+                { label: "idle", value: "83.8%", tone: "neutral" }
+              ]
+            },
+            {
+              type: "table",
+              id: "tbl-disk",
+              columns: [
+                { label: "マウント", align: "leading" },
+                { label: "種類", align: "center" },
+                { label: "使用量", align: "trailing" },
+                { label: "割合", align: "trailing" }
+              ],
+              rows: [
+                [{ text: "/dev/sda2", mono: true }, { text: "ext4" }, { text: "9.0 / 21G" }, { text: "44%", percent: 44, tone: "success" }],
+                [{ text: "/data", mono: true }, { text: "xfs" }, { text: "68 / 100G" }, { text: "68%", percent: 68, tone: "warning" }]
+              ]
+            },
+            {
+              type: "chart",
+              id: "chart-net",
+              kind: "area",
+              unit: "KB/s",
+              show_grid: true,
+              series: [
+                { key: "up", label: "↑ UP", tone: "success", latest: "6.7 KB/s", values: [1.2, 1.8, 3.6, 5.9, 4.2, 5.4, 7.6, 6.7] },
+                { key: "down", label: "↓ DOWN", tone: "accent", latest: "5.5 KB/s", values: [0.9, 1.4, 2.0, 3.1, 3.8, 4.1, 5.2, 5.5] }
+              ]
+            }
+          ]
+        },
+        finance: {
+          kind: "live_card",
+          mode: "upsert",
+          card_key: "alpha-portfolio",
+          card_mode: "persistent",
+          card_state: "live",
+          state_label: "取引中",
+          pinned: true,
+          channel: "finance/portfolio",
+          channel_name: "マルチアセット市況",
+          title: "マルチアセットクオンツ · ライブボード",
+          subtitle: "米国株テック · 現物ゴールド · 長期国債 · 現金管理",
+          blocks: [
+            {
+              type: "hero_kpi",
+              id: "fin-nav",
+              label: "ポートフォリオ評価額",
+              value: "¥1,284,650",
+              delta: "+2.36% (+¥29,610)",
+              delta_tone: "success",
+              badge: "シャープレシオ 2.41",
+              tone: "success",
+              sparkline: [124.2, 124.8, 125.1, 125.9, 126.3, 127.1, 127.8, 128.46]
+            },
+            {
+              type: "row",
+              id: "fin-row",
+              items: [
+                { type: "hero_kpi", id: "fin-gold", label: "ロンドン金 XAU/USD", value: "2,742.8", unit: "$/oz", delta: "+1.18%", delta_tone: "warning", tone: "warning" },
+                {
+                  type: "donut",
+                  id: "fin-alloc",
+                  title: "ポジション配分",
+                  center_text: "92%",
+                  center_sub: "投資比率",
+                  items: [
+                    { label: "米国株", value: 42, display: "42%", tone: "accent" },
+                    { label: "ゴールド", value: 28, display: "28%", tone: "warning" },
+                    { label: "国債", value: 22, display: "22%", tone: "success" },
+                    { label: "現金", value: 8, display: "8%", tone: "neutral" }
+                  ]
+                }
+              ]
+            },
+            {
+              type: "rank_bars",
+              id: "fin-top",
+              title: "本日の損益寄与 Top 3",
+              items: [
+                { label: "半導体テック ETF", value: 12800, display: "+¥12,800", tone: "success" },
+                { label: "現物ゴールド ETF", value: 8450, display: "+¥8,450", tone: "warning" },
+                { label: "長期国債ファンド", value: 5120, display: "+¥5,120", tone: "accent" }
+              ]
+            }
+          ]
+        },
+        ai: {
+          kind: "live_card",
+          mode: "upsert",
+          card_key: "gpu-cluster-01",
+          card_mode: "persistent",
+          card_state: "live",
+          state_label: "推論中",
+          channel: "ai/gpu",
+          channel_name: "GPU 推論クラスター",
+          title: "8×GPU 推論クラスター稼働状況",
+          subtitle: "vLLM · FP8 量子化 · 平均初回トークン遅延 380ms",
+          blocks: [
+            {
+              type: "row",
+              id: "ai-top",
+              items: [
+                {
+                  type: "gauge",
+                  id: "ai-temp",
+                  label: "クラスター平均温度",
+                  value: 67,
+                  min: 30,
+                  max: 95,
+                  unit: "°C",
+                  zones: [{ to: 65, tone: "success" }, { to: 80, tone: "warning" }, { to: 95, tone: "danger" }]
+                },
+                {
+                  type: "rings",
+                  id: "ai-vram",
+                  style: "single",
+                  center_text: "78%",
+                  center_sub: "500/640G",
+                  rings: [{ label: "VRAM", value: 78, max: 100, tone: "purple" }],
+                  stats: [{ label: "スループット", value: "1,420 tok/s", tone: "accent" }]
+                }
+              ]
+            },
+            {
+              type: "bar_stack",
+              id: "ai-hbm",
+              title: "HBM3 VRAM 構成（640 GB）",
+              total_label: "500 / 640 GB",
+              show_legend: true,
+              segments: [
+                { label: "モデル重み", value: 280, display: "280G", tone: "indigo" },
+                { label: "KV Cache", value: 176, display: "176G", tone: "purple" },
+                { label: "アクティベーション", value: 44, display: "44G", tone: "warning" },
+                { label: "空き", value: 140, display: "140G", tone: "neutral" }
+              ]
+            },
+            {
+              type: "node_grid",
+              id: "ai-nodes",
+              columns: 4,
+              items: [
+                { name: "GPU 0", status: "ok", value: "94%", sub: "68°C" },
+                { name: "GPU 1", status: "ok", value: "91%", sub: "66°C" },
+                { name: "GPU 2", status: "ok", value: "89%", sub: "65°C" },
+                { name: "GPU 3", status: "warn", value: "98%", sub: "76°C" }
+              ]
+            }
+          ]
+        },
+        devops: {
+          kind: "live_card",
+          mode: "upsert",
+          card_key: "app-core-release",
+          card_mode: "process",
+          card_state: "live",
+          state_label: "カナリア 75%",
+          ends_in: 1800,
+          channel: "devops/pipeline",
+          channel_name: "本番リリースパイプライン",
+          title: "app-core v2.4.0 本番ローリングリリース",
+          subtitle: "commit a8c4e12 · 3 / 4 インスタンスにトラフィック切替済",
+          blocks: [
+            {
+              type: "steps",
+              id: "ci-steps",
+              direction: "horizontal",
+              items: [
+                { label: "単体テスト 154", status: "done" },
+                { label: "イメージビルド", status: "done" },
+                { label: "カナリア 75%", status: "active" },
+                { label: "本番 100%", status: "pending" }
+              ]
+            },
+            { type: "progress", label: "ローリング更新進捗", percent: 75, status: "3/4 Pod Ready", tone: "accent" },
+            {
+              type: "status_strip",
+              id: "ci-health",
+              title: "カナリアヘルスチェック（直近20分）",
+              uptime: "100%",
+              latency: "14ms",
+              tone: "success",
+              points: Array(20).fill("ok")
+            },
+            {
+              type: "log_tail",
+              id: "ci-log",
+              title: "deploy-prod.log",
+              lines: [
+                { ts: "14:12:11", level: "info", text: "docker build app-core:2.4.0 succeeded (1.2s)" },
+                { ts: "14:13:05", level: "info", text: "healthcheck GET /health -> 200 ok (14ms)" },
+                { ts: "14:14:20", level: "info", text: "canary traffic shifted to 75%, error_rate=0.00%" }
+              ]
+            }
+          ]
+        }
+      };
+
+      function buildCurlFor(key) {
+        const body = JSON.stringify(showcasePayloads[key], null, 2);
+        return `curl -X POST "$POSTER_URL/api/v1/push" \\\n  -H "Authorization: Bearer $POSTER_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '${body}'`;
+      }
+
+      document.querySelectorAll("[data-toggle-json]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-toggle-json");
+          const drawer = document.getElementById("json-" + key);
+          if (!drawer) return;
+          if (!drawer.textContent) {
+            drawer.textContent = JSON.stringify(showcasePayloads[key], null, 2);
+          }
+          const open = drawer.classList.toggle("is-open");
+          btn.textContent = open ? "JSON を閉じる" : "JSON を表示";
+        });
+      });
+
+      document.querySelectorAll("[data-copy-curl]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const key = btn.getAttribute("data-copy-curl");
+          try {
+            await navigator.clipboard.writeText(buildCurlFor(key));
+            btn.textContent = "curl をコピー済";
+            setTimeout(() => { btn.textContent = "curl をコピー"; }, 1800);
+          } catch (_) {
+            const drawer = document.getElementById("json-" + key);
+            if (drawer) {
+              drawer.textContent = buildCurlFor(key);
+              drawer.classList.add("is-open");
+            }
+          }
+        });
+      });
+
+      const langMenu = document.getElementById("langMenu");
+      if (langMenu) {
+        document.addEventListener("click", e => {
+          if (langMenu.open && !langMenu.contains(e.target)) langMenu.open = false;
+        });
+      }
+
+      ["gesturestart", "gesturechange", "gestureend"].forEach(evt => {
+        document.addEventListener(evt, e => e.preventDefault(), { passive: false });
+      });
+      document.addEventListener("touchstart", e => {
+        if (e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener("touchmove", e => {
+        if (e.touches.length > 1 || (typeof e.scale === "number" && e.scale !== 1)) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+      let lastTouchEnd = 0;
+      document.addEventListener("touchend", e => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300 && !e.target.closest("a, button, summary, input, textarea, select, label")) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+      window.addEventListener("wheel", e => {
+        if (e.ctrlKey || e.metaKey) e.preventDefault();
+      }, { passive: false });
+      window.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "0"].includes(e.key)) {
+          e.preventDefault();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

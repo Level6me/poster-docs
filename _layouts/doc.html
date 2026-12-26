@@ -1,14 +1,24 @@
+{% assign page_lang = page.lang | default: "zh-Hans" %}
+{% assign t = site.data.i18n[page_lang] %}
+{% assign pfx = t.prefix %}
+{% assign rel_file = page.url | remove_first: "/en/" | remove_first: "/zh-hant/" | remove_first: "/ja/" | remove_first: "/" %}
+{% if rel_file == "" %}{% assign rel_file = "wiki.html" %}{% endif %}
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="{{ t.html_lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#f3f6fa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#090e17" media="(prefers-color-scheme: dark)">
-  <title>{{ page.title }} — Poster Wiki</title>
-  <link rel="icon" type="image/png" href="./favicon.png">
-  <link rel="apple-touch-icon" href="./assets/app-icon.png">
-  <meta name="description" content="{{ page.description | default: site.description }}">
+  <title>{{ page.title }} — {{ t.site_title_suffix }}</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/app-icon.png">
+  <link rel="alternate" hreflang="zh-Hans" href="https://poster.level6.me/{{ rel_file }}">
+  <link rel="alternate" hreflang="en" href="https://poster.level6.me/en/{{ rel_file }}">
+  <link rel="alternate" hreflang="zh-Hant" href="https://poster.level6.me/zh-hant/{{ rel_file }}">
+  <link rel="alternate" hreflang="ja" href="https://poster.level6.me/ja/{{ rel_file }}">
+  <link rel="alternate" hreflang="x-default" href="https://poster.level6.me/{{ rel_file }}">
+  <meta name="description" content="{{ page.description | default: t.default_desc }}">
   <style>
     :root {
       --bg: #f3f6fa;
@@ -173,6 +183,82 @@
       text-decoration: none;
     }
 
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .lang-menu {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .lang-menu summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .lang-menu summary::-webkit-details-marker { display: none; }
+    .lang-menu summary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .lang-menu .lang-short { display: none; }
+    .lang-menu .lang-list {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 136px;
+      padding: 5px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 36px -12px rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      z-index: 90;
+      display: grid;
+      gap: 2px;
+    }
+    .lang-menu .lang-list a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+    .lang-menu .lang-list a:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .lang-menu .lang-list a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    @media (max-width: 640px) {
+      .lang-menu .lang-full { display: none; }
+      .lang-menu .lang-short { display: inline; }
+    }
+
     .mobile-home-link {
       display: none;
       padding: 6px 12px;
@@ -295,12 +381,12 @@
     }
     .mobile-toc summary::-webkit-details-marker { display: none; }
     .mobile-toc summary::after {
-      content: "展开";
+      content: "{{ t.toc_expand }}";
       font-size: 12px;
       font-weight: 600;
       color: var(--accent);
     }
-    .mobile-toc[open] summary::after { content: "收起"; }
+    .mobile-toc[open] summary::after { content: "{{ t.toc_collapse }}"; }
 
     .mobile-toc-list {
       list-style: none;
@@ -593,7 +679,83 @@
       .topbar-inner { padding: 0 14px; }
       .menu-btn { display: inline-flex; }
       .top-links { display: none; }
-      .mobile-home-link { display: inline-flex; }
+      .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .lang-menu {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .lang-menu summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .lang-menu summary::-webkit-details-marker { display: none; }
+    .lang-menu summary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .lang-menu .lang-short { display: none; }
+    .lang-menu .lang-list {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 136px;
+      padding: 5px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 36px -12px rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      z-index: 90;
+      display: grid;
+      gap: 2px;
+    }
+    .lang-menu .lang-list a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+    .lang-menu .lang-list a:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .lang-menu .lang-list a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    @media (max-width: 640px) {
+      .lang-menu .lang-full { display: none; }
+      .lang-menu .lang-short { display: inline; }
+    }
+
+    .mobile-home-link { display: inline-flex; }
       .wiki-shell {
         grid-template-columns: 1fr;
         padding: 14px 12px 56px;
@@ -633,83 +795,98 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-left">
-        <button class="menu-btn" id="menuToggle" type="button" aria-label="打开文档目录">☰ 目录</button>
-        <a class="brand" href="./">
-          <img class="brand-mark" src="./assets/app-icon.png" alt="" width="28" height="28">
+        <button class="menu-btn" id="menuToggle" type="button" aria-label="{{ t.menu_aria }}">{{ t.menu_btn }}</button>
+        <a class="brand" href="{{ pfx }}">
+          <img class="brand-mark" src="/assets/app-icon.png" alt="" width="28" height="28">
           <span>Poster</span>
           <span class="brand-badge">Wiki</span>
         </a>
       </div>
-      <nav class="top-links" aria-label="顶部快捷导航">
-        <a href="./">官网首页</a>
-        <a href="./wiki.html">Wiki 总览</a>
-        <a href="./push-guide.html">快速接入</a>
-        <a href="./blocks-reference.html">内容块规范</a>
-        <a href="./api-reference.html">API 手册</a>
-        <a href="https://github.com/Level6me/poster" target="_blank" rel="noopener">GitHub</a>
-      </nav>
-      <a class="mobile-home-link" href="./">官网</a>
+      <div class="topbar-right">
+        <nav class="top-links" aria-label="{{ t.nav_aria }}">
+          <a href="{{ pfx }}">{{ t.nav_home }}</a>
+          <a href="{{ pfx }}wiki.html">{{ t.nav_wiki }}</a>
+          <a href="{{ pfx }}push-guide.html">{{ t.nav_guide }}</a>
+          <a href="{{ pfx }}blocks-reference.html">{{ t.nav_blocks }}</a>
+          <a href="{{ pfx }}api-reference.html">{{ t.nav_api }}</a>
+          <a href="https://github.com/Level6me/poster" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+        <a class="mobile-home-link" href="{{ pfx }}">{{ t.mobile_home }}</a>
+        <details class="lang-menu" id="langMenu">
+          <summary aria-label="{{ t.lang_aria }}">
+            <span aria-hidden="true">🌐</span>
+            <span class="lang-full">{{ t.native_name }}</span>
+            <span class="lang-short">{{ t.short_name }}</span>
+          </summary>
+          <div class="lang-list" role="menu">
+            <a href="/{{ rel_file }}" class="{% if page_lang == 'zh-Hans' %}active{% endif %}" hreflang="zh-Hans"><span>简体中文</span>{% if page_lang == 'zh-Hans' %}<span>✓</span>{% endif %}</a>
+            <a href="/en/{{ rel_file }}" class="{% if page_lang == 'en' %}active{% endif %}" hreflang="en"><span>English</span>{% if page_lang == 'en' %}<span>✓</span>{% endif %}</a>
+            <a href="/zh-hant/{{ rel_file }}" class="{% if page_lang == 'zh-Hant' %}active{% endif %}" hreflang="zh-Hant"><span>繁體中文</span>{% if page_lang == 'zh-Hant' %}<span>✓</span>{% endif %}</a>
+            <a href="/ja/{{ rel_file }}" class="{% if page_lang == 'ja' %}active{% endif %}" hreflang="ja"><span>日本語</span>{% if page_lang == 'ja' %}<span>✓</span>{% endif %}</a>
+          </div>
+        </details>
+      </div>
     </div>
   </header>
 
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
   <div class="wiki-shell">
-    <aside class="sidebar" id="wikiSidebar" aria-label="Wiki 文档目录">
+    <aside class="sidebar" id="wikiSidebar" aria-label="{{ t.sidebar_aria }}">
       <div class="drawer-head">
-        <span>Poster Wiki 目录</span>
-        <button class="drawer-close" id="drawerClose" type="button" aria-label="关闭目录">✕</button>
+        <span>{{ t.drawer_title }}</span>
+        <button class="drawer-close" id="drawerClose" type="button" aria-label="{{ t.drawer_close }}">✕</button>
       </div>
 
       <div class="nav-group">
-        <div class="nav-group-title">快速上手</div>
+        <div class="nav-group-title">{{ t.grp_start }}</div>
         <ul class="nav-list">
-          <li><a href="./wiki.html" data-page="wiki.html">Wiki 总览与 AI 接入</a></li>
-          <li><a href="./push-guide.html" data-page="push-guide.html">推送接入指南与代码模板</a></li>
+          <li><a href="{{ pfx }}wiki.html" data-page="wiki.html">{{ t.doc_wiki }}</a></li>
+          <li><a href="{{ pfx }}push-guide.html" data-page="push-guide.html">{{ t.doc_guide }}</a></li>
         </ul>
       </div>
 
       <div class="nav-group">
-        <div class="nav-group-title">协议与内容规范</div>
+        <div class="nav-group-title">{{ t.grp_spec }}</div>
         <ul class="nav-list">
-          <li><a href="./blocks-reference.html" data-page="blocks-reference.html">消息规范与结构化内容块</a></li>
-          <li><a href="./channels-cards.html" data-page="channels-cards.html">三级频道与实时数据卡片</a></li>
-          <li><a href="./api-reference.html" data-page="api-reference.html">推送与 HTTP API 全量手册</a></li>
+          <li><a href="{{ pfx }}blocks-reference.html" data-page="blocks-reference.html">{{ t.doc_blocks }}</a></li>
+          <li><a href="{{ pfx }}channels-cards.html" data-page="channels-cards.html">{{ t.doc_channels }}</a></li>
+          <li><a href="{{ pfx }}api-reference.html" data-page="api-reference.html">{{ t.doc_api }}</a></li>
         </ul>
       </div>
 
       <div class="nav-group">
-        <div class="nav-group-title">系统架构与安全</div>
+        <div class="nav-group-title">{{ t.grp_arch }}</div>
         <ul class="nav-list">
-          <li><a href="./architecture.html" data-page="architecture.html">核心架构与数据模型</a></li>
-          <li><a href="./realtime.html" data-page="realtime.html">实时推送、APNs 与 SSE</a></li>
-          <li><a href="./security.html" data-page="security.html">安全架构与最佳实践</a></li>
+          <li><a href="{{ pfx }}architecture.html" data-page="architecture.html">{{ t.doc_arch }}</a></li>
+          <li><a href="{{ pfx }}realtime.html" data-page="realtime.html">{{ t.doc_realtime }}</a></li>
+          <li><a href="{{ pfx }}security.html" data-page="security.html">{{ t.doc_security }}</a></li>
         </ul>
       </div>
 
       <div class="nav-group">
-        <div class="nav-group-title">部署与排障</div>
+        <div class="nav-group-title">{{ t.grp_ops }}</div>
         <ul class="nav-list">
-          <li><a href="./deployment.html" data-page="deployment.html">部署运维、环境变量与 FAQ</a></li>
+          <li><a href="{{ pfx }}deployment.html" data-page="deployment.html">{{ t.doc_deploy }}</a></li>
         </ul>
       </div>
 
       <div class="nav-group">
-        <div class="nav-group-title">开源仓库</div>
+        <div class="nav-group-title">{{ t.grp_repo }}</div>
         <ul class="nav-list">
-          <li><a href="https://github.com/Level6me/poster" target="_blank" rel="noopener">GitHub 服务端源码 (Apache-2.0) ↗</a></li>
+          <li><a href="https://github.com/Level6me/poster" target="_blank" rel="noopener">{{ t.repo_link }}</a></li>
         </ul>
       </div>
     </aside>
 
     <article class="doc-card">
       <div class="doc-breadcrumb">
-        <a href="./wiki.html">Poster Wiki</a>
+        <a href="{{ pfx }}wiki.html">Poster Wiki</a>
         {% if page.section %}<span>/</span><span>{{ page.section }}</span>{% endif %}
       </div>
 
       <details class="mobile-toc" id="mobileToc">
-        <summary id="mobileTocSummary">本页目录</summary>
+        <summary id="mobileTocSummary">{{ t.toc_title }}</summary>
         <ul class="mobile-toc-list" id="mobileTocList"></ul>
       </details>
 
@@ -718,10 +895,10 @@
       </div>
 
       {% if page.prev_url or page.next_url %}
-      <nav class="pager" aria-label="文档翻页">
+      <nav class="pager" aria-label="{{ t.pager_aria }}">
         {% if page.prev_url %}
         <a class="pager-link prev" href="{{ page.prev_url }}">
-          <span class="pager-dir">上一篇</span>
+          <span class="pager-dir">{{ t.pager_prev }}</span>
           <span class="pager-title">{{ page.prev_title }}</span>
         </a>
         {% else %}
@@ -730,7 +907,7 @@
 
         {% if page.next_url %}
         <a class="pager-link next" href="{{ page.next_url }}">
-          <span class="pager-dir">下一篇</span>
+          <span class="pager-dir">{{ t.pager_next }}</span>
           <span class="pager-title">{{ page.next_title }}</span>
         </a>
         {% endif %}
@@ -738,13 +915,13 @@
       {% endif %}
     </article>
 
-    <aside class="toc" aria-label="本页目录">
-      <div class="toc-title">本页目录</div>
+    <aside class="toc" aria-label="{{ t.toc_title }}">
+      <div class="toc-title">{{ t.toc_title }}</div>
       <ul class="toc-list" id="tocList"></ul>
     </aside>
   </div>
 
-  <button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
+  <button class="back-top" id="backTop" type="button" aria-label="{{ t.back_top }}">↑</button>
 
   <script>
     (function () {
@@ -775,6 +952,18 @@
         wrap.appendChild(tbl);
       });
 
+      const COPY_TEXT = {{ t.copy | jsonify }};
+      const COPIED_TEXT = {{ t.copied | jsonify }};
+      const TOC_PREFIX = {{ t.toc_count_prefix | jsonify }};
+      const TOC_SUFFIX = {{ t.toc_count_suffix | jsonify }};
+
+      const langMenu = document.getElementById("langMenu");
+      if (langMenu) {
+        document.addEventListener("click", e => {
+          if (langMenu.open && !langMenu.contains(e.target)) langMenu.open = false;
+        });
+      }
+
       doc.querySelectorAll("pre").forEach(pre => {
         const wrap = document.createElement("div");
         wrap.className = "code-wrap";
@@ -784,12 +973,12 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "copy-code-btn";
-        btn.textContent = "复制";
+        btn.textContent = COPY_TEXT;
         btn.addEventListener("click", async () => {
           try {
             await navigator.clipboard.writeText(pre.innerText);
-            btn.textContent = "已复制";
-            setTimeout(() => { btn.textContent = "复制"; }, 1600);
+            btn.textContent = COPIED_TEXT;
+            setTimeout(() => { btn.textContent = COPY_TEXT; }, 1600);
           } catch (_) {}
         });
         wrap.appendChild(btn);
@@ -804,7 +993,7 @@
         document.querySelector(".toc").style.display = "none";
         if (mobileToc) mobileToc.style.display = "none";
       } else {
-        if (mobileTocSummary) mobileTocSummary.textContent = "本页目录（" + headings.length + " 节）";
+        if (mobileTocSummary) mobileTocSummary.textContent = TOC_PREFIX + headings.length + TOC_SUFFIX;
         const links = [];
         headings.forEach((h, idx) => {
           if (!h.id) h.id = "sec-" + idx;

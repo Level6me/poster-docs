@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f5f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080d16" media="(prefers-color-scheme: dark)">
+  <title>Poster Push 隱私政策</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/app-icon.png">
+  <link rel="alternate" hreflang="zh-Hans" href="https://poster.level6.me/privacy.html">
+  <link rel="alternate" hreflang="en" href="https://poster.level6.me/en/privacy.html">
+  <link rel="alternate" hreflang="zh-Hant" href="https://poster.level6.me/zh-hant/privacy.html">
+  <link rel="alternate" hreflang="ja" href="https://poster.level6.me/ja/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="https://poster.level6.me/privacy.html">
+  <meta name="description" content="Poster Push iOS / iPadOS 用戶端隱私政策：說明本機資料儲存、權限使用、自託管伺服器與 Apple 服務的邊界。">
+  <style>
+    :root {
+      --bg: #f2f5f9; --orb1: rgba(0,122,255,.14); --orb2: rgba(56,189,248,.12);
+      --glass: rgba(255,255,255,.76); --border: rgba(15,23,42,.08);
+      --text: #0f172a; --muted: #475569; --accent: #007aff; --soft: rgba(0,122,255,.10);
+      --shadow: 0 24px 60px -18px rgba(15,23,42,.12), 0 2px 6px rgba(15,23,42,.04);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #080d16; --orb1: rgba(10,132,255,.22); --orb2: rgba(56,189,248,.12);
+        --glass: rgba(20,29,46,.78); --border: rgba(255,255,255,.10);
+        --text: #f1f5f9; --muted: #94a3b8; --accent: #0a84ff; --soft: rgba(10,132,255,.18);
+        --shadow: 0 28px 70px -18px rgba(0,0,0,.55);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: pan-x pan-y; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+      font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+      line-height: 1.7; -webkit-font-smoothing: antialiased; touch-action: pan-x pan-y; }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+      background: radial-gradient(560px 420px at 12% 0%, var(--orb1), transparent 70%),
+                  radial-gradient(520px 420px at 88% 8%, var(--orb2), transparent 70%); }
+    .nav-shell { position: sticky; top: 0; z-index: 10; padding: 12px 16px 0; }
+    .nav { max-width: 880px; margin: 0 auto; padding: 10px 16px; border-radius: 16px;
+      background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 16px; }
+    .brand-mark { width: 26px; height: 26px; border-radius: 7px; display: block; object-fit: cover; flex-shrink: 0;
+      border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15,23,42,.10); }
+    .nav a.link { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; }
+    .nav a.link:hover { color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .lang-menu { position: relative; }
+    .lang-menu summary { list-style: none; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--glass); color: var(--muted);
+      font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .lang-menu summary::-webkit-details-marker { display: none; }
+    .lang-menu .lang-list { position: absolute; right: 0; top: calc(100% + 6px); min-width: 132px; padding: 5px;
+      border-radius: 12px; background: var(--glass); border: 1px solid var(--border); box-shadow: var(--shadow);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 50; display: grid; gap: 2px; }
+    .lang-menu .lang-list a { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px;
+      border-radius: 8px; font-size: 12.5px; color: var(--muted); text-decoration: none; }
+    .lang-menu .lang-list a:hover, .lang-menu .lang-list a.active { background: var(--soft); color: var(--accent); font-weight: 600; }
+    main { max-width: 880px; margin: 28px auto 64px; padding: 0 16px; }
+    .card { background: var(--glass); border: 1px solid var(--border); border-radius: 24px;
+      padding: clamp(22px, 4vw, 44px); box-shadow: var(--shadow);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+    .eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .06em;
+      color: var(--accent); background: var(--soft); padding: 4px 10px; border-radius: 99px; }
+    h1 { margin: 14px 0 8px; font-size: clamp(26px, 4vw, 36px); letter-spacing: -.02em; line-height: 1.25; }
+    .meta { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+    h2 { font-size: 17px; margin: 30px 0 10px; padding-top: 18px; border-top: 1px solid var(--border); }
+    h2:first-of-type { border-top: 0; padding-top: 0; }
+    p, li { color: var(--muted); font-size: 14.5px; }
+    ul { padding-left: 20px; margin: 8px 0; }
+    li { margin: 5px 0; }
+    strong { color: var(--text); }
+    .note { border-left: 3px solid var(--accent); background: var(--soft);
+      border-radius: 0 12px 12px 0; padding: 12px 16px; margin: 18px 0; }
+    .note p { margin: 0; }
+    a { color: var(--accent); }
+    footer { max-width: 880px; margin: 0 auto 40px; padding: 0 16px; text-align: center;
+      color: var(--muted); font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="nav-shell">
+    <nav class="nav" aria-label="主導覽">
+      <a class="brand" href="./"><img class="brand-mark" src="/assets/app-icon.png" alt="" width="26" height="26"><span>Poster</span></a>
+      <div class="nav-right">
+        <a class="link" href="./">返回文件中心 →</a>
+        <details class="lang-menu" id="langMenu">
+          <summary aria-label="切換語言"><span>🌐</span><span>繁體中文</span></summary>
+          <div class="lang-list" role="menu">
+            <a href="/privacy.html" hreflang="zh-Hans"><span>简体中文</span></a>
+            <a href="/en/privacy.html" hreflang="en"><span>English</span></a>
+            <a href="/zh-hant/privacy.html" class="active" hreflang="zh-Hant"><span>繁體中文</span><span>✓</span></a>
+            <a href="/ja/privacy.html" hreflang="ja"><span>日本語</span></a>
+          </div>
+        </details>
+      </div>
+    </nav>
+  </div>
+
+  <main>
+    <article class="card">
+      <span class="eyebrow">PRIVACY POLICY · 隱私政策</span>
+      <h1>Poster Push 隱私政策</h1>
+      <p class="meta">生效日期：2026 年 12 月 25 日 · 適用平台：iOS / iPadOS 用戶端（含小工具、通知服務延伸功能與分享延伸功能）</p>
+
+      <div class="note">
+        <p><strong>一句話說明：</strong>Poster Push 是連線至「你自己部署的 Poster 伺服器」的用戶端。開發者不營運集中式訊息伺服器，不收集你的推播內容，也不在 App 中整合任何廣告或第三方分析 SDK。</p>
+      </div>
+
+      <h2>1. 開發者與聯絡方式</h2>
+      <p>本應用程式由獨立開發者 <strong>Hao Jiang</strong> 提供。如對本隱私政策或資料處理有任何疑問，請寄送電子郵件至 <a href="mailto:me@ook.email">me@ook.email</a>。</p>
+
+      <h2>2. 我們收集與儲存的資料</h2>
+      <p>根據 App 內隱私清單（PrivacyInfo.xcprivacy）聲明，本應用程式<strong>不收集用於追蹤或建立使用者側寫的資料類型，也不進行跨 App 追蹤</strong>。</p>
+      <ul>
+        <li><strong>本機設定與狀態：</strong>使用 UserDefaults 與 Keychain 在裝置本機儲存佈景主題、裝置綁定、Passkey 憑證與離線快取，僅用於 App 正常運作；不會上傳給開發者。</li>
+        <li><strong>訊息與圖片內容：</strong>由你自行設定並連線的 Poster 伺服器產生與儲存，經由 Apple Push Notification service（APNs）或 SSE 通道送達裝置。開發者不會存取，也不會留存這些內容的副本。</li>
+        <li><strong>診斷與當機資訊：</strong>本應用程式未內建第三方當機回報或統計 SDK。</li>
+      </ul>
+
+      <h2>3. 系統權限的使用目的</h2>
+      <ul>
+        <li><strong>通知與背景重新整理：</strong>接收遠端推播、背景重新整理與媒體預載，確保即時訊息與即時資料卡片及時送達。</li>
+        <li><strong>Face ID：</strong>僅在本機解鎖應用程式並保護隱私快照，生物辨識資料由 iOS 系統管理，應用程式不會取得任何生物特徵資訊。</li>
+        <li><strong>相簿寫入：</strong>僅在你主動點擊「儲存圖片」時，將推播訊息中的圖片存入系統相簿。</li>
+        <li><strong>區域網路：</strong>用於連線區域網路或家用 NAS 中自行架設的 Poster 伺服器。</li>
+        <li><strong>關聯網域與 Passkey：</strong>用於無密碼登入與裝置綁定，可透過 iCloud 鑰匙圈在個人裝置間同步。</li>
+      </ul>
+
+      <h2>4. 第三方服務</h2>
+      <p>為完成訊息送達與登入，本應用程式使用以下 Apple 平台服務，其資料處理行為受 Apple 本身的隱私權政策規範：</p>
+      <ul>
+        <li>Apple Push Notification service（APNs）：推播通知傳送；</li>
+        <li>iCloud 鑰匙圈 / Passkey：無密碼憑證同步與硬體安全金鑰支援。</li>
+      </ul>
+      <p>除上述系統服務與<strong>你自行設定的伺服器</strong>外，應用程式不會向任何第三方分享資料。</p>
+
+      <h2>5. 資料保留與使用者控制</h2>
+      <p>本機設定、快取與 Passkey 憑證皆儲存在你的裝置上；你可以在 iOS「設定」中解除安裝應用程式以徹底刪除本機資料，或在自建伺服器端管理／刪除歷史訊息。開發者不持有任何可遠端刪除或存取你資料的通道。</p>
+
+      <h2>6. 兒童隱私</h2>
+      <p>本應用程式為個人自託管訊息推播工具，不針對 13 歲以下兒童提供，亦未在知情情況下收集兒童個人資訊。</p>
+
+      <h2>7. 政策更新</h2>
+      <p>若本政策隨功能變更而調整，更新後的版本將發佈於本頁並修改頂部的生效日期。繼續使用本應用程式即表示你接受更新後的政策。</p>
+    </article>
+  </main>
+
+  <footer>© 2026 Hao Jiang · Poster Push · <a href="mailto:me@ook.email">me@ook.email</a></footer>
+  <script>
+    (function () {
+      const langMenu = document.getElementById("langMenu");
+      if (langMenu) {
+        document.addEventListener("click", e => {
+          if (langMenu.open && !langMenu.contains(e.target)) langMenu.open = false;
+        });
+      }
+      ["gesturestart", "gesturechange", "gestureend"].forEach(evt => {
+        document.addEventListener(evt, e => e.preventDefault(), { passive: false });
+      });
+      document.addEventListener("touchstart", e => {
+        if (e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener("touchmove", e => {
+        if (e.touches.length > 1 || (typeof e.scale === "number" && e.scale !== 1)) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+      let lastTouchEnd = 0;
+      document.addEventListener("touchend", e => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300 && !e.target.closest("a, button, summary, input, textarea, select, label")) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+      window.addEventListener("wheel", e => {
+        if (e.ctrlKey || e.metaKey) e.preventDefault();
+      }, { passive: false });
+      window.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "0"].includes(e.key)) {
+          e.preventDefault();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

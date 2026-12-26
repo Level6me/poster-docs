@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f5f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080d16" media="(prefers-color-scheme: dark)">
+  <title>Poster Push プライバシーポリシー</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/app-icon.png">
+  <link rel="alternate" hreflang="zh-Hans" href="https://poster.level6.me/privacy.html">
+  <link rel="alternate" hreflang="en" href="https://poster.level6.me/en/privacy.html">
+  <link rel="alternate" hreflang="zh-Hant" href="https://poster.level6.me/zh-hant/privacy.html">
+  <link rel="alternate" hreflang="ja" href="https://poster.level6.me/ja/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="https://poster.level6.me/privacy.html">
+  <meta name="description" content="Poster Push iOS / iPadOS クライアントのプライバシーポリシー：ローカルデータ保存、システム権限の利用目的、セルフホストサーバーおよび Apple サービスとの境界について説明します。">
+  <style>
+    :root {
+      --bg: #f2f5f9; --orb1: rgba(0,122,255,.14); --orb2: rgba(56,189,248,.12);
+      --glass: rgba(255,255,255,.76); --border: rgba(15,23,42,.08);
+      --text: #0f172a; --muted: #475569; --accent: #007aff; --soft: rgba(0,122,255,.10);
+      --shadow: 0 24px 60px -18px rgba(15,23,42,.12), 0 2px 6px rgba(15,23,42,.04);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #080d16; --orb1: rgba(10,132,255,.22); --orb2: rgba(56,189,248,.12);
+        --glass: rgba(20,29,46,.78); --border: rgba(255,255,255,.10);
+        --text: #f1f5f9; --muted: #94a3b8; --accent: #0a84ff; --soft: rgba(10,132,255,.18);
+        --shadow: 0 28px 70px -18px rgba(0,0,0,.55);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: pan-x pan-y; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+      font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+      line-height: 1.7; -webkit-font-smoothing: antialiased; touch-action: pan-x pan-y; }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+      background: radial-gradient(560px 420px at 12% 0%, var(--orb1), transparent 70%),
+                  radial-gradient(520px 420px at 88% 8%, var(--orb2), transparent 70%); }
+    .nav-shell { position: sticky; top: 0; z-index: 10; padding: 12px 16px 0; }
+    .nav { max-width: 880px; margin: 0 auto; padding: 10px 16px; border-radius: 16px;
+      background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 16px; }
+    .brand-mark { width: 26px; height: 26px; border-radius: 7px; display: block; object-fit: cover; flex-shrink: 0;
+      border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15,23,42,.10); }
+    .nav a.link { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; }
+    .nav a.link:hover { color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .lang-menu { position: relative; }
+    .lang-menu summary { list-style: none; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--glass); color: var(--muted);
+      font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .lang-menu summary::-webkit-details-marker { display: none; }
+    .lang-menu .lang-list { position: absolute; right: 0; top: calc(100% + 6px); min-width: 132px; padding: 5px;
+      border-radius: 12px; background: var(--glass); border: 1px solid var(--border); box-shadow: var(--shadow);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 50; display: grid; gap: 2px; }
+    .lang-menu .lang-list a { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px;
+      border-radius: 8px; font-size: 12.5px; color: var(--muted); text-decoration: none; }
+    .lang-menu .lang-list a:hover, .lang-menu .lang-list a.active { background: var(--soft); color: var(--accent); font-weight: 600; }
+    main { max-width: 880px; margin: 28px auto 64px; padding: 0 16px; }
+    .card { background: var(--glass); border: 1px solid var(--border); border-radius: 24px;
+      padding: clamp(22px, 4vw, 44px); box-shadow: var(--shadow);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+    .eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .06em;
+      color: var(--accent); background: var(--soft); padding: 4px 10px; border-radius: 99px; }
+    h1 { margin: 14px 0 8px; font-size: clamp(26px, 4vw, 36px); letter-spacing: -.02em; line-height: 1.25; }
+    .meta { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+    h2 { font-size: 17px; margin: 30px 0 10px; padding-top: 18px; border-top: 1px solid var(--border); }
+    h2:first-of-type { border-top: 0; padding-top: 0; }
+    p, li { color: var(--muted); font-size: 14.5px; }
+    ul { padding-left: 20px; margin: 8px 0; }
+    li { margin: 5px 0; }
+    strong { color: var(--text); }
+    .note { border-left: 3px solid var(--accent); background: var(--soft);
+      border-radius: 0 12px 12px 0; padding: 12px 16px; margin: 18px 0; }
+    .note p { margin: 0; }
+    a { color: var(--accent); }
+    footer { max-width: 880px; margin: 0 auto 40px; padding: 0 16px; text-align: center;
+      color: var(--muted); font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="nav-shell">
+    <nav class="nav" aria-label="メインナビゲーション">
+      <a class="brand" href="./"><img class="brand-mark" src="/assets/app-icon.png" alt="" width="26" height="26"><span>Poster</span></a>
+      <div class="nav-right">
+        <a class="link" href="./">ドキュメントへ戻る →</a>
+        <details class="lang-menu" id="langMenu">
+          <summary aria-label="言語を切替"><span>🌐</span><span>日本語</span></summary>
+          <div class="lang-list" role="menu">
+            <a href="/privacy.html" hreflang="zh-Hans"><span>简体中文</span></a>
+            <a href="/en/privacy.html" hreflang="en"><span>English</span></a>
+            <a href="/zh-hant/privacy.html" hreflang="zh-Hant"><span>繁體中文</span></a>
+            <a href="/ja/privacy.html" class="active" hreflang="ja"><span>日本語</span><span>✓</span></a>
+          </div>
+        </details>
+      </div>
+    </nav>
+  </div>
+
+  <main>
+    <article class="card">
+      <span class="eyebrow">PRIVACY POLICY · プライバシーポリシー</span>
+      <h1>Poster Push プライバシーポリシー</h1>
+      <p class="meta">発効日：2026 年 12 月 25 日 · 対象プラットフォーム：iOS / iPadOS クライアント（ウィジェット、Notification Service Extension、Share Extension を含む）</p>
+
+      <div class="note">
+        <p><strong>要約：</strong>Poster Push は「ご自身でデプロイした Poster サーバー」に接続するためのクライアントです。開発者は中央集権型のメッセージサーバーを運用しておらず、プッシュ通知の内容を収集することはありません。また、アプリ内に広告やサードパーティ製解析 SDK も一切組み込んでいません。</p>
+      </div>
+
+      <h2>1. 開発者およびお問い合わせ先</h2>
+      <p>本アプリは個人開発者 <strong>Hao Jiang</strong> により提供されています。本プライバシーポリシーまたはデータの取り扱いに関するご質問は、<a href="mailto:me@ook.email">me@ook.email</a> までメールでお問い合わせください。</p>
+
+      <h2>2. 収集および保存するデータ</h2>
+      <p>アプリ内のプライバシーマニフェスト（PrivacyInfo.xcprivacy）に基づき、本アプリは<strong>トラッキングやプロファイリングを目的としたユーザーデータを収集せず、アプリを跨いだトラッキングも行いません</strong>。</p>
+      <ul>
+        <li><strong>ローカル設定および状態：</strong>UserDefaults および Keychain を使用して、テーマ、デバイス連携、Passkey 認証情報、オフラインキャッシュをデバイス内にのみ保存します。これらはアプリの正常動作のためにのみ使用され、開発者へ送信されることはありません。</li>
+        <li><strong>メッセージおよび画像コンテンツ：</strong>お客様自身が設定・接続する Poster サーバーによって生成・保存され、Apple Push Notification service（APNs）または SSE チャネル経由でデバイスに配信されます。開発者がこれらのコンテンツにアクセスしたり、複製を保持したりすることはありません。</li>
+        <li><strong>診断・クラッシュ情報：</strong>本アプリにはサードパーティ製のクラッシュレポートや統計解析 SDK は組み込まれていません。</li>
+      </ul>
+
+      <h2>3. システム権限の利用目的</h2>
+      <ul>
+        <li><strong>通知およびバックグラウンド更新：</strong>リモートプッシュ通知の受信、バックグラウンド更新、メディアの事前取得を行い、リアルタイムメッセージやライブデータカードを遅延なく届けるために使用します。</li>
+        <li><strong>Face ID：</strong>デバイス上でアプリのロック解除およびプライバシー保護スナップショットの保護にのみ使用します。生体認証データは iOS システムによって管理され、アプリが生体情報自体を取得することはありません。</li>
+        <li><strong>写真ライブラリへの書き込み：</strong>ユーザーが明示的に「画像を保存」をタップしたときにのみ、通知内の画像をシステムの写真ライブラリに保存します。</li>
+        <li><strong>ローカルネットワーク：</strong>LAN 内や自宅 NAS などにセルフホストした Poster サーバーへ接続するために使用します。</li>
+        <li><strong>関連ドメインおよび Passkey：</strong>パスワードレスログインとデバイス連携に使用します。iCloud キーチェーンを通じてご自身のデバイス間で同期される場合があります。</li>
+      </ul>
+
+      <h2>4. サードパーティサービス</h2>
+      <p>メッセージ配信およびサインインを完了するため、本アプリは以下の Apple プラットフォームサービスを利用します。これらの処理は Apple 自身のプライバシーポリシーに従います：</p>
+      <ul>
+        <li>Apple Push Notification service（APNs）：プッシュ通知の配信；</li>
+        <li>iCloud キーチェーン / Passkey：パスワードレス認証情報の同期およびハードウェアセキュリティキーのサポート。</li>
+      </ul>
+      <p>上記のシステムサービスおよび<strong>お客様自身が設定したサーバー</strong>を除き、本アプリが第三者とデータを共有することはありません。</p>
+
+      <h2>5. データの保持とユーザーによる管理</h2>
+      <p>ローカル設定、キャッシュ、Passkey 認証情報はお客様のデバイス上に保存されます。iOS の「設定」からアプリを削除することでローカルデータを完全に消去でき、履歴メッセージはセルフホストサーバー側で管理・削除できます。開発者はお客様のデータへリモートからアクセスまたは削除する手段を一切保有していません。</p>
+
+      <h2>6. お子様のプライバシー</h2>
+      <p>本アプリは個人向けのセルフホスト通知ツールであり、13歳未満のお子様を対象としておらず、意図的にお子様の個人情報を収集することもありません。</p>
+
+      <h2>7. ポリシーの改定</h2>
+      <p>機能の変更等に伴い本ポリシーを改定する場合、更新後の内容を本ページに公開し、冒頭の発効日を更新します。本アプリの継続的な利用をもって、改定後のポリシーに同意したものとみなされます。</p>
+    </article>
+  </main>
+
+  <footer>© 2026 Hao Jiang · Poster Push · <a href="mailto:me@ook.email">me@ook.email</a></footer>
+  <script>
+    (function () {
+      const langMenu = document.getElementById("langMenu");
+      if (langMenu) {
+        document.addEventListener("click", e => {
+          if (langMenu.open && !langMenu.contains(e.target)) langMenu.open = false;
+        });
+      }
+      ["gesturestart", "gesturechange", "gestureend"].forEach(evt => {
+        document.addEventListener(evt, e => e.preventDefault(), { passive: false });
+      });
+      document.addEventListener("touchstart", e => {
+        if (e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener("touchmove", e => {
+        if (e.touches.length > 1 || (typeof e.scale === "number" && e.scale !== 1)) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+      let lastTouchEnd = 0;
+      document.addEventListener("touchend", e => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300 && !e.target.closest("a, button, summary, input, textarea, select, label")) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+      window.addEventListener("wheel", e => {
+        if (e.ctrlKey || e.metaKey) e.preventDefault();
+      }, { passive: false });
+      window.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "0"].includes(e.key)) {
+          e.preventDefault();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

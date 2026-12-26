@@ -12,5 +12,28 @@ defaults:
       type: "pages"
     values:
       layout: "doc"
+      lang: "zh-Hans"
+      lang_prefix: "/"
+  - scope:
+      path: "en"
+      type: "pages"
+    values:
+      layout: "doc"
+      lang: "en"
+      lang_prefix: "/en/"
+  - scope:
+      path: "zh-hant"
+      type: "pages"
+    values:
+      layout: "doc"
+      lang: "zh-Hant"
+      lang_prefix: "/zh-hant/"
+  - scope:
+      path: "ja"
+      type: "pages"
+    values:
+      layout: "doc"
+      lang: "ja"
+      lang_prefix: "/ja/"
 exclude:
   - README.md

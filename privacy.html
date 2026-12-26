@@ -6,8 +6,13 @@
   <meta name="theme-color" content="#f2f5f9" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#080d16" media="(prefers-color-scheme: dark)">
   <title>Poster Push 隐私政策</title>
-  <link rel="icon" type="image/png" href="./favicon.png">
-  <link rel="apple-touch-icon" href="./assets/app-icon.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/app-icon.png">
+  <link rel="alternate" hreflang="zh-Hans" href="https://poster.level6.me/privacy.html">
+  <link rel="alternate" hreflang="en" href="https://poster.level6.me/en/privacy.html">
+  <link rel="alternate" hreflang="zh-Hant" href="https://poster.level6.me/zh-hant/privacy.html">
+  <link rel="alternate" hreflang="ja" href="https://poster.level6.me/ja/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="https://poster.level6.me/privacy.html">
   <meta name="description" content="Poster Push iOS / iPadOS 客户端隐私政策：说明本地数据存储、权限使用、自托管服务器与 Apple 服务的边界。">
   <style>
     :root {
@@ -41,6 +46,18 @@
       border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15,23,42,.10); }
     .nav a.link { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; }
     .nav a.link:hover { color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .lang-menu { position: relative; }
+    .lang-menu summary { list-style: none; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--glass); color: var(--muted);
+      font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .lang-menu summary::-webkit-details-marker { display: none; }
+    .lang-menu .lang-list { position: absolute; right: 0; top: calc(100% + 6px); min-width: 132px; padding: 5px;
+      border-radius: 12px; background: var(--glass); border: 1px solid var(--border); box-shadow: var(--shadow);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 50; display: grid; gap: 2px; }
+    .lang-menu .lang-list a { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px;
+      border-radius: 8px; font-size: 12.5px; color: var(--muted); text-decoration: none; }
+    .lang-menu .lang-list a:hover, .lang-menu .lang-list a.active { background: var(--soft); color: var(--accent); font-weight: 600; }
     main { max-width: 880px; margin: 28px auto 64px; padding: 0 16px; }
     .card { background: var(--glass); border: 1px solid var(--border); border-radius: 24px;
       padding: clamp(22px, 4vw, 44px); box-shadow: var(--shadow);
@@ -66,8 +83,19 @@
 <body>
   <div class="nav-shell">
     <nav class="nav" aria-label="主导航">
-      <a class="brand" href="./"><img class="brand-mark" src="./assets/app-icon.png" alt="" width="26" height="26"><span>Poster</span></a>
-      <a class="link" href="./">返回文档中心 →</a>
+      <a class="brand" href="./"><img class="brand-mark" src="/assets/app-icon.png" alt="" width="26" height="26"><span>Poster</span></a>
+      <div class="nav-right">
+        <a class="link" href="./">返回文档中心 →</a>
+        <details class="lang-menu" id="langMenu">
+          <summary aria-label="切换语言"><span>🌐</span><span>简体中文</span></summary>
+          <div class="lang-list" role="menu">
+            <a href="/privacy.html" class="active" hreflang="zh-Hans"><span>简体中文</span><span>✓</span></a>
+            <a href="/en/privacy.html" hreflang="en"><span>English</span></a>
+            <a href="/zh-hant/privacy.html" hreflang="zh-Hant"><span>繁體中文</span></a>
+            <a href="/ja/privacy.html" hreflang="ja"><span>日本語</span></a>
+          </div>
+        </details>
+      </div>
     </nav>
   </div>
 
@@ -123,6 +151,12 @@
   <footer>© 2026 Hao Jiang · Poster Push · <a href="mailto:me@ook.email">me@ook.email</a></footer>
   <script>
     (function () {
+      const langMenu = document.getElementById("langMenu");
+      if (langMenu) {
+        document.addEventListener("click", e => {
+          if (langMenu.open && !langMenu.contains(e.target)) langMenu.open = false;
+        });
+      }
       ["gesturestart", "gesturechange", "gestureend"].forEach(evt => {
         document.addEventListener(evt, e => e.preventDefault(), { passive: false });
       });
