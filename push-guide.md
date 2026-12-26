@@ -9,7 +9,7 @@ next_url: ./blocks-reference.html
 
 # 推送接入指南与代码模板
 
-> **技术支持与联系方式**：如在使用、部署或接入过程中遇到问题，欢迎发送邮件至 [me@level6.me](mailto:me@level6.me)。
+> **技术支持与联系方式**：如在使用、部署或接入过程中遇到问题，欢迎发送邮件至 [me@level6.me](mailto:me@level6.me)，或前往 GitHub 提交 Issue：[https://github.com/Level6me/poster](https://github.com/Level6me/poster)。
 
 本页覆盖将任意项目快速接入 Poster 推送的全部核心步骤：选型决策、AI 面向用户的降噪提示红线、环境变量与安全红线、极简短链与标准 JSON 调用、多语言零依赖代码模板以及 AI 接入验收清单。
 

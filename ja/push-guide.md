@@ -9,7 +9,7 @@ next_url: ./blocks-reference.html
 
 # プッシュ導入ガイドとコード例
 
-> **サポート・お問い合わせ**：ご利用・デプロイ・連携に関するご質問は [me@level6.me](mailto:me@level6.me) までご連絡ください。
+> **サポート・お問い合わせ**：ご利用・デプロイ・連携に関するご質問は [me@level6.me](mailto:me@level6.me) までメールいただくか、GitHub で Issue を作成してください：[https://github.com/Level6me/poster](https://github.com/Level6me/poster)。
 
 本ページでは、任意のプロジェクトへ Poster プッシュ通知を素早く組み込むための必須ステップをすべて網羅します。形式の選定基準、AI がユーザーへ確認すべき通知過多防止ルール、環境変数とセキュリティ必須ルール、極短 URL と標準 JSON の呼び出し例、多言語の依存ゼロコードテンプレート、および AI 導入受け入れチェックリストをまとめています。
 

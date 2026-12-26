@@ -9,7 +9,7 @@ next_url: ./blocks-reference.html
 
 # Push Guide & Code Templates
 
-> **Support & Contact**: For questions regarding usage, deployment, or integration, please email [me@level6.me](mailto:me@level6.me).
+> **Support & Contact**: For questions regarding usage, deployment, or integration, please email [me@level6.me](mailto:me@level6.me) or open an issue on GitHub: [https://github.com/Level6me/poster](https://github.com/Level6me/poster).
 
 This page covers everything needed to quickly integrate Poster push notifications into any project: selection decisions, AI user-facing noise-reduction guidelines, environment variables and security red lines, minimal short URL and standard JSON calls, zero-dependency multi-language code templates, and an AI integration acceptance checklist.
 
