@@ -9,6 +9,8 @@ next_url: ./blocks-reference.html
 
 # 推播接入指南與程式碼範本
 
+> **技術支援與聯絡方式**：如在使用、部署或接入過程中遇到問題，歡迎寄送郵件至 [me@level6.me](mailto:me@level6.me)。
+
 本頁涵蓋將任意專案快速接入 Poster 推播的全部核心步驟：選型決策、AI 面向使用者的降噪提示紅線、環境變數與安全紅線、極簡短網址與標準 JSON 呼叫、多語言零依賴程式碼範本以及 AI 接入驗收清單。
 
 > **AI 程式設計助手推薦入口**：優先讀取純文字全量規範 [`https://poster.level6.me/llms-full.txt`](https://poster.level6.me/llms-full.txt)，並在已設定 `POSTER_URL` 時探測 `GET ${POSTER_URL}/api/v1/schema` 取得目標伺服器端精確契約。

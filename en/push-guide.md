@@ -9,6 +9,8 @@ next_url: ./blocks-reference.html
 
 # Push Guide & Code Templates
 
+> **Support & Contact**: For questions regarding usage, deployment, or integration, please email [me@level6.me](mailto:me@level6.me).
+
 This page covers everything needed to quickly integrate Poster push notifications into any project: selection decisions, AI user-facing noise-reduction guidelines, environment variables and security red lines, minimal short URL and standard JSON calls, zero-dependency multi-language code templates, and an AI integration acceptance checklist.
 
 > **Recommended Entry Point for AI Coding Assistants**: First read the complete plain-text specification [`https://poster.level6.me/llms-full.txt`](https://poster.level6.me/llms-full.txt), and when `POSTER_URL` is configured, probe `GET ${POSTER_URL}/api/v1/schema` to retrieve the exact contract of the target server.
