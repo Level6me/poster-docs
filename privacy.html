@@ -103,7 +103,7 @@
     <article class="card">
       <span class="eyebrow">PRIVACY POLICY · 隐私政策</span>
       <h1>Poster Push 隐私政策</h1>
-      <p class="meta">生效日期：2026 年 12 月 26 日 · 适用平台：iOS / iPadOS 客户端（含小组件、通知服务扩展与分享扩展）</p>
+      <p class="meta">生效日期：2026 年 12 月 28 日 · 适用平台：iOS / iPadOS 客户端（含小组件、通知服务扩展与分享扩展）</p>
 
       <div class="note">
         <p><strong>一句话说明：</strong>Poster Push 是连接「你自己部署的 Poster 服务器」的客户端。开发者不运营集中式消息服务器，不收集你的推送内容，也不在 App 中接入任何广告或第三方分析 SDK。</p>
@@ -115,30 +115,33 @@
       <h2>2. 我们收集与存储的数据</h2>
       <p>根据 App 内隐私清单（PrivacyInfo.xcprivacy）声明，本应用<strong>不收集用于追踪或画像的用户数据类型，不进行跨应用跟踪</strong>。</p>
       <ul>
-        <li><strong>本地设置与状态：</strong>使用 UserDefaults 与 Keychain 在设备本地保存主题、设备绑定、Passkey 凭据与离线缓存，仅用于 App 正常运行；不会上传给开发者。</li>
-        <li><strong>消息与图片内容：</strong>由你自行配置并连接的 Poster 服务器产生与存储，经 Apple Push Notification service（APNs）或 SSE 通道送达设备。开发者不访问、不留存这些内容的副本。</li>
+        <li><strong>本地设置与状态：</strong>使用 UserDefaults（含主应用与扩展间共享的 App Group 容器）与 Keychain 在设备本地保存主题、设备绑定、会话凭据与离线缓存，仅用于 App 及小组件正常运行；不会上传给开发者。</li>
+        <li><strong>账号与 Apple 登录信息：</strong>当你使用「通过 Apple 登录（Sign in with Apple）」接入自建服务器时，Apple 颁发的匿名用户标识符（<code>sub</code>）及你选择共享的邮箱或昵称仅提交至<strong>你自己配置的服务器</strong>完成验签与账号绑定，开发者不接收也不存储该信息。</li>
+        <li><strong>应用内购买与订阅：</strong>Poster Pro 的月度/年度订阅与终身买断完全由 Apple App Store（StoreKit 2）处理，本应用仅在设备本地验证 Apple 签发的交易权益，不接触你的银行卡或支付账户信息。</li>
+        <li><strong>消息与图片内容：</strong>由你自行配置并连接的 Poster 服务器产生与存储，经 Apple Push Notification service（APNs，可选经无状态零知识中继仅做即时转发而不留存任何消息）或 SSE 通道送达设备。开发者不访问、不留存这些内容的副本。</li>
         <li><strong>诊断与崩溃信息：</strong>本应用不内置第三方崩溃上报或统计 SDK。</li>
       </ul>
 
       <h2>3. 系统权限的使用目的</h2>
       <ul>
         <li><strong>通知与后台刷新：</strong>接收远程推送、后台刷新与媒体预取，保证实时消息与实时卡片及时到达。</li>
-        <li><strong>Face ID：</strong>仅在本机解锁应用并保护隐私快照， biometric 数据由 iOS 系统管理，应用不获取生物特征信息。</li>
+        <li><strong>Face ID：</strong>仅在本机解锁应用并保护隐私快照，生物特征数据由 iOS 系统管理，应用不获取生物特征信息。</li>
         <li><strong>相册写入：</strong>仅在主动点击「保存图片」时将推送消息中的图片存入系统相册。</li>
         <li><strong>本地网络：</strong>用于连接局域网或家庭 NAS 中自建的 Poster 服务器。</li>
-        <li><strong>关联域名与 Passkey：</strong>用于无密码登录与设备绑定，可借助 iCloud 钥匙串在本人设备间同步。</li>
+        <li><strong>通过 Apple 登录（Sign in with Apple）：</strong>用于安全、免密地注册与登录你自行部署的 Poster 服务器。</li>
       </ul>
 
       <h2>4. 第三方服务</h2>
-      <p>为完成消息送达与登录，本应用使用以下 Apple 平台服务，其处理行为受 Apple 自身隐私政策约束：</p>
+      <p>为完成消息送达、身份认证与权益验证，本应用使用以下 Apple 平台服务，其处理行为受 Apple 自身隐私政策约束：</p>
       <ul>
-        <li>Apple Push Notification service（APNs）：推送通知投递；</li>
-        <li>iCloud 钥匙串 / Passkey：无密码凭据同步与硬件安全密钥支持。</li>
+        <li>Apple Push Notification service（APNs）：推送通知与灵动岛实时更新投递；</li>
+        <li>Sign in with Apple：安全身份认证；</li>
+        <li>Apple App Store / StoreKit：Poster Pro 订阅与买断交易处理及权益校验。</li>
       </ul>
       <p>除上述系统服务与<strong>你自行配置的服务器</strong>外，应用不向任何第三方共享数据。</p>
 
       <h2>5. 数据保留与用户控制</h2>
-      <p>本地设置、缓存与Passkey 凭据保存在你的设备上；你可以在 iOS「设置」中卸载应用以彻底删除本地数据，或在自建服务器端管理/删除历史消息。开发者不持有可远程删除或访问你数据的通道。</p>
+      <p>本地设置、缓存与登录凭据保存在你的设备上；你可以随时在应用内通过「设置 → 账号与通行密钥 → 注销并删除账号」永久删除当前服务器上的账号及全部关联数据并清理本机缓存，或直接在 iOS「设置」中卸载应用清除全部本地数据。开发者不持有可远程访问或留存你数据的通道。</p>
 
       <h2>6. 儿童隐私</h2>
       <p>本应用为个人自托管消息推送工具，内容与功能适合 4 周岁及以上用户使用（App Store 年龄分级 4+），并非专门面向儿童设计。我们不会有意收集儿童的个人信息；账号由用户在自行配置的服务器上注册，开发者不运营集中式账号系统。若监护人发现儿童未经同意使用本应用或创建了账号，可在应用内通过「设置 → 账号与通行密钥 → 注销并删除账号」删除账号及数据，或发邮件至 <a href="mailto:me@level6.me">me@level6.me</a> 联系我们。</p>
