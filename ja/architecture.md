@@ -49,7 +49,7 @@ Poster は「**1 本の `pst_` キー = 1 つの独立メールボックス**」
 | `messages_fts` | FTS5 `trigram` 全文検索仮想テーブル | `title, subtitle, summary, body, tags, thread` をインデックス化（`contentless_delete=1` により容量増加を抑制） |
 | `channels` | 多階層チャンネルとおやすみ時間テーブル | `id` (PK)、`parent_id`（最大 3 階層）、`name`、`icon`（絵文字または画像 URL、最大 512 文字）、`icon_locked`、`color`、`quiet_start`、`quiet_end`、`retention_days`、`show_in_inbox`、`sort_order` |
 | `devices` | プッシュデバイス購読テーブル | `id` (PK)、`owner_key_id`、`channel_type`、`endpoint` (UNIQUE)、`apns_token`、`apns_env`、`bundle_id`、`device_id`、`subscribed_channels`、`muted`、`active` |
-| `live_activities` | ダイナミックアイランドトークン紐づけテーブル | `(owner_key_id, card_key, apns_token, apns_env, bundle_id)` を紐づけ、ロック画面のバックグラウンドリアルタイム進捗配信に使用 |
+| `live_activities` | リモート Live Activity 互換保持テーブル | 後方互換のため保持（デフォルト無効、リレーでの平文通過を防止） |
 | `scheduled_pushes` | 定時／遅延配信キュー | `delay` / `schedule_at` を含む配信待ちペイロードを永続保存し、サーバー再起動でも失われない |
 | `settings` | システム KV 設定テーブル | システムレベルパラメータおよび `session_epoch` |
 | `revoked_tokens` | 失効済みセッショントークンのブラックリスト | 個別ログアウトおよび `revoke-all` を支え、90 日保持後に自動クリーンアップ |
@@ -62,3 +62,11 @@ Poster は「**1 本の `pst_` キー = 1 つの独立メールボックス**」
 - **統計ロールアップとドリルダウン検索**：`GET /api/app/channels` および `bootstrap` が返す親チャンネルの `unread` / `total` / `live_cards` は自身および配下すべてのサブチャンネルの値を自動集約し、同時に直属カウント（`direct_unread` / `direct_total` / `direct_live_cards`）も保持します。親チャンネル指定でのメッセージストリーム照会、スレッド照会、一括既読時は配下の全サブカテゴリが自動的に対象となります。
 - **カスケード削除とスコープ別クリア**：チャンネルを削除すると、配下のすべての多階層サブチャンネルおよび所属する全メッセージ・ライブカード・カード履歴が連鎖削除されます。チャンネルクリアは `scope`（`all` / `inbox` / `live_cards`）によるきめ細かな対象指定クリアに対応しています。
 - **おやすみ時間帯の継承**：サブチャンネルに個別の `quiet_start` / `quiet_end` が未設定の場合、所属する親チャンネルのおやすみ時間帯を自動的に継承します。
+
+---
+
+## 5. 単一インスタンス境界と SSE 同時接続実測
+
+- **単一プロセス・単一インスタンス設計（`uvicorn --workers 1`）**：SQLite の単一ライターおよびプロセス内 `SSEHub`／レートリミッターのため、複数ワーカーや複数レプリカでの同一 SQLite 共有は非対応です。
+- **接続上限と実測値（`tools/bench_sse.py`）**：`SSEHub` のデフォルト上限は `512` 接続（調整可）。2 vCPU Linux / Python 3.12 環境で 500 同時接続時は接続 `0.90s`（RSS 増分 `32.5 MiB`、配信 P99 `74.6ms`）、1,000 同時接続時でもスレッド増分ゼロ（RSS 増分 `53.0 MiB`、5,000 件 `100%` 配信、P99 `152.0ms`）を確認済みです。
+- **バックアップと復旧**：SQLite Online Backup API による無停止ホットバックアップに対応し、再接続時は `Last-Event-ID` により `sync_events.seq` から自動補完します。

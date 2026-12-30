@@ -49,7 +49,7 @@ Poster 以「**一把 `pst_` 金鑰 = 一個獨立信箱**」實現原生多裝�
 | `messages_fts` | FTS5 `trigram` 全文虛擬表 | 索引 `title, subtitle, summary, body, tags, thread`（支援 `contentless_delete=1` 控制體積） |
 | `channels` | 多級頻道與勿擾表 | `id` (PK)、`parent_id`（最多三級層級）、`name`、`icon`（Emoji 或圖片 URL，最長 512 字元）、`icon_locked`、`color`、`quiet_start`、`quiet_end`、`retention_days`、`show_in_inbox`、`sort_order` |
 | `devices` | 推播裝置訂閱表 | `id` (PK)、`owner_key_id`、`channel_type`、`endpoint` (UNIQUE)、`apns_token`、`apns_env`、`bundle_id`、`device_id`、`subscribed_channels`、`muted`、`active` |
-| `live_activities` | 靈動島權杖綁定表 | 綁定 `(owner_key_id, card_key, apns_token, apns_env, bundle_id)`，用於背景推播鎖定畫面即時進度 |
+| `live_activities` | 遠端即時活動相容保留表 | 相容保留（預設關閉遠端 Live Activity 推播，確保中繼零明文過境） |
 | `scheduled_pushes` | 排程/延遲投遞佇列 | 持久化儲存含 `delay` / `schedule_at` 的待投遞酬載，服務重啟不遺失 |
 | `settings` | 系統 KV 設定表 | 系統級參數與 `session_epoch` |
 | `revoked_tokens` | 已撤銷工作階段權杖黑名單 | 支撐單點登出與 `revoke-all`，保留 90 天後自動清理 |
@@ -62,3 +62,11 @@ Poster 以「**一把 `pst_` 金鑰 = 一個獨立信箱**」實現原生多裝�
 - **統計上卷與下鑽查詢**：`GET /api/app/channels` 與 `bootstrap` 回傳的父頻道 `unread` / `total` / `live_cards` 自動彙整自身及全部後代子頻道，同時保留直屬計數（`direct_unread` / `direct_total` / `direct_live_cards`）；按父頻道查詢訊息流、執行緒流或一鍵已讀時自動涵蓋全部子分類。
 - **級聯刪除與按範圍清空**：刪除頻道會級聯刪除其下所有多級子頻道及名下全部訊息、即時卡與卡片歷史；清空頻道支援按 `scope`（`all` / `inbox` / `live_cards`）精細分流清空。
 - **勿擾繼承**：子頻道未單獨設定 `quiet_start` / `quiet_end` 時自動繼承所屬父頻道的勿擾時段。
+
+---
+
+## 5. 單實例部署邊界與 SSE 併發實測
+
+- **單行程單實例設計（`uvicorn --workers 1`）**：SQLite 單寫者、行程內 `SSEHub` 廣播匯流排與記憶體限流器均面向單實例自託管，不支援多行程或多副本共享同一 SQLite 檔案。
+- **連線上限與實測數據（`tools/bench_sse.py`）**：`SSEHub` 預設防 DoS 上限為 `512` 條併發連線（可調）；2 vCPU Linux / Python 3.12 實測 500 併發建連 `0.90s`（RSS 增量 `32.5 MiB`、廣播 P99 `74.6ms`），擴展至 1,000 併發執行緒數零成長（RSS 增量 `53.0 MiB`、5,000 次投遞 `100%` 送達、P99 `152.0ms`）。
+- **災備與還原**：支援 SQLite Online Backup API 無鎖熱備，斷線重連透過 `Last-Event-ID` 依 `sync_events.seq` 自動補同步。

@@ -62,3 +62,11 @@ Poster 以「**一把 `pst_` 密钥 = 一个独立信箱**」实现原生多设�
 - **统计上卷与下钻查询**：`GET /api/app/channels` 与 `bootstrap` 返回的父频道 `unread` / `total` / `live_cards` 自动聚合自身及全部后代子频道，同时保留直属计数（`direct_unread` / `direct_total` / `direct_live_cards`）；按父频道查询消息流、线程流或一键已读时自动覆盖全部子分类。
 - **级联删除与按范围清空**：删除频道会级联删除其下所有多级子频道及名下全部消息、实时卡与卡片历史；清空频道支持按 `scope`（`all` / `inbox` / `live_cards`）精细分流清空。
 - **免打扰继承**：子频道未单独配置 `quiet_start` / `quiet_end` 时自动继承所属父频道的免打扰时段。
+
+---
+
+## 5. 单实例部署边界与 SSE 并发实测
+
+- **单进程单实例设计（`uvicorn --workers 1`）**：SQLite 单写者、进程内 `SSEHub` 广播总线及内存限流器均面向单实例自托管设计，不支持多进程或多副本共享同一 SQLite 文件。
+- **连接上限与实测数据**：`SSEHub` 默认防 DoS 上限为 `512` 条并发连接（可调）；在 2 vCPU Linux / Python 3.12 环境通过 `tools/bench_sse.py` 实测，500 并发下建连 `0.90s`、RSS 增量 `32.5 MiB`、广播 P99 `74.6ms`；调至 1,000 并发时线程数零增长、RSS 增量 `53.0 MiB`、5 轮 5,000 次投递 `100%` 送达（P99 `152.0ms`）。
+- **灾备与恢复**：支持通过 SQLite Online Backup API 无锁热备（无需停服），客户端断线重连后携带 `Last-Event-ID` 按 `sync_events.seq` 自动补同步。

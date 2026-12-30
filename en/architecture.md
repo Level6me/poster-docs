@@ -62,3 +62,11 @@ The database enables `PRAGMA journal_mode=WAL` (concurrent reads and writes neve
 - **Statistics rollup & drill-down queries**: `unread` / `total` / `live_cards` returned for a parent channel by `GET /api/app/channels` and `bootstrap` automatically aggregate itself plus all descendant subchannels while retaining direct counts (`direct_unread` / `direct_total` / `direct_live_cards`). Filtering message streams, thread streams, or marking all read on a parent channel automatically covers all subchannels.
 - **Cascade deletion & scoped clearing**: Deleting a channel cascades to delete all descendant subchannels and all messages, live cards, and card histories beneath them; clearing a channel supports granular `scope` filtering (`all` / `inbox` / `live_cards`).
 - **Quiet-hours inheritance**: Subchannels without their own `quiet_start` / `quiet_end` automatically inherit the quiet hours of their parent channel.
+
+---
+
+## 5. Single-Instance Boundaries & SSE Concurrency Benchmarks
+
+- **Single-process, single-instance design (`uvicorn --workers 1`)**: SQLite's single-writer model, the in-process `SSEHub`, and in-memory rate limiters are designed for single-node self-hosting. Multi-worker or multi-replica deployments sharing one SQLite file are not supported.
+- **Connection cap & reproducible benchmark (`tools/bench_sse.py`)**: `SSEHub` enforces a default anti-DoS cap of `512` concurrent connections (configurable). On a 2 vCPU Linux / Python 3.12 host, 500 concurrent SSE clients connect in `0.90s` (`+32.5 MiB` RSS, P99 broadcast `74.6ms`); scaling to 1,000 clients adds **zero extra threads** (`+53.0 MiB` RSS, `100%` delivery across 5,000 events, P99 `152.0ms`).
+- **Backup & recovery**: Zero-downtime hot backups use SQLite's Online Backup API; disconnected clients automatically replay missed events via `Last-Event-ID` against `sync_events.seq`.
