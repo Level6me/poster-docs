@@ -9,7 +9,7 @@ next_url: ./realtime.html
 
 # 核心架構與資料模型
 
-Poster 伺服器端採用**單行程多執行緒 HTTP + SQLite WAL** 架構，零 Redis / MQ 等外部重中介軟體依賴，常駐記憶體佔用通常低於 60MB，專為個人與小團隊長期穩定自託管設計。
+Poster 伺服器端採用**單行程非同步 ASGI（Uvicorn + Starlette）+ SQLite WAL（零執行緒 asyncio SSE）** 架構，零 Redis / MQ 等外部重中介軟體依賴，常駐記憶體佔用通常低於 60MB，專為個人與小團隊長期穩定自託管設計。
 
 ---
 
@@ -22,7 +22,7 @@ Poster 伺服器端採用**單行程多執行緒 HTTP + SQLite WAL** 架構，�
 | **業務編排層** | 推播入庫、即時卡 `upsert`/`patch`、延遲排程調度、媒體生命週期清理、多信箱隔離查詢、非同步推播派發 |
 | **協定正規化引擎** | `poster.push.v1` 唯一事實來源：頂層與塊欄位清洗、別名映射、HTML 雙層白名單消毒、APNs 4KB 酬載建構 |
 | **儲存與檢索層** | SQLite WAL 執行緒連線池、冪等 Schema 遷移、FTS5 `trigram` 全文索引維護 |
-| **APNs 推播用戶端** | 原生 HTTP/2 持久連線、ES256 JWT（45 分鐘自動輪換）、靈動島 Live Activity 推播與失效權杖自動清理 |
+| **APNs 推播用戶端** | 原生 HTTP/2 持久連線、ES256 JWT（45 分鐘自動輪換）、RFC 9180 HPKE 端對端加密推播（已停用遠端靈動島）與失效權杖自動清理 |
 | **安全出站用戶端** | 統一 Webhook 出站代理，內建公網 SSRF 攔截與 DNS Pinning（防禦 DNS Rebinding） |
 
 ---

@@ -1,6 +1,6 @@
 # Poster — AI 接入总纲（llms.txt）
 
-> Poster 是轻量自托管的富文本推送通知与实时数据卡片平台（服务端 Apache-2.0 开源：[Level6me/poster](https://github.com/Level6me/poster)，协议：`poster.push.v1` + Blocks v2 + Surface v2 + RFC 9180 HPKE 端到端加密通知，最新版本 `v1.6.0`）。
+> Poster 是轻量自托管的富文本推送通知与实时数据卡片平台（服务端 Apache-2.0 开源：[Level6me/poster](https://github.com/Level6me/poster)，协议：`poster.push.v1` + Blocks v2 + Surface v2 + RFC 9180 HPKE 端到端加密通知，最新版本 `v1.7.1`（Uvicorn + Starlette 异步 ASGI + 零线程 SSE））。
 
 ## AI 接入工作流（必须严格按顺序执行）
 

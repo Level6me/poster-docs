@@ -9,7 +9,7 @@ next_url: ./realtime.html
 
 # 核心架构与数据模型
 
-Poster 服务端采用**单进程多线程 HTTP + SQLite WAL** 架构，零 Redis / MQ 等外部重中间件依赖，常驻内存占用通常低于 60MB，专为个人与小团队长期稳定自托管设计。
+Poster 服务端采用**单进程异步 ASGI（Uvicorn + Starlette）+ SQLite WAL** 架构，零 Redis / PostgreSQL 等外部重中间件依赖，SSE 长连接基于原生 `asyncio` 零线程协程模型，常驻内存占用通常低于 70MB，专为个人与小团队长期稳定自托管设计。
 
 ---
 
@@ -17,12 +17,13 @@ Poster 服务端采用**单进程多线程 HTTP + SQLite WAL** 架构，零 Redi
 
 | 核心模块 | 职责说明 |
 | --- | --- |
-| **CLI 入口层** | 读取环境变量、初始化数据库与后台调度器、监听退出信号优雅停机 |
-| **HTTP 协议与路由层** | 路由分发、密钥与会话鉴权、令牌桶限流、SSE 实时长连接分发 |
-| **业务编排层** | 推送入库、实时卡 `upsert`/`patch`、延迟定时调度、媒体生命周期清理、多信箱隔离查询、异步推送派发 |
-| **协议归一化引擎** | `poster.push.v1` 唯一事实源：顶层与块字段清洗、别名映射、HTML 双层白名单消毒、APNs 4KB 载荷构造 |
-| **存储与检索层** | SQLite WAL 线程连接池、幂等 Schema 迁移、FTS5 `trigram` 全文索引维护 |
-| **APNs 推送客户端** | 原生 HTTP/2 持久连接、ES256 JWT（45 分钟自动轮换）、灵动岛 Live Activity 推送与失效令牌自动清理 |
+| **CLI 入口层** | 读取环境变量、初始化数据库与后台调度器、Passkey 邀请/恢复码管理与优雅停机 |
+| **ASGI 与路由层（Uvicorn + Starlette）** | 成熟 HTTP/1.1 协议解析、原生零线程 `asyncio` SSE 长连接、路由分发、密钥/会话鉴权、CIDR 反代校验与滑窗限流 |
+| **业务编排层（拆分模块）** | 消息与实时卡编排（`service.py`）、双模 `SSEHub` 与有界线程池（`sse.py`）、三级频道（`channels_service.py`）、设备与公钥管理（`devices_service.py`）、推送投递与定时调度（`delivery_service.py`） |
+| **协议与内容安全层** | `poster.push.v1` 归一化引擎（`schema.py`）、双层 HTML/CSS 白名单消毒（`html_sanitizer.py`）、Surface v2 小组件投影（`surface.py`） |
+| **认证与同步层** | 会话/令牌（`auth.py`）、Passkey & Sign in with Apple（`auth_passkey_apple.py`）、偏好/历史/增量 `sync_events` 与管理后台（`auth_sync_admin.py`） |
+| **存储与检索层** | SQLite WAL 有上限连接池（`max_connections`）、幂等 Schema 迁移、FTS5 `trigram` 全文索引维护 |
+| **APNs 与 HPKE 端到端加密** | 原生 HTTP/2 + ES256 JWT（45 分钟自动轮换）、RFC 9180 HPKE 逐设备端到端加密与失效令牌自动清理（默认关闭远程灵动岛） |
 | **安全出站客户端** | 统一 Webhook 出站代理，内置公网 SSRF 拦截与 DNS Pinning（防御 DNS Rebinding） |
 
 ---
@@ -48,8 +49,7 @@ Poster 以「**一把 `pst_` 密钥 = 一个独立信箱**」实现原生多设�
 | `messages` | 消息与实时卡片主表 | `id` (PK)、`owner_key_id`、`kind` (`message`/`live_card`)、`card_key`、`channel`、`thread`、`title`、`subtitle`、`summary`、`body`、`blocks_json`、`actions_json`、`history_json`、`images_json`、`level`、`tone`、`is_read`、`starred`、`pinned`、`privacy`、`revision`、`expires_at`；`UNIQUE(owner_key_id, card_key)` |
 | `messages_fts` | FTS5 `trigram` 全文虚表 | 索引 `title, subtitle, summary, body, tags, thread`（支持 `contentless_delete=1` 控体积） |
 | `channels` | 多级频道与免打扰表 | `id` (PK)、`parent_id`（最多三级层级）、`name`、`icon`（Emoji 或图片 URL，最长 512 字符）、`icon_locked`、`color`、`quiet_start`、`quiet_end`、`retention_days`、`show_in_inbox`、`sort_order` |
-| `devices` | 推送设备订阅表 | `id` (PK)、`owner_key_id`、`channel_type`、`endpoint` (UNIQUE)、`apns_token`、`apns_env`、`bundle_id`、`device_id`、`subscribed_channels`、`muted`、`active` |
-| `live_activities` | 灵动岛令牌绑定表 | 绑定 `(owner_key_id, card_key, apns_token, apns_env, bundle_id)`，用于后台推送锁屏实时进度 |
+| `devices` | 推送设备与加密公钥表 | `id` (PK)、`owner_key_id`、`channel_type`、`endpoint` (UNIQUE)、`apns_token`、`apns_env`、`bundle_id`、`device_id`、`enc_pub_key`、`enc_key_id`、`enc_alg`、`subscribed_channels`、`muted`、`active` |
 | `scheduled_pushes` | 定时/延迟投递队列 | 持久化存储含 `delay` / `schedule_at` 的待投递载荷，服务重启不丢失 |
 | `settings` | 系统 KV 配置表 | 系统级参数与 `session_epoch` |
 | `revoked_tokens` | 已吊销会话令牌黑名单 | 支撑单点登出与 `revoke-all`，保留 90 天后自动清理 |

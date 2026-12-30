@@ -22,7 +22,7 @@ The Poster server adopts a **single-process multithreaded HTTP + SQLite WAL** ar
 | **Business Orchestration Layer** | Push persistence, live card `upsert`/`patch`, delayed/scheduled delivery, media lifecycle cleanup, multi-mailbox isolated queries, and async push dispatch |
 | **Protocol Normalization Engine** | `poster.push.v1` single source of truth: top-level and block field sanitization, alias mapping, dual-layer HTML allowlist sanitization, and APNs 4KB payload construction |
 | **Storage & Search Layer** | SQLite WAL thread-local connection pool, idempotent schema migrations, and FTS5 `trigram` full-text index maintenance |
-| **APNs Push Client** | Native HTTP/2 persistent connections, ES256 JWT (auto-rotated every 45 minutes), Dynamic Island Live Activity delivery, and automatic invalid-token cleanup |
+| **APNs Push Client** | Native HTTP/2 persistent connections, ES256 JWT (auto-rotated every 45 minutes), Dynamic Island HPKE E2E APNs delivery, and automatic invalid-token cleanup |
 | **Secure Outbound Client** | Unified Webhook outbound proxy with built-in public-network SSRF blocking and DNS Pinning (mitigating DNS Rebinding) |
 
 ---
