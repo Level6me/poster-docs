@@ -103,7 +103,7 @@
     <article class="card">
       <span class="eyebrow">PRIVACY POLICY</span>
       <h1>Poster Push Privacy Policy</h1>
-      <p class="meta">Effective Date: December 28, 2026 · Platforms: iOS / iPadOS Client (including Widgets, Notification Service Extension, and Share Extension)</p>
+      <p class="meta">Effective Date: December 30, 2026 · Platforms: iOS / iPadOS Client (including Widgets, Notification Service Extension, and Share Extension)</p>
 
       <div class="note">
         <p><strong>In short:</strong> Poster Push is a client app that connects to your own self-hosted Poster server. The developer does not operate a centralized message server, does not collect your push content, and does not embed any advertising or third-party analytics SDKs in the app.</p>
@@ -118,7 +118,7 @@
         <li><strong>Local settings &amp; state:</strong> Uses UserDefaults (including App Group shared storage for Widgets and Extensions) and Keychain on your device to store theme preferences, device bindings, session credentials, and offline cache solely for normal app operation; nothing is uploaded to the developer.</li>
         <li><strong>Sign in with Apple &amp; account credentials:</strong> When you sign in to your self-hosted server using Sign in with Apple, the Apple-issued anonymous user identifier (<code>sub</code>) and any email or name you choose to share are sent exclusively to <strong>the server you configure yourself</strong> for verification and account binding. The developer does not receive or store this information.</li>
         <li><strong>In-App Purchases &amp; subscriptions:</strong> Poster Pro subscriptions and lifetime purchases are processed entirely by Apple App Store (StoreKit 2). The app verifies Apple-signed transaction entitlements locally on-device and never accesses your payment or billing details.</li>
-        <li><strong>Messages &amp; image content:</strong> Generated and stored by the Poster server you configure and connect to, and delivered to your device via Apple Push Notification service (APNs, optionally forwarded instantaneously through a stateless zero-knowledge relay without storing any content) or SSE streams. The developer never accesses or retains copies of this content.</li>
+        <li><strong>Messages &amp; image content:</strong> Generated and stored exclusively by the Poster server you configure. Remote alert notifications are protected by <strong>RFC 9180 HPKE end-to-end encryption</strong> (encrypted per device with a device-local X25519 key pair whose private key never leaves the on-device Keychain), forwarded as opaque ciphertext through the stateless APNs relay and Apple Push Notification service (APNs) without retaining message content, and decrypted offline on-device by the Notification Service Extension. In-app live cards and Home Screen widgets sync directly with your own server via SSE / HTTPS. The developer cannot read and never retains copies of your plaintext content.</li>
         <li><strong>Diagnostics &amp; crash reports:</strong> This app contains no third-party crash reporting or telemetry SDKs.</li>
       </ul>
 
@@ -134,7 +134,7 @@
       <h2>4. Third-Party Services</h2>
       <p>To deliver notifications, authenticate sign-in, and verify purchases, this app uses the following Apple platform services, whose data handling is governed by Apple's own privacy policies:</p>
       <ul>
-        <li>Apple Push Notification service (APNs): remote push notification and Live Activity delivery;</li>
+        <li>Apple Push Notification service (APNs): end-to-end encrypted push notifications and silent badge sync delivery (remote Live Activities / Dynamic Island pushes are disabled);</li>
         <li>Sign in with Apple: secure authentication;</li>
         <li>Apple App Store / StoreKit: Poster Pro subscription and purchase processing and entitlement verification.</li>
       </ul>

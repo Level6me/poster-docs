@@ -196,7 +196,7 @@ docker compose up -d
 | 变量名 | 默认值 | 说明 |
 | --- | --- | --- |
 | `POSTER_DOMAIN` | 空 | **唯一推荐配置项**：服务端访问域名（如 `poster.example.com`），自动启用 Passkey 无密码登录、可信反代网段与官方 APNs 中继 |
-| `POSTER_APNS_RELAY_URL` | `https://poster-apns.012343210.xyz/v1/apns` | 默认内置官方零知识 APNs 中继，无需 `.p8` 证书即可推送至官方 iOS App；设为 `off` 关闭，配置本地 `.p8` 时自动直连 Apple |
+| `POSTER_APNS_RELAY_URL` | `https://apns-relay.example.com/v1/apns` | 默认内置官方零知识 APNs 中继，无需 `.p8` 证书即可推送至官方 iOS App；设为 `off` 关闭，配置本地 `.p8` 时自动直连 Apple |
 | `POSTER_HOST` | `0.0.0.0` | HTTP 服务监听地址 |
 | `POSTER_PORT` | `8095` | HTTP 服务监听端口 |
 | `POSTER_BIND_HOST` | `127.0.0.1` | Docker Compose 宿主机映射地址 |

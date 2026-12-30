@@ -1,6 +1,6 @@
 # Poster — AI 接入总纲（llms.txt）
 
-> Poster 是轻量自托管的富文本推送通知与实时数据卡片平台（服务端 Apache-2.0 开源：[Level6me/poster](https://github.com/Level6me/poster)，协议：`poster.push.v1` + Blocks v2 + Surface v2，最新版本 `v1.4.18`）。
+> Poster 是轻量自托管的富文本推送通知与实时数据卡片平台（服务端 Apache-2.0 开源：[Level6me/poster](https://github.com/Level6me/poster)，协议：`poster.push.v1` + Blocks v2 + Surface v2 + RFC 9180 HPKE 端到端加密通知，最新版本 `v1.6.0`）。
 
 ## AI 接入工作流（必须严格按顺序执行）
 
@@ -8,10 +8,10 @@
 2. **动态校验目标服务端契约**：若当前环境已配置 `POSTER_URL`，优先请求免鉴权端点 `GET ${POSTER_URL}/api/v1/schema`，以目标服务器返回的实时 JSON 契约为最高准绳。
 3. **先向用户确认推送方案（切勿跳过直接写代码，更不可闷头全用默认 `active` 狂推！）**：结合当前项目推送场景，必须先向用户确认以下 4 类决策——**通知等级**、**推送形态**、**频道规划**与**隐私脱敏方案**：
    - **通知等级与防打扰（高频资讯 / 社媒默认 `passive`）**：社交媒体、RSS、新闻、高频爬虫等资讯流默认建议 `level: "passive"`（不响铃、不亮屏、**不计入 App/Dock 红色未读角标**，在收件箱通过顶部待更新胶囊收纳不打断阅读）；仅关键词命中/特别关注才升为 `active` 或 `timeSensitive`。
-   - **推送形态（普通消息 vs 实时卡）**：持续变化的数据、进度、行情、服务器监控或倒计时，主动建议改用实时卡片（`PUT/PATCH /api/v1/cards/<card_key>`，默认 `notify: false` 原地静默刷新，支持 1Hz `patch_blocks` 与 **Surface v2 桌面小组件 / 锁屏实时活动 / 灵动岛 Push-to-Start**），严禁用普通消息反复刷屏。
+   - **推送形态（普通消息 vs 实时卡）**：持续变化的数据、进度、行情、服务器监控或倒计时，主动建议改用实时卡片（`PUT/PATCH /api/v1/cards/<card_key>`，默认 `notify: false` 原地静默刷新，支持 1Hz `patch_blocks` 与 **Surface v2 桌面/锁屏小组件**，直连自建服务器不经中继），严禁用普通消息反复刷屏。
    - **告警级别区分**：提醒用户区分 `timeSensitive`（穿透专注模式与频道免打扰，日常告警首选）与 `critical`（穿透静音且依赖 iOS 特殊权限，仅限极端灾难告警）。
    - **频道层级规划与最小权限子密钥**：先与用户确认一级/二级/三级频道名称、图标与归类方式（`parent_channel` / `channel`），并建议用户在 App「设置 → 密钥管理」为当前项目单独签发限定频道范围（支持多频道逗号分隔，如 `ops,ci`）且可设有效期（`expires_in_days`）的子密钥；同时告知可在 App 中为频道配置独立免打扰时段与自动保留天数。
-   - **隐私脱敏与自毁方案**：验证码、密码、账单、私密日志等敏感内容，主动建议同时传 `privacy: true`（锁屏/小组件/灵动岛/Spotlight 全脱敏 + 禁用 NSE 回源）+ `ttl`（如 `300` 秒自动销毁）+ `copy`（一键复制胶囊，iOS 端支持复制即已读与剪贴板定时清空）。
+   - **隐私脱敏与自毁方案**：离线 APNs 通知已默认启用 RFC 9180 HPKE 端到端加密（中继与 Apple 均不可见正文）；对验证码、密码、账单、私密日志等敏感内容，主动建议同时传 `privacy: true`（锁屏/小组件/Spotlight 全脱敏 + 禁用附件下载）+ `ttl`（如 `300` 秒自动销毁）+ `copy`（一键复制胶囊，iOS 端支持复制即已读与剪贴板定时清空）。
    - **外链图片 / 社媒配图**：提醒用户 iOS 锁屏扩展（NSE）出于防公网 IP 追踪保护**默认拦截第三方外链图片**；若需锁屏稳定展示缩略图，应先经 `POST /api/v1/media` 上传至同源服务器（支持 PNG/JPEG/WebP/GIF/AVIF，单图 `<= 5MB`），或告知用户可在 App「安全与隐私」中按需开启。
    - **外语资讯 / 跨语种内容**：主动推荐使用 `bilingual` 块，客户端原生支持「双语 / 仅中文 / 仅原文」一键切换。
    - **限流与防重复**：单密钥默认限流 240 次/分钟，实时卡建议刷新间隔 `>= 1s`；网络重试必须带 `Idempotency-Key`；批量抓取超过阈值时主动建议改为定时汇总日报。
@@ -25,7 +25,7 @@
 - **消息规范与 26 种结构化内容块（poster.push.v1 + Blocks v2）**：https://poster.level6.me/blocks-reference.html
 - **三级频道与实时数据卡片（Live Cards & patch_blocks）**：https://poster.level6.me/channels-cards.html
 - **HTTP API 全量手册**：https://poster.level6.me/api-reference.html
-- **实时推送、APNs 中继、灵动岛 Surface 与 SSE**：https://poster.level6.me/realtime.html
+- **实时推送、APNs 端到端加密（HPKE）、小组件与 SSE**：https://poster.level6.me/realtime.html
 - **安全架构、Passkey 与隐私保护**：https://poster.level6.me/security.html
 - **一键部署（POSTER_DOMAIN / uv / Docker）与 FAQ**：https://poster.level6.me/deployment.html
 - **核心架构与数据模型**：https://poster.level6.me/architecture.html

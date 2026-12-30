@@ -196,7 +196,7 @@ docker compose up -d
 | Variable | Default | Description |
 | --- | --- | --- |
 | `POSTER_DOMAIN` | empty | **Only recommended setting**: server access domain (e.g., `poster.example.com`); auto-enables passwordless Passkey sign-in, trusted proxy subnets, and the official APNs relay |
-| `POSTER_APNS_RELAY_URL` | `https://poster-apns.012343210.xyz/v1/apns` | Built-in official zero-knowledge APNs relay allowing pushes to the official iOS App without a `.p8` cert; set to `off` to disable, or automatically switches to direct Apple delivery when a local `.p8` is configured |
+| `POSTER_APNS_RELAY_URL` | `https://apns-relay.example.com/v1/apns` | Built-in official zero-knowledge APNs relay allowing pushes to the official iOS App without a `.p8` cert; set to `off` to disable, or automatically switches to direct Apple delivery when a local `.p8` is configured |
 | `POSTER_HOST` | `0.0.0.0` | HTTP server bind address |
 | `POSTER_PORT` | `8095` | HTTP server listen port |
 | `POSTER_BIND_HOST` | `127.0.0.1` | Docker Compose host port-mapping bind address |

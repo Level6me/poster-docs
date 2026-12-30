@@ -1817,7 +1817,7 @@
           <p>除 7 种基础内容块外，Blocks v2 新增 19 种纯原生可视化组件（零 WebView 开销），服务端统一归一化与安全清洗，支持 <code>display</code> 精准控制列表/详情展示。</p>
           <div class="block-chips">
             <span class="block-chip"><code>metrics</code>指标卡与折线</span>
-            <span class="block-chip"><code>progress</code>进度条与灵动岛</span>
+            <span class="block-chip"><code>progress</code>进度条与桌面小组件</span>
             <span class="block-chip"><code>rings</code>单/分段/同心三环</span>
             <span class="block-chip"><code>chart</code>多系列折线/面积/柱状</span>
             <span class="block-chip"><code>table</code>紧凑占比表格</span>
@@ -1833,7 +1833,7 @@
 
         <div class="cap-panel span-5">
           <h3>Bento 实时卡片原地刷新，不再刷屏</h3>
-          <p>通过 <code>PUT / PATCH /api/v1/cards/&lt;key&gt;</code> 按业务键静默更新指标、使用 <code>patch_blocks</code> 按 <code>block.id</code> 1Hz 增量追加图表点与日志行，进度条同步至 iOS 桌面小组件与灵动岛。</p>
+          <p>通过 <code>PUT / PATCH /api/v1/cards/&lt;key&gt;</code> 按业务键静默更新指标、使用 <code>patch_blocks</code> 按 <code>block.id</code> 1Hz 增量追加图表点与日志行，进度条直连同步至 iOS 桌面与锁屏小组件。</p>
         </div>
 
         <div class="cap-panel span-6">
@@ -1885,7 +1885,7 @@
         <a class="doc-link" href="./architecture.html">
           <div>
             <strong>架构、APNs、安全与部署运维</strong>
-            <span>SQLite WAL / FTS5 模型、APNs 灵动岛与 SSE 机制、SSRF 防护、Docker 与全量环境变量。</span>
+            <span>SQLite WAL / FTS5 模型、APNs 端到端加密（HPKE）与 SSE 机制、SSRF 防护、Docker 与全量环境变量。</span>
           </div>
           <span class="doc-go">查看架构与运维</span>
         </a>
@@ -1986,7 +1986,7 @@
               </div>
               <div class="pc-tags">
                 <span class="pc-pill">研发流水线 / CI</span>
-                <span class="pc-pill neutral">已同步灵动岛</span>
+                <span class="pc-pill neutral">已同步桌面小组件</span>
               </div>
             </div>`
         },

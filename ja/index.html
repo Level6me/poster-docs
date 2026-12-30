@@ -1817,7 +1817,7 @@
           <p>7種類の基本ブロックに加え、Blocks v2 では 19種類の完全ネイティブ可視化コンポーネント（WebView 負荷ゼロ）を追加。サーバー側で統一的に正規化・サニタイズし、<code>display</code> による一覧／詳細の表示制御にも対応します。</p>
           <div class="block-chips">
             <span class="block-chip"><code>metrics</code>メトリクス＆折れ線</span>
-            <span class="block-chip"><code>progress</code>進捗バー＆Dynamic Island</span>
+            <span class="block-chip"><code>progress</code>進捗バー＆ウィジェット</span>
             <span class="block-chip"><code>rings</code>単一／分割／同心3重リング</span>
             <span class="block-chip"><code>chart</code>複数系列 折れ線・面・棒</span>
             <span class="block-chip"><code>table</code>コンパクト割合テーブル</span>
@@ -1833,7 +1833,7 @@
 
         <div class="cap-panel span-5">
           <h3>Bento ライブカードのインプレース更新で通知スパムを解消</h3>
-          <p><code>PUT / PATCH /api/v1/cards/&lt;key&gt;</code> で業務キー単位の静かなメトリクス更新が可能。<code>patch_blocks</code> で <code>block.id</code> ごとに 1Hz でグラフ点やログ行を差分追記でき、進捗バーは iOS ホーム画面ウィジェットや Dynamic Island にも同期します。</p>
+          <p><code>PUT / PATCH /api/v1/cards/&lt;key&gt;</code> で業務キー単位の静かなメトリクス更新が可能。<code>patch_blocks</code> で <code>block.id</code> ごとに 1Hz でグラフ点やログ行を差分追記でき、進捗バーは iOS ホーム画面・ロック画面ウィジェットへ直接同期します。</p>
         </div>
 
         <div class="cap-panel span-6">
@@ -1885,7 +1885,7 @@
         <a class="doc-link" href="./architecture.html">
           <div>
             <strong>アーキテクチャ・APNs・セキュリティ・デプロイ</strong>
-            <span>SQLite WAL / FTS5 モデル、APNs Dynamic Island と SSE 配信、SSRF 対策、Docker 構成と全環境変数一覧。</span>
+            <span>SQLite WAL / FTS5 モデル、APNs エンドツーエンド暗号化（HPKE）と SSE 配信、SSRF 対策、Docker 構成と全環境変数一覧。</span>
           </div>
           <span class="doc-go">構成と運用を見る</span>
         </a>
@@ -1986,7 +1986,7 @@
               </div>
               <div class="pc-tags">
                 <span class="pc-pill">開発パイプライン / CI</span>
-                <span class="pc-pill neutral">Dynamic Island 同期済</span>
+                <span class="pc-pill neutral">ウィジェット同期済</span>
               </div>
             </div>`
         },

@@ -196,7 +196,7 @@ docker compose up -d
 | 変数名 | デフォルト値 | 説明 |
 | --- | --- | --- |
 | `POSTER_DOMAIN` | 空 | **唯一の推奨設定項目**：サーバーアクセスドメイン（例：`poster.example.com`）。Passkey パスワードレスログイン、信頼済みリバースプロキシサブネット、公式 APNs リレーを自動有効化 |
-| `POSTER_APNS_RELAY_URL` | `https://poster-apns.012343210.xyz/v1/apns` | デフォルト組み込みの公式ゼロナレッジ APNs リレー。`.p8` 証明書なしで公式 iOS アプリへプッシュ可能。`off` で無効化し、ローカル `.p8` 設定時は Apple へ直接接続 |
+| `POSTER_APNS_RELAY_URL` | `https://apns-relay.example.com/v1/apns` | デフォルト組み込みの公式ゼロナレッジ APNs リレー。`.p8` 証明書なしで公式 iOS アプリへプッシュ可能。`off` で無効化し、ローカル `.p8` 設定時は Apple へ直接接続 |
 | `POSTER_HOST` | `0.0.0.0` | HTTP サーバーリスンアドレス |
 | `POSTER_PORT` | `8095` | HTTP サーバーリスンポート |
 | `POSTER_BIND_HOST` | `127.0.0.1` | Docker Compose ホスト側マッピングアドレス |

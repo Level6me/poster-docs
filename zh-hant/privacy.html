@@ -103,7 +103,7 @@
     <article class="card">
       <span class="eyebrow">PRIVACY POLICY · 隱私政策</span>
       <h1>Poster Push 隱私政策</h1>
-      <p class="meta">生效日期：2026 年 12 月 28 日 · 適用平台：iOS / iPadOS 用戶端（含小工具、通知服務延伸功能與分享延伸功能）</p>
+      <p class="meta">生效日期：2026 年 12 月 30 日 · 適用平台：iOS / iPadOS 用戶端（含小工具、通知服務延伸功能與分享延伸功能）</p>
 
       <div class="note">
         <p><strong>一句話說明：</strong>Poster Push 是連線至「你自己部署的 Poster 伺服器」的用戶端。開發者不營運集中式訊息伺服器，不收集你的推播內容，也不在 App 中整合任何廣告或第三方分析 SDK。</p>
@@ -118,7 +118,7 @@
         <li><strong>本機設定與狀態：</strong>使用 UserDefaults（含主應用程式與延伸功能間共享的 App Group 容器）與 Keychain 在裝置本機儲存佈景主題、裝置綁定、工作階段憑證與離線快取，僅用於 App 與小工具正常運作；不會上傳給開發者。</li>
         <li><strong>帳號與 Apple 登入資訊：</strong>當你使用「透過 Apple 登入（Sign in with Apple）」連線至自建伺服器時，Apple 核發的匿名使用者識別碼（<code>sub</code>）及你選擇共享的電子郵件或名稱僅傳送至<strong>你自己設定的伺服器</strong>完成驗簽與帳號綁定，開發者不會接收或儲存該資訊。</li>
         <li><strong>App 內購買與訂閱：</strong>Poster Pro 的月度／年度訂閱與終身買斷完全由 Apple App Store（StoreKit 2）處理，本應用程式僅於裝置本機驗證 Apple 簽發的交易權益，不接觸你的付款或帳單資訊。</li>
-        <li><strong>訊息與圖片內容：</strong>由你自行設定並連線的 Poster 伺服器產生與儲存，經由 Apple Push Notification service（APNs，亦可經無狀態零知識中繼即時轉發且不留存任何內容）或 SSE 通道送達裝置。開發者不會存取，也不會留存這些內容的副本。</li>
+        <li><strong>訊息與圖片內容：</strong>由你自行設定並連線的 Poster 伺服器產生與儲存。離線推播預設採用 <strong>RFC 9180 HPKE 端對端加密</strong>（使用裝置本機產生的 X25519 公鑰逐裝置加密，私鑰僅留存於本機鑰匙圈），經由無狀態官方 APNs 中繼與 Apple Push Notification service（APNs）僅轉發密文且不留存任何內容，由手機端通知擴充功能本機離線解密；App 內即時卡片與桌面小工具則透過 SSE / HTTPS 直連你自己的伺服器。開發者無法讀取、也不留存你的訊息明文副本。</li>
         <li><strong>診斷與當機資訊：</strong>本應用程式未內建第三方當機回報或統計 SDK。</li>
       </ul>
 
@@ -134,7 +134,7 @@
       <h2>4. 第三方服務</h2>
       <p>為完成訊息送達、身分驗證與權益核對，本應用程式使用以下 Apple 平台服務，其資料處理行為受 Apple 本身的隱私權政策規範：</p>
       <ul>
-        <li>Apple Push Notification service（APNs）：推播通知與即時動態傳送；</li>
+        <li>Apple Push Notification service（APNs）：端對端加密推播通知與靜默角標同步傳送（已停用遠端靈動島／即時動態明文推播）；</li>
         <li>Sign in with Apple：安全身分驗證；</li>
         <li>Apple App Store / StoreKit：Poster Pro 訂閱與買斷交易處理及權益驗證。</li>
       </ul>
