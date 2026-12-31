@@ -88,7 +88,7 @@ Poster 服务端提供三组清晰分层的 HTTP API：
 | `POST /api/app/channels/batch-delete` | 批量删除多个频道及其下属子分类与内容（极速分块清理，支持 `ids` 数组） |
 | `POST /api/app/channels/<id>/clear` | 按 `scope`（`all` / `inbox` / `live_cards`）清空频道及其下多级子分类内容，返回 `{ok, channel, scope, deleted, unread, channels}` |
 | `POST /api/app/devices` / `PUT / DELETE /api/app/devices/<id>` | 注册/修改/删除 APNs 设备订阅 |
-| `POST /api/app/devices/live-activity` / `live-activity/start-token` / `live-activity/unregister` | 绑定、上报 Push-to-Start 或注销 iOS 灵动岛 ActivityKit 推送令牌 |
+| `POST /api/app/devices/live-activity` / `live-activity/start-token` / `live-activity/unregister` | （历史兼容保留，v1.6.0+ 已取消远程灵动岛推送以确保中继 100% 零明文 HPKE） |
 | `POST /api/app/devices/<id>/test` / `POST /api/app/push-test` | 发送设备/链路诊断测试推送（带 5 次/30 秒防刷限流） |
 | `POST /api/app/keys` / `DELETE /api/app/keys/<id>` | 创建（支持逗号分隔多频道 `channel_scope` 与可选 `expires_in_days`/`expires_at` 有效期）或吊销推送密钥 |
 | `POST /api/app/actions/webhook` | 服务端代发消息内 `webhook` 交互动作（强制公网 SSRF + DNS Pinning 校验） |

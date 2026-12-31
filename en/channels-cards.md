@@ -92,7 +92,7 @@ Unlike standard messages, live data cards use **`card_key`** as their unique pri
 
 ### 2.4 Per-Block Incremental Updates (`patch_blocks`) & Bento List Surfacing
 
-Combined with **Blocks v2 (19 native dashboard blocks)**, live cards are no longer limited to single metric tiles—the list view natively renders up to 6 visual blocks directly as nested Bento sub-cards (automatically skipping `display: "detail"`), while tapping opens the detail drawer showing all sections.
+Combined with **Blocks v2 (99 native visualization & cross-industry blocks (v2/v3/v4))**, live cards are no longer limited to single metric tiles—the list view natively renders up to 6 visual blocks directly as nested Bento sub-cards (automatically skipping `display: "detail"`), while tapping opens the detail drawer showing all sections.
 
 In 1Hz high-frequency monitoring scenarios, there is no need to resend the entire `blocks` array on every `PATCH`—simply submit **`patch_blocks`** to target updates by `block.id`:
 
@@ -146,7 +146,7 @@ curl -X PATCH "https://poster.example.com/api/v1/cards/oil-monitor" \
   }'
 ```
 
-### Scenario B: Process Task Progress Card + iOS Dynamic Island Push-to-Start
+### Scenario B: Process Task Progress Card + Surface v2 Widget Projection
 
 ```bash
 # 1. Start a process task and remotely launch Dynamic Island & Live Activity via surface.live_activity="start"

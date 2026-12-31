@@ -92,7 +92,7 @@ curl -G "https://poster.example.com/p/pst_your_push_key/CIビルド完了/main�
 
 ### 2.4 ブロック単位の部分差分更新（`patch_blocks`）と Bento 一覧プレビュー
 
-**Blocks v2（19 種類のネイティブダッシュボードブロック）** と組み合わせることで、ライブカードは単一メトリクスカードにとどまらず、一覧画面に Bento ネストサブカードとして最大 6 個の可視化ブロック（`display: "detail"` は自動スキップ）を直接ネイティブ描画し、詳細ドロワーを開くと全セクションを表示します。
+**Blocks v2（99 種類の Blocks v2/v3/v4 ネイティブ可視化＆業界別ブロック）** と組み合わせることで、ライブカードは単一メトリクスカードにとどまらず、一覧画面に Bento ネストサブカードとして最大 6 個の可視化ブロック（`display: "detail"` は自動スキップ）を直接ネイティブ描画し、詳細ドロワーを開くと全セクションを表示します。
 
 1Hz の高頻度監視シナリオでは、毎回 `PATCH` でカード全体の `blocks` 配列を再送する必要はなく、**`patch_blocks`** を送信するだけで `block.id` 単位のピンポイント更新が可能です：
 
@@ -146,7 +146,7 @@ curl -X PATCH "https://poster.example.com/api/v1/cards/oil-monitor" \
   }'
 ```
 
-### シナリオ B：進行タスク進捗カード + iOS ダイナミックアイランド Push-to-Start 連携
+### シナリオ B：進行タスク進捗カード + Surface v2 ウィジェット連携
 
 ```bash
 # 1. 進行タスクを開始し、surface.live_activity="start" によりリモートから直接ダイナミックアイランドとライブアクティビティを起動

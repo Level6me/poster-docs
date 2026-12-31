@@ -88,7 +88,7 @@ When calling `POST /api/v1/push`, you can include the `Idempotency-Key: <any uni
 | `POST /api/app/channels/batch-delete` | Batch-delete multiple channels and their subchannels/contents (fast chunked cleanup; accepts `ids` array) |
 | `POST /api/app/channels/<id>/clear` | Clear contents of a channel and its multi-level subchannels by `scope` (`all` / `inbox` / `live_cards`), returning `{ok, channel, scope, deleted, unread, channels}` |
 | `POST /api/app/devices` / `PUT / DELETE /api/app/devices/<id>` | Register/update/delete APNs device subscriptions |
-| `POST /api/app/devices/live-activity` / `live-activity/start-token` / `live-activity/unregister` | Bind, report Push-to-Start tokens, or unregister iOS Dynamic Island ActivityKit push tokens |
+| `POST /api/app/devices/live-activity` / `live-activity/start-token` / `live-activity/unregister` | (Legacy compatibility only; remote Live Activity push removed in v1.6.0+ for zero-plaintext HPKE E2E) |
 | `POST /api/app/devices/<id>/test` / `POST /api/app/push-test` | Send a device/pipeline diagnostic test push (rate-limited to 5 requests per 30 seconds) |
 | `POST /api/app/keys` / `DELETE /api/app/keys/<id>` | Create (supports comma-separated multi-channel `channel_scope` and optional `expires_in_days`/`expires_at`) or revoke a push key |
 | `POST /api/app/actions/webhook` | Server-proxied execution of a message's `webhook` interactive action (enforces public-network SSRF + DNS Pinning checks) |

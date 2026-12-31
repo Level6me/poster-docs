@@ -3,7 +3,7 @@ title: 推送接入指南与代码模板
 section: 快速上手
 prev_title: Wiki 总览与 AI 接入
 prev_url: ./wiki.html
-next_title: 消息规范与 26 种内容块
+next_title: 消息规范与 106 种原生内容块
 next_url: ./blocks-reference.html
 ---
 
@@ -23,7 +23,7 @@ next_url: ./blocks-reference.html
 
 | 业务场景 | 推荐形态与通知等级 | 推荐端点 | 核心优势 |
 | --- | --- | --- | --- |
-| 一次性事件通知（构建完成、订单提醒、日报） | 普通消息（`kind: "message"`，`level: "active"`） | `POST /api/v1/push` | 保留完整历史记录，支持 **26 种**结构化与仪表盘内容块、图片与交互按钮 |
+| 一次性事件通知（构建完成、订单提醒、日报） | 普通消息（`kind: "message"`，`level: "active"`） | `POST /api/v1/push` | 保留完整历史记录，支持 **106 种**跨行业原生 Block、自由画布与交互式股票 K 线、图片与交互按钮 |
 | **高频资讯 / 社交媒体 / RSS / 新闻流** | 普通消息（`kind: "message"`，**`level: "passive"`** + 可选 `bilingual` 块） | `POST /api/v1/push` | 不响铃、不亮屏、**不计入 App/Dock 红色未读角标**，收件箱顶部胶囊收纳不打断阅读 |
 | 重要告警 / 验证码 / 需穿透免打扰 | 普通消息（`level: "timeSensitive"`；敏感信息加 `privacy: true` + `ttl`） | `POST /api/v1/push` | 穿透专注模式与频道免打扰时段；敏感内容锁屏自动脱敏、到期自毁 |
 | 极简脚本 / Cron / Webhook 一行通知 | 普通消息 | `GET / POST /p/<key>/<title>/<body>` | 无需拼装 JSON，一条 `curl` 即可发出 |

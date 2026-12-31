@@ -28,7 +28,7 @@ A Poster push payload (kind: message | live_card)
 ├── Channel metadata           channel_name / channel_icon / channel_color / parent_channel_name / parent_channel_icon / parent_channel_color
 ├── Top-level media fields     image / images / icon / url / copy / auto_copy
 ├── Top-level control fields   mode / card_key / card_mode / card_state / level / tone / notify / privacy / pinned / is_archive / ttl / delay / schedule_at / delete
-├── blocks[]                   7 base structured blocks + 19 Blocks v2 native dashboard blocks (rendered in input order, max 40 blocks)
+├── blocks[]                   7 base structured blocks + 99 Blocks v2/v3/v4 native dashboard blocks (rendered in input order, max 40 blocks)
 ├── actions[]                  3 interactive actions (sibling to blocks, max 8 items)
 ├── history{}                  metrics trend sampling points (accumulated automatically with live card PATCH, max 24 points)
 └── meta{}                     standard metadata (schema_version, source, sound, call, and extension fields, <= 4KB)
@@ -363,7 +363,7 @@ Designed for server/ops monitoring, AI API quotas, financial quotes, smart home,
 | `display` | `"both" \| "list" \| "detail"` | `"both"` | Controls whether the block appears on the live cards list page or only inside the detail drawer |
 | `surface` | `"card" \| "plain"` | `"card"` | Whether to wrap the block in a rounded Nested Surface container |
 
-#### Quick Reference for All 19 Blocks v2 Types
+#### Quick Reference for All 99 Blocks v2/v3/v4 Types
 
 | Category | `type` | Core Fields | Limits & Features |
 | --- | --- | --- | --- |
@@ -477,3 +477,24 @@ curl -X POST "https://poster.example.com/api/v1/push" \
     ]
   }'
 ```
+
+---
+
+## 8. Free-Form `card_layout`, Interactive Stock K-Line & Blocks v3 / v4 (v1.8–v1.10, 106 Total Blocks)
+
+From `v1.8.0` to `v1.10.0`, Poster expanded to **106 native block types** (`max_blocks: 128`):
+- **Free-form Live Card Canvas (`card_layout`)**: `mode: "free"`, `header: "standard"|"compact"|"hidden"`, `footer`, `padding`, `span: 1|2|"full"`, `spacing: 0..24`, plus nestable `stack` container and per-block `full_preview` / `height`.
+- **Interactive Stock K-Line (`candlestick` / `kline` / `ohlc`)**: Native SwiftUI Canvas with drag crosshair inspection, pinch zoom, `MA`/`EMA`/`BOLL`/`VWAP` overlays, `volume`/`macd`/`rsi` sub-charts, US/CN color schemes, reference lines, markers, and live Tick patching.
+- **Blocks v3 (16 blocks)**: `ticker_strip`, `order_book`, `allocation`, `radar`, `spark_list`, `waterfall`, `bullet`, `checklist`, `diff`, `code`, `kv_grid`, `weather`, `flight`, `calendar_grid`, `link_card`, `badges`.
+- **Blocks v4 (62 cross-industry blocks across 11 domains)**:
+  - Finance (7): `trade_tape`, `position_card`, `market_breadth`, `funding_rate`, `receipt`, `budget_envelope`, `earnings_event`
+  - AI/MLOps (6): `token_usage`, `agent_trace`, `model_arena`, `eval_matrix`, `training_loss`, `chat_preview`
+  - Ops/DevOps (7): `topology`, `gantt`, `alert_banner`, `cert_expiry`, `pr_card`, `quota_bars`, `incident_card`
+  - Advanced Viz (7): `treemap`, `funnel`, `scatter`, `sankey`, `boxplot`, `year_heatmap`, `mirror_bar`
+  - Commerce/Logistics (5): `package_tracker`, `order_card`, `price_history`, `inventory_grid`, `coupon_pass`
+  - IoT/Energy/EV (6): `thermostat`, `energy_flow`, `battery_pack`, `vehicle_status`, `camera_snapshot`, `sensor_strip`
+  - Health/Fitness (5): `vitals_card`, `sleep_stages`, `workout_summary`, `medication_tracker`, `nutrition_macros`
+  - Sports/Media (5): `scoreboard`, `audio_player`, `video_card`, `rating_summary`, `leaderboard`
+  - Travel/Map/Tickets (4): `map_pin`, `transit_route`, `hotel_booking`, `ticket_qr`
+  - Work/Social/Edu (6): `approval_card`, `meeting_card`, `poll_results`, `social_post`, `flashcard`, `kanban_mini`
+  - Security/Files/Hero (4): `otp_code`, `file_attachment`, `quote`, `banner`

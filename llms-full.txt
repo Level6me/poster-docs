@@ -1,6 +1,6 @@
-# Poster 完整 AI 接入规范与协议手册（llms-full.txt · v1.4.18）
+# Poster 完整 AI 接入规范与协议手册（llms-full.txt · v1.10.0）
 
-> 本文档面向 AI 编程助手与自动化 Agent，单文件涵盖 Poster 全部核心能力、协议规范、主动降噪建议、安全红线与零依赖接入模板。
+> 本文档面向 AI 编程助手与自动化 Agent，单文件涵盖 Poster `v1.10.0` 全部核心能力、**106 种原生 Block 协议规范**、自由实时卡画布 `card_layout`、原生股票 K 线 `candlestick`、主动降噪建议、安全红线与零依赖接入模板。
 > 如目标环境已配置 `POSTER_URL`，请优先请求 `GET ${POSTER_URL}/api/v1/schema`（免鉴权）获取目标服务器的实时精确契约。
 
 ---
@@ -12,9 +12,9 @@
 1. **高频资讯流（社交媒体、X/Twitter、微博、RSS、新闻、论坛监控）→ 强烈建议 `level: "passive"`**
    - `passive` 的真实行为：不响铃、不弹锁屏横幅、不亮屏、**默认不计入 App 图标与底栏/Dock 红色未读角标**，且收件箱通过顶部「待更新胶囊」延迟刷入，完全不打断阅读。
    - 仅当命中用户关注的关键词、大 V 或重要事件时，再动态升级为 `level: "active"` 或 `level: "timeSensitive"`。
-2. **持续变化的状态（下载/构建进度、行情油价、服务器负载、倒计时、巡检看板）→ 必须用实时卡片 `live_card`**
+2. **持续变化的状态（下载/构建进度、股票 K 线/加密行情、服务器负载、倒计时、巡检看板）→ 必须用实时卡片 `live_card`**
    - 使用 `PUT /api/v1/cards/<card_key>` 创建与 `PATCH /api/v1/cards/<card_key>` 原地增量更新（默认 `notify: false` 静默刷新，不刷屏）。
-   - 刷新节奏由推送端主导，协议保底最低 **1 秒**间隔；触发阈值/完成/失败时再传 `notify: true` 弹出提醒。
+   - 支持自由画布 `card_layout`（隐藏默认页头/页脚、全宽展示超大折线图或交互式股票 K 线）与 1Hz `patch_blocks` 局部增量更新；触发阈值/完成/失败时再传 `notify: true` 弹出提醒。
 3. **告警级别区分：`timeSensitive` vs `critical`**
    - 常规重要告警优先用 `timeSensitive`（已可穿透 iOS 专注模式与频道免打扰时段，收件箱标「高优」）。
    - `critical` 会穿透静音且依赖 Apple Critical Alerts 特殊权限（无权限时自动降级 `timeSensitive`），仅限最高级别灾难告警，切勿滥用。
@@ -22,9 +22,10 @@
    - iOS 通知服务扩展（NSE）出于防公网 IP 追踪保护，**默认拦截第三方外链图片**，仅自动放行同源服务器媒体。
    - 若用户希望锁屏稳定展示配图，应优先先调用 `POST /api/v1/media`（单图 `<= 5MB`，支持 PNG/JPEG/WebP/GIF/AVIF）上传至同源服务器再引用返回的 `/media/<sha256>.<ext>`；或明确告知用户可在 App「设置 → 安全与隐私」中手动开启「通知自动拉取外链配图」。
 5. **敏感内容（验证码、密码、密钥、账单、私密日志）**
-   - 必须建议同时设置：`"privacy": true`（锁屏脱敏为「私密消息」、禁止 NSE 回源与锁屏图、不入小组件/灵动岛/Spotlight，且客户端支持「禁止本地缓存私密消息」）+ `"ttl": 300`（到期自动销毁）+ `"copy": "123456"`（详情与卡片一键复制胶囊，iOS 端支持复制后自动标已读及剪贴板定时清空；不要依赖静默 `auto_copy` 覆盖剪贴板）。
+   - 离线 APNs 通知默认采用 **RFC 9180 HPKE 端到端加密**（中继与 Apple 均不可见正文；为保证 100% 零业务明文过境，`v1.6.0+` 已取消远程灵动岛推送）。
+   - 对敏感消息建议同时设置：`"privacy": true`（锁屏脱敏为「私密消息」、禁止 NSE 回源与锁屏图、不入小组件/Spotlight，且客户端支持「禁止本地缓存私密消息」）+ `"ttl": 300`（到期自动销毁）+ `"copy": "123456"`（或使用 `otp_code` 块一键复制，iOS 端支持复制后自动标已读及剪贴板定时清空）。
 6. **外语 / 跨语种资讯**
-   - 推荐使用 `bilingual` 块（`title_orig` / `title_zh` / `body_orig` / `body_zh`），iOS 客户端支持「双语对照 / 仅中文 / 仅原文」一键切换，避免中英文混排冗长。
+   - 推荐使用 `bilingual` 块（规范字段 `translation` / `original` / `lang`，别名 `zh`/`en`），iOS 客户端支持「双语对照 / 仅中文 / 仅原文」一键切换，避免中英文混排冗长。
 7. **限流、幂等与批量聚合**
    - 单密钥默认限流 **240 次/分钟**（超限返回 `429`）；测试推送端点限流 5 次/30 秒。
    - 所有可能重试的普通消息必须附带请求头 `Idempotency-Key: <唯一事件ID>`，服务端按幂等键去重不重复响铃。
@@ -53,73 +54,96 @@
 
 | 端点 | 用途 | 关键特性 |
 | --- | --- | --- |
-| `POST /api/v1/push` | 标准 JSON 推送（普通消息 / 实时卡） | 支持完整 26 种块、Surface v2、多级频道、幂等头 `Idempotency-Key` 与入站 `Content-Encoding: gzip` |
+| `POST /api/v1/push` | 标准 JSON 推送（普通消息 / 实时卡） | 支持完整 **106 种原生 Block**、自由画布 `card_layout`、Surface v2、多级频道、幂等头 `Idempotency-Key` 与入站 `Content-Encoding: gzip` |
 | `GET/POST /p/<key>/[title]/[subtitle]/<body>` | 极简 1~3 段短链推送 | 支持 Query 参数：`channel`/`subchannel`/`level`/`copy`/`url`/`icon`/`image`/`ttl`/`delay`/`silent`/`privacy` |
-| `PUT /api/v1/cards/<card_key>` | 创建或覆盖实时数据卡 | 固定 `kind: "live_card"`、`mode: "upsert"`，支持入站 `gzip` 与 `surface` 远程拉起灵动岛 |
-| `PATCH /api/v1/cards/<card_key>` | 原地增量刷新实时卡 | 深度合并 `metrics`、支持 `patch_blocks` 按 `block.id` 1Hz 局部追加图表/日志/状态条、默认 `notify: false` |
-| `DELETE /api/v1/cards/<card_key>` | 撤回/删除实时卡 | 同步静默撤回锁屏横幅并结束对应灵动岛 |
+| `PUT /api/v1/cards/<card_key>` | 创建或覆盖实时数据卡 | 固定 `kind: "live_card"`、`mode: "upsert"`，支持 `card_layout` 自由画布、入站 `gzip` 与桌面/锁屏小组件投影 |
+| `PATCH /api/v1/cards/<card_key>` | 原地增量刷新实时卡 | 深度合并 `metrics`、支持 `patch_blocks` 按 `block.id` 1Hz 局部追加图表/K 线 Tick/日志/状态条、默认 `notify: false` |
+| `DELETE /api/v1/cards/<card_key>` | 撤回/删除实时卡 | 同步静默撤回锁屏横幅并刷新小组件与未读角标 |
 | `DELETE /api/v1/messages/<id_or_card_key>` | 撤回/删除消息 | 同步静默撤回锁屏横幅并刷新角标 |
 | `POST /api/v1/media` | 上传图片媒体 | 支持 PNG/JPEG/WebP/GIF/AVIF（multipart/二进制/Base64，`<= 5MB`），返回 `/media/<sha256>.<ext>` |
-| `GET /api/v1/schema` | 协议自描述契约 | 免鉴权，实时返回 `poster.push.v1` 完整 JSON 规格 |
-| `GET /health` | 健康探测 | 免鉴权，返回 `{"status":"ok","version":...,"schema_version":1}` |
+| `GET /api/v1/schema` | 协议自描述契约 | 免鉴权，实时返回 `poster.push.v1`（含全部 106 种 Block）完整 JSON 规格 |
+| `GET /health` | 健康探测 | 免鉴权，返回 `{"status":"ok","version":"1.10.0","schema_version":1}` |
 
 ---
 
-## 四、顶层字段、通知等级与三级频道
+## 四、顶层字段、自由画布与 Surface v2 小组件投影
 
 ### 4.1 常用顶层字段
-- **内容**：`title`（≤160）、`subtitle`（≤200）、`summary`（≤500，锁屏与列表摘要）、`body`（Markdown 全文，无 4KB 限制）、`footer`（≤200）
+- **内容**：`title`（≤300）、`subtitle`（≤300）、`summary`（≤280，锁屏与列表摘要）、`body`（Markdown 全文，≤200,000 字，无 4KB 限制）、`footer`（≤240）
 - **分类与元信息**：
   - `channel`：支持斜杠声明最多 3 级频道，如 `"ops/gateway/edge"` 或 `"rss/ai"`；配合 `parent_channel_name`、`parent_channel_icon`、`channel_name`、`channel_icon`、`channel_color` 自动建频道与补全图标（不覆盖用户手动锁定的图标）
-  - `thread`（话题线程，同时作为 iOS 通知折叠分组）、`tags`（最多 12 个标签）
+  - `thread`（话题线程，同时作为 iOS 通知折叠分组）、`tags`（最多 16 个标签）
 - **媒体与快捷动作**：`icon`（来源头像，支持 Emoji 或图片路径，iOS 锁屏通过 `INSendMessageIntent` 展示通讯录风格头像）、`image`（首图）、`images`（多图数组）、`url`（原文链接）、`copy`（快捷复制文本，≤2000）、`actions`（最多 8 个：`open_url` / `copy` / `webhook`）
 - **控制字段**：
   - `kind`: `"message"`（默认）或 `"live_card"`
   - `level`: `"passive"` | `"active"`（默认）| `"timeSensitive"` | `"critical"`（别名 `silent`/`low` → `passive`；`high`/`warning`/`urgent` → `timeSensitive`）
   - `tone`: `accent` | `success` | `warning` | `danger` | `indigo` | `purple` | `teal` | `pink` | `neutral`
   - `privacy`: `bool`（敏感脱敏）
-  - `pinned`: `bool`（置顶；iOS 桌面小组件与实时活动自动取 `kind == live_card && !privacy && surface.enabled != false` 的前 12 张活跃/置顶实时卡）
+  - `pinned`: `bool`（置顶；iOS 桌面/锁屏小组件自动取 `kind == live_card && !privacy && surface.enabled != false` 的前 12 张活跃/置顶实时卡）
   - `notify`: `bool`（实时卡 `PATCH` 默认 `false`；告警时设 `true`）
   - `ttl`: 秒数（到期自动清理）
   - `delay` / `schedule_at`: 延迟/定时投递（配合 `card_key` + `"delete": true` 可中途撤回）
-- **实时卡生命周期与表面投影（Surface v2）**：
-  - `card_mode`: `"persistent"`（常驻监控）| `"process"`（过程任务）
-  - `card_state`: `"live"` | `"paused"` | `"completed"` | `"failed"`
-  - `state_label`、`stale_after`（失联秒数）、`ends_in` / `ends_at`、`hide_after`（终态后自动归档秒数）
-  - `surface`（全可选，不传则服务端按 `blocks` 自动推导）：
-    - `enabled`: `bool`（`false` 禁止外投小组件与实时活动）
-    - `live_activity`: `"auto" | "start" | "update" | "end" | "none"`（`start` 经 APNs Push-to-Start 远程拉起灵动岛与锁屏实时活动；`end` 结束并按 `dismiss_after` 自动解散）
-    - `template`: `"progress"`（进度条）| `"kpi"`（主值 + `delta` + 最多 3 项副指标）| `"timer"`（原生倒计时/正计时）| `"status"`（状态摘要）
-    - `block_id`: 绑定指定 `block.id` 作为投影源（多块看板强烈建议指定）
-    - `icon`: SF Symbol 图标名（≤64 字）；`compact_trailing`: 灵动岛紧凑右侧短文案（≤8 字）；`stale_after` / `dismiss_after`: 秒数
-  - **四类形态与 26 块准入分层**：
-    - 桌面小组件支持小号（单卡紧凑）/ 中号（单卡 + 迷你折线 `sparkline` ≤16 点或状态色带 `status_points` ≤24 格）/ 大号（前 4 张多卡看板）；锁屏小组件支持圆/矩/单行；灵动岛支持紧凑左/右、最小态圆形进度环 `Gauge` 与长按展开态；实时活动支持锁屏与 Apple Watch `.small`（单次载荷 ≤1024B，最小更新间隔 2s）。
-    - **Tier 1 全形态原生直出**：`progress`、`countdown`、`hero_kpi`、`metrics`、`stat_grid`、`rings`、`gauge`、`steps`
-    - **Tier 2 小组件迷你图 + 灵动岛提炼主值**：`status_strip`、`bar_stack`、`chart`、`donut`、`rank_bars`、`node_grid`
-    - **Tier 3 文本摘要降级**：`callout`、`timeline`、`bilingual`、`markdown`
-    - **Tier 4 禁止外投**：`html`、`gallery`、`table`、`log_tail`、`heatmap`、`divider`（`section`/`row` 自动递归穿透提取内部子块）。
+
+### 4.2 自由实时卡画布 `card_layout`（v1.8.0+）
+实时卡片可通过 `card_layout` 完全解除列表预览层压缩，自由拼装页头、大图、股票 K 线或 Bento 网格：
+- `mode`: `"standard"`（默认）| `"free"`（自由画布，解除 `compact` 强制压缩与 6 块限制）
+- `header`: `"standard"` | `"compact"` | `"hidden"`（隐藏默认页头后，可用 `banner`、`ticker_strip`、`badges`、`section` 等任意 Block 充当页头）
+- `footer`: `"standard"` | `"hidden"`
+- `padding`: `"standard"` | `"compact"` | `"none"`
+- `span`: `1` | `2` | `"full"`（实时卡列表中强制通栏独占整宽）
+- `spacing`: `0..24`（子块间距像素）
+- 单块亦支持 `full_preview: true` 与 `height`（适用于 `chart`、`candlestick`、`row`、`stack` 及全部 v3/v4 块）。
+
+### 4.3 实时卡生命周期与 Surface v2 小组件投影
+- `card_mode`: `"persistent"`（常驻监控）| `"process"`（过程任务）；`card_state`: `"live"` | `"paused"` | `"completed"` | `"failed"`；支持 `state_label`、`stale_after`、`ends_in` / `ends_at`、`hide_after`。
+- `surface`（全可选，不传则服务端按 `blocks` 自动推导）：`enabled`、`template`（`"progress"|"kpi"|"timer"|"status"`）、`block_id`（指定某 `block.id` 优先投影）、`icon`（SF Symbol）、`compact_trailing`（≤8 字）。
+- **iOS 系统小组件（WidgetKit，直连自建服务器）**：
+  - 桌面小组件 `PosterCardWidget`（支持选卡配置）：小号（单卡紧凑）/ 中号（单卡 + 迷你折线或状态带）/ 大号（多卡看板）；
+  - 锁屏小组件 `PosterUnreadWidget`：圆形 / 矩形 / 单行内联。
+  - 106 种 Block 已全部纳入 Surface v2 4 级准入分层（`section`/`row`/`stack` 透明穿透提取内部子块）。
 
 ---
 
-## 五、26 种结构化内容块（`blocks`）速查
+## 五、106 种结构化内容块（`blocks`，最多 128 块）速查
 
-> `blocks` 数组严格按发送顺序渲染；除 `gallery` 与 `markdown` 外，基础块也支持顶层简写。
+> `blocks` 数组严格按发送顺序混排渲染；全部支持 `id`（供 `patch_blocks` 定向增量更新）、`display`（`"both"|"list"|"detail"`）、`surface`（`"card"|"plain"`）与 `full_preview`。除 `gallery` / `markdown` 外，基础块亦支持顶层简写。
 
-### 5.1 7 种基础内容块
-1. `metrics`（别名 `kv`）：关键 KPI 网格，最多 24 项 `{key, label, value, unit?, delta?, tone?}`；配合顶层 `history[key]`（≥2 点）自动绘制趋势折线。
-2. `progress`：进度条 `{percent: 0..100, label?, status?, tone?}`（支持灵动岛实时同步）。
-3. `bilingual`：双语对照 `{title_orig?, title_zh?, body_orig?, body_zh?}`（客户端支持一键切双语/仅中文/仅原文）。
-4. `timeline`：事件时间线 `items: [{time, title, detail?, tone?}]`（实时卡支持 `timeline_append: true` 追加）。
+### 5.1 基础内容块（7 种）
+1. `metrics`（别名 `kv`）：KPI 网格，最多 24 项 `{key, label, value, unit?, delta?, tone?}`；配合顶层 `history[key]` 自动绘折线。
+2. `progress`：进度条 `{percent: 0..100, label?, status?, tone?}`。
+3. `bilingual`：双语对照 `{translation, original?, lang?}`（别名 `zh`/`en`；客户端支持双语/仅中文/仅原文切换）。
+4. `timeline`：事件时间线 `items: [{time, title, text?, tone?}]`（实时卡支持 `timeline_append: true` 追加）。
 5. `markdown`：独立 Markdown 富文本块 `{text}`。
-6. `gallery`：多图画廊 `{layout?: "grid"|"carousel"|"stack", items: [{url, caption?}]}`。
-7. `html`：安全消毒 HTML 排版块 `{html, mode?: "inline"|"sandbox"}`（双层白名单，iOS 端在无 JS `WKWebView` 渲染）。
+6. `gallery`：多图画廊 `{layout?: "grid"|"hero"|"stack", items: [{url, caption?}]}`。
+7. `html`：安全清洗 HTML 排版块 `{html, mode?: "inline"|"sandbox"}`（双层白名单，iOS 端在无 JS `WKWebView` 渲染）。
 
-### 5.2 19 种 Blocks v2 原生仪表盘块（零 WebView 开销）
-全部支持公共字段：`id`（供 `patch_blocks` 定向增量刷新）、`display`（`"both"|"list"|"detail"`）、`surface`（`"card"|"plain"`）。
-- **布局**：`section`（分区头，支持 `collapsible`）、`row`（2 列 Bento 混排，`items` 固定 2 项 + `ratio`）、`callout`（语义高亮提示条）、`divider`（分隔线）
-- **数值**：`hero_kpi`（大号焦点指标 + `sparkline`）、`stat_grid`（2~4 列高密度网格）、`rings`（`single`/`segmented`/`concentric` 圆环）、`gauge`（半圆仪表盘）、`bar_stack`（堆叠占比条）
-- **图表与表格**：`chart`（多系列 `line`/`area`/`bar`/`step` 图，支持 `patch_blocks` `append` 滑动窗口）、`donut`（环形饼图）、`heatmap`（贡献/热力图）、`table`（对齐列数据表）
-- **状态与任务**：`status_strip`（Uptime 状态条，支持 `append_point`）、`node_grid`（节点状态格）、`rank_bars`（横向排行条）、`steps`（多步流水线）、`log_tail`（实时终端日志，支持 `append_lines`）、`countdown`（倒计时/已耗时）
+### 5.2 Blocks v2 通用仪表盘与自由容器 / 股票 K 线（21 种，v1.3–v1.8）
+- **布局与容器**：`section`（可折叠分区头）、`row`（2 列 Bento 混排，`ratio`）、`stack`（纵列容器，别名 `column`/`vstack`，可嵌套进 `row`）、`callout`（语义高亮提示条）、`divider`（分隔线）
+- **数值与进度**：`hero_kpi`（焦点主指标 + `sparkline`）、`stat_grid`（2~4 列指标网格）、`rings`（单/分段/同心圆环）、`gauge`（半圆仪表盘）、`bar_stack`（堆叠占比条）
+- **图表与 K 线**：
+  - `candlestick`（别名 `kline`/`ohlc`，原生可拖动/缩放股票 K 线：OHLCV `candles`、`symbol`/`name`/`market`/`currency`/`timeframe`、`color_scheme: "us"|"cn"`、主图叠加 `MA2–MA200`/`EMA`/`BOLL`/`VWAP`、副图 `volume`/`macd`/`rsi`/`none`、`stats`、`reference_lines`、`markers`、`height`；支持 `patch_blocks` `append_candle` / `update_last_candle` 实时行情 Tick）
+  - `chart`（多系列 `line`/`area`/`bar`/`step` 图，支持 `height` 与 `patch_blocks` `append`）、`donut`（环形占比图）、`heatmap`（热力图）、`table`（对齐列数据表）
+- **状态与流程**：`status_strip`（Uptime 状态条，支持 `append_point`）、`node_grid`（节点状态格）、`rank_bars`（横向排行条）、`steps`（多步流水线）、`log_tail`（实时终端日志，支持 `append_lines`）、`countdown`（倒计时/正计时）
+
+### 5.3 Blocks v3 专业与生活高阶块（16 种，v1.9.0+）
+- **行情交易**：`ticker_strip`（别名 `ticker`/`quote_strip`，横向多标的滚动行情条）、`order_book`（`depth`/`orderbook`，买卖盘口深度图）、`allocation`（`portfolio`/`holdings`，持仓分布与盈亏）
+- **高阶图表**：`radar`（`spider`，多维雷达图）、`spark_list`（`sparklines`，高密度趋势线列表）、`waterfall`（`bridge`，瀑布拆解图）、`bullet`（`target_bars`，子弹目标达成图）
+- **研发与效率**：`checklist`（`todo`/`tasks`，任务巡检清单）、`diff`（`code_diff`/`patch`，代码/配置红绿 Diff）、`code`（`snippet`，等宽代码块 + 复制）、`kv_grid`（`properties`/`attributes`，1–3 列属性矩阵）
+- **生活与富信息**：`weather`（`forecast`，原生天气 + 预报条）、`flight`（`itinerary`/`trip`/`boarding_pass`，航班登机牌）、`calendar_grid`（`schedule`/`habit_calendar`，月历/打卡日历）、`link_card`（`bookmark`/`embed`，富链接预览卡）、`badges`（`tags`/`chips`/`pills`，自适应胶囊徽章墙）
+
+### 5.4 Blocks v4 跨 11 大行业全覆盖原生块（62 种，v1.10.0+）
+全部采用统一、弹性结构（支持 `title`/`subtitle`/`value`/`secondary_value`/`delta`/`status`/`badge`/`icon`/`note`/`footer`/`text`/`tone`/`url`/`progress`/`items`/`metrics`/`tags`/`values`/`values2`/`matrix`/`points`/`nodes`/`edges`）：
+1. **金融/量化/理财（7）**：`trade_tape`（逐笔成交）、`position_card`（合约持仓）、`market_breadth`（涨跌情绪分布）、`funding_rate`（资金费率）、`receipt`（电子小票）、`budget_envelope`（月度预算信封）、`earnings_event`（财报/分红事件）
+2. **AI/大模型/Agent/MLOps（6）**：`token_usage`（Token 与费用）、`agent_trace`（Agent Tool Call 链路）、`model_arena`（模型横评）、`eval_matrix`（混淆/评测矩阵）、`training_loss`（双曲线 Loss）、`chat_preview`（多轮对话气泡）
+3. **运维/云原生/DevOps（7）**：`topology`（服务拓扑）、`gantt`（CI/Trace 耗时甘特图）、`alert_banner`（分级告警横幅）、`cert_expiry`（TLS/密钥到期巡检）、`pr_card`（Git PR/Release 卡片）、`quota_bars`（资源配额条）、`incident_card`（故障复盘卡）
+4. **高阶通用可视化（7）**：`treemap`（矩形树图）、`funnel`（转化漏斗）、`scatter`（散点/气泡图）、`sankey`（桑基流向图）、`boxplot`（箱线/分位数图）、`year_heatmap`（年度贡献热力图）、`mirror_bar`（左右双向对比条）
+5. **电商/物流/零售（5）**：`package_tracker`（快递追踪）、`order_card`（商品订单）、`price_history`（历史价格走势）、`inventory_grid`（SKU 库存水位）、`coupon_pass`（优惠券/兑换码）
+6. **智能家居/IoT/能源/车载（6）**：`thermostat`（温控面板）、`energy_flow`（光伏/储能能量流）、`battery_pack`（多设备电量矩阵）、`vehicle_status`（新能源车况与胎压）、`camera_snapshot`（安防抓拍卡）、`sensor_strip`（空气与环境传感条）
+7. **医疗/健康/运动（5）**：`vitals_card`（生命体征）、`sleep_stages`（睡眠分期条）、`workout_summary`（运动汇总）、`medication_tracker`（用药提醒）、`nutrition_macros`（热量与三大营养素）
+8. **体育/媒体/娱乐（5）**：`scoreboard`（实时比分牌）、`audio_player`（播客/音频波形卡）、`video_card`（视频/直播预览卡）、`rating_summary`（星级评分分布）、`leaderboard`（排行榜）
+9. **出行/地图/票务（4）**：`map_pin`（原生地图定位跳转）、`transit_route`（公交地铁换乘）、`hotel_booking`（酒店预订）、`ticket_qr`（原生 CoreImage 二维码电子票）
+10. **办公/社交/教育（6）**：`approval_card`（审批单）、`meeting_card`（会议日程）、`poll_results`（投票结果）、`social_post`（社媒动态引用）、`flashcard`（交互翻转闪卡）、`kanban_mini`（微型看板）
+11. **安全/文件/视觉页头（4）**：`otp_code`（高辨识度验证码 + 一键复制）、`file_attachment`（文件附件卡）、`quote`（金句摘录）、`banner`（渐变视觉头图横幅）
 
 ---
 
@@ -140,34 +164,31 @@
   "blocks": [
     {
       "type": "bilingual",
-      "title_orig": "Introducing our latest model update",
-      "title_zh": "发布最新模型更新",
-      "body_orig": "Faster inference and lower latency across all tiers.",
-      "body_zh": "全档位推理速度提升，延迟显著降低。"
+      "lang": "en",
+      "translation": "全档位推理速度提升，延迟显著降低。",
+      "original": "Faster inference and lower latency across all tiers."
     }
   ]
 }
 ```
 
-### 6.2 实时监控 / 进度看板（原地更新不刷屏）
+### 6.2 自由画布实时股票 K 线 + 盘口看板（v1.8–v1.10）
 ```bash
-# 1. 创建或全量覆盖
-curl -fsS --max-time 8 -X PUT "${POSTER_URL}/api/v1/cards/gpu-cluster" \
+curl -fsS --max-time 8 -X PUT "${POSTER_URL}/api/v1/cards/stock-nvda" \
   -H "Authorization: Bearer ${POSTER_KEY}" \
   -H "Content-Type: application/json" \
   -d '{
-    "channel": "ops/gpu",
-    "title": "训练集群实时监控",
-    "card_mode": "persistent",
-    "card_state": "live",
-    "stale_after": 120,
+    "channel": "market/us",
+    "card_layout": {"mode": "free", "header": "hidden", "footer": "hidden", "padding": "compact", "span": "full"},
     "blocks": [
-      {"id": "kpi", "type": "hero_kpi", "label": "GPU 利用率", "value": "88", "unit": "%", "tone": "accent"},
-      {"id": "logs", "type": "log_tail", "display": "detail", "lines": ["[07:00] epoch 12 started"]}
+      {"id": "hdr", "type": "ticker_strip", "items": [{"symbol": "NVDA", "price": "$139.0", "change_pct": 2.96}, {"symbol": "AAPL", "price": "$248.6", "change_pct": 1.80}]},
+      {"id": "kline", "type": "candlestick", "symbol": "NVDA", "name": "NVIDIA Corp.", "currency": "$", "timeframe": "1D", "overlays": ["MA5", "MA10", "BOLL"], "sub_indicator": "macd", "height": 260, "full_preview": true, "candles": [{"t": "12-27", "o": 134.0, "h": 137.0, "l": 133.5, "c": 135.0, "v": 150000000}, {"t": "12-30", "o": 135.5, "h": 140.2, "l": 135.0, "c": 139.0, "v": 182000000}]}
     ]
   }'
+```
 
-# 2. 1Hz 静默局部增量更新（默认 notify=false 不打扰锁屏）
+### 6.3 实时监控 / 进度看板（1Hz 静默局部增量更新）
+```bash
 curl -fsS --max-time 8 -X PATCH "${POSTER_URL}/api/v1/cards/gpu-cluster" \
   -H "Authorization: Bearer ${POSTER_KEY}" \
   -H "Content-Type: application/json" \
@@ -179,110 +200,27 @@ curl -fsS --max-time 8 -X PATCH "${POSTER_URL}/api/v1/cards/gpu-cluster" \
   }'
 ```
 
-### 6.3 验证码 / 敏感通知（脱敏 + 自毁 + 快捷复制）
-```json
-{
-  "channel": "security/otp",
-  "title": "登录验证码",
-  "summary": "验证码 849201，5 分钟内有效",
-  "copy": "849201",
-  "level": "timeSensitive",
-  "privacy": true,
-  "ttl": 300
-}
-```
-
----
-
-## 七、零依赖代码模板（Python / Node.js / GitHub Actions）
-
-### Python（标准库 `urllib`）
+### 6.4 零依赖 Python 封装范例
 ```python
-import hashlib, json, logging, os, urllib.request
-from typing import Any
+import json, os, urllib.request
 
-logger = logging.getLogger(__name__)
-
-def send_poster(
-    title: str,
-    body: str = "",
-    *,
-    channel: str = "default",
-    level: str = "active",
-    idempotency_key: str | None = None,
-    timeout: float = 8.0,
-    **extra: Any,
-) -> bool:
-    base_url = os.getenv("POSTER_URL", "").strip().rstrip("/")
-    push_key = os.getenv("POSTER_KEY", "").strip()
-    if not base_url or not push_key:
-        logger.warning("Poster 未配置 POSTER_URL / POSTER_KEY，跳过推送")
+def send_poster(payload: dict, idempotency_key: str | None = None) -> bool:
+    base = (os.environ.get("POSTER_URL") or "").rstrip("/")
+    key = os.environ.get("POSTER_KEY") or ""
+    if not base or not key:
         return False
-    payload = {"channel": channel, "title": title, "body": body, "level": level, **extra}
-    raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    headers = {
-        "Authorization": f"Bearer {push_key}",
-        "Content-Type": "application/json; charset=utf-8",
-        "Idempotency-Key": idempotency_key or hashlib.sha256(raw).hexdigest()[:32],
-    }
-    req = urllib.request.Request(f"{base_url}/api/v1/push", data=raw, headers=headers, method="POST")
+    headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+    if idempotency_key:
+        headers["Idempotency-Key"] = idempotency_key
+    req = urllib.request.Request(
+        f"{base}/api/v1/push",
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=8) as resp:
             return 200 <= resp.status < 300
-    except Exception as exc:
-        logger.warning("Poster 推送失败: %s", exc)
+    except Exception:
         return False
 ```
-
-### Node.js（原生 `fetch`，Node 18+）
-```javascript
-export async function sendPoster({ title, body = "", channel = "default", level = "active", idempotencyKey, timeoutMs = 8000, ...extra }) {
-  const baseUrl = (process.env.POSTER_URL || "").trim().replace(/\/+$/, "");
-  const pushKey = (process.env.POSTER_KEY || "").trim();
-  if (!baseUrl || !pushKey) return false;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const headers = { Authorization: `Bearer ${pushKey}`, "Content-Type": "application/json" };
-    if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
-    const resp = await fetch(`${baseUrl}/api/v1/push`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ channel, title, body, level, ...extra }),
-      signal: controller.signal,
-    });
-    return resp.ok;
-  } catch (err) {
-    console.warn("[poster] push failed:", err?.message || err);
-    return false;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-```
-
----
-
-## 八、服务端极简部署参考（如用户尚未部署 Poster）
-
-只需传入你的 HTTPS 域名 `POSTER_DOMAIN`，Passkey 无密码认证、可信反代网段、Web Push VAPID 与官方零知识 APNs 中继（`POSTER_APNS_RELAY_URL`）均自动开箱启用：
-
-```bash
-# 方式 1：uv / uvx（PyPI: poster-server）
-uv tool install poster-server
-POSTER_DOMAIN=poster.example.com poster
-
-# 方式 2：一键运维脚本（支持 docker / systemd / uv / pm2）
-curl -fsSL https://raw.githubusercontent.com/Level6me/poster/main/deploy.sh | bash -s -- install --domain poster.example.com
-```
-
----
-
-## 九、AI 交付前 6 项验收清单
-
-1. **凭据隔离**：仅读 `POSTER_URL` / `POSTER_KEY` 环境变量；`.env` 已入 `.gitignore`；日志零明文密钥。
-2. **超时与容错**：`<= 10s` 超时 + 异常捕获，推送失败绝不中断主流程。
-3. **推送形态与降噪合理**：高频资讯已提醒/采用 `passive`（不计角标）；持续状态用 `live_card`；重试带 `Idempotency-Key`。
-4. **频道与富媒体规范**：使用清晰多级 `channel` 与中文名/图标；外链图已提示同源上传或隐私开关；敏感信息已配 `privacy` + `ttl`。
-5. **自测验收**：已配凭据则实测验证 `200 OK`；未配凭据则通过单测/语法校验并告知需填环境变量。
-6. **清晰告知用户**：汇报改动文件、触发时机、目标频道、通知等级说明，并建议在 App 为该项目签发限定频道与有效期的独立子密钥。

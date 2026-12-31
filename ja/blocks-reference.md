@@ -9,7 +9,7 @@ next_url: ./channels-cards.html
 
 # メッセージ仕様と構造化ブロック（`poster.push.v1` + Blocks v2）
 
-本文書は、Poster のプッシュコンテンツ仕様 **`poster.push.v1`**（v1.3.0 で後方互換拡張された **Blocks v2 ダッシュボード可視化ブロック**を含む）の完全な技術リファレンスです。メッセージの階層モデル、すべてのトップレベルフィールドとエイリアス、4種類のプッシュレベル、9種類のセマンティックカラー、7種類の基本ブロック＋19種類のネイティブダッシュボード可視化ブロック、`patch_blocks` による部分増分パッチ、3種類のインタラクティブアクション、HTML 二層セキュリティホワイトリスト、および全ブロック混在の完全なサンプルを網羅しています。
+本文書は、Poster のプッシュコンテンツ仕様 **`poster.push.v1`**（v1.3.0 で後方互換拡張された **Blocks v2 ダッシュボード可視化ブロック**を含む）の完全な技術リファレンスです。メッセージの階層モデル、すべてのトップレベルフィールドとエイリアス、4種類のプッシュレベル、9種類のセマンティックカラー、7種類の基本ブロック＋99種類の Blocks v2/v3/v4 ネイティブ可視化ブロック、`patch_blocks` による部分増分パッチ、3種類のインタラクティブアクション、HTML 二層セキュリティホワイトリスト、および全ブロック混在の完全なサンプルを網羅しています。
 
 ---
 
@@ -28,7 +28,7 @@ Poster プッシュ 1件 (kind: message | live_card)
 ├── チャンネルメタデータ             channel_name / channel_icon / channel_color / parent_channel_name / parent_channel_icon / parent_channel_color
 ├── トップレベルメディアフィールド   image / images / icon / url / copy / auto_copy
 ├── トップレベル制御フィールド       mode / card_key / card_mode / card_state / level / tone / notify / privacy / pinned / is_archive / ttl / delay / schedule_at / delete
-├── blocks[]                         7種類の基本構造化ブロック + 19種類の Blocks v2 ネイティブダッシュボードブロック（指定順で混在配置、最大 40 ブロック）
+├── blocks[]                         7種類の基本構造化ブロック + 19種類の Blocks v2 ネイティブダッシュボードブロック（指定順で混在配置、最大 128 ブロック）
 ├── actions[]                        3種類のインタラクティブアクション（blocks と同階層、最大 8 件）
 ├── history{}                        metrics トレンド履歴のサンプリングポイント（ライブカードの PATCH に合わせて自動蓄積、最大 24 点）
 └── meta{}                           標準メタデータ（schema_version、source、sound、call および拡張フィールド、<= 4KB）
@@ -391,8 +391,8 @@ curl -X POST "https://poster.example.com/api/v1/push" \
 
 | エンドポイント | `blocks` フルサポート | トップレベル省略記法 | 境界仕様 |
 | --- | --- | --- | --- |
-| `POST /api/v1/push` | 26種類（基本 7 + v2 19） | 5種類 | `gallery` / `markdown` およびすべての v2 ブロックは `blocks` 内に配置 |
-| `PUT /api/v1/cards/<key>` | 26種類（基本 7 + v2 19） | 5種類 | `mode=upsert` 固定でカード全体を上書き |
+| `POST /api/v1/push` | 106種類（基本 7 + v2 21 + v3 16 + v4 62） | 5種類 | `gallery` / `markdown` およびすべての v2/v3/v4 ブロックは `blocks` 内に配置 |
+| `PUT /api/v1/cards/<key>` | 106種類（基本 7 + v2 21 + v3 16 + v4 62） | 5種類 | `mode=upsert` 固定でカード全体を上書き |
 | `PATCH /api/v1/cards/<key>` | 指定時は全体置換 + **`patch_blocks` による `id` 指定の部分パッチ** | 5種類 + `timeline_append` | `chart.append` / `log_tail.append_lines` / `status_strip.append_point` / その場置換 / `remove: true`（`row` 子ブロック含む）に対応 |
 | `GET /api/app/messages?lite=1` | `metrics`（先頭 3 項目）+ `progress` + 最大 2 個の軽量 v2 プレビューブロック | — | 残りのブロックと `display:"detail"` は `truncated=true` が付与され、詳細表示時に `GET /api/app/messages/<id>` で全量取得 |
 
@@ -477,3 +477,13 @@ curl -X POST "https://poster.example.com/api/v1/push" \
     ]
   }'
 ```
+
+---
+
+## 8. 自由キャンバス `card_layout`・株式ローソク足・Blocks v3 / v4（v1.8–v1.10、全 106 種）
+
+`v1.8.0`〜`v1.10.0` により、Poster は **全 106 種類のクロス業界ネイティブ Block**（`max_blocks: 128`）に対応しました：
+- **自由キャンバス `card_layout`**：`mode: "free"`、`header: "hidden"`（任意の Block をカスタムヘッダー化）、`span: "full"`、`stack` 縦コンテナ、ブロック別 `full_preview` / `height`。
+- **株式ローソク足 `candlestick`（`kline`/`ohlc`）**：ドラッグ操作のクロスヘア価格確認、ピンチズーム、`MA/EMA/BOLL/VWAP`、`volume/macd/rsi`、米国/中国カラー切替、リアルタイム Tick パッチ対応。
+- **Blocks v3（16 種）**：`ticker_strip`、`order_book`、`allocation`、`radar`、`spark_list`、`waterfall`、`bullet`、`checklist`、`diff`、`code`、`kv_grid`、`weather`、`flight`、`calendar_grid`、`link_card`、`badges`。
+- **Blocks v4（11 業界 62 種）**：金融(7)・AI/MLOps(6)・運用/DevOps(7)・高度可視化(7)・EC/物流(5)・IoT/EV(6)・ヘルスケア(5)・スポーツ/メディア(5)・移動/QRチケット(4)・業務/教育(6)・OTP/ファイル/バナー(4)。

@@ -3,7 +3,7 @@ title: 推播接入指南與程式碼範本
 section: 快速上手
 prev_title: Wiki 總覽與 AI 接入
 prev_url: ./wiki.html
-next_title: 訊息規範與 26 種內容塊
+next_title: 訊息規範與 106 種原生內容塊
 next_url: ./blocks-reference.html
 ---
 

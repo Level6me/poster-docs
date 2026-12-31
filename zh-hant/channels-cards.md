@@ -92,7 +92,7 @@ curl -G "https://poster.example.com/p/pst_your_push_key/CI建置完成/main分�
 
 ### 2.4 按塊局部增量更新（`patch_blocks`）與 Bento 清單外露
 
-結合 **Blocks v2（19 種原生儀表板塊）**，即時卡不再侷限於單一指標磚塊，清單頁直接以 Bento 巢狀子卡原生渲染最多 6 個視覺化塊（自動略過 `display: "detail"`），點開詳情抽屜展示完整分區。
+結合 **Blocks v2（99 種 Blocks v2/v3/v4 原生視覺化與跨產業元件）**，即時卡不再侷限於單一指標磚塊，清單頁直接以 Bento 巢狀子卡原生渲染最多 6 個視覺化塊（自動略過 `display: "detail"`），點開詳情抽屜展示完整分區。
 
 在 1Hz 高頻監控場景下，無需每次 `PATCH` 重傳整張卡片的 `blocks` 陣列，只需提交 **`patch_blocks`** 按 `block.id` 定向更新：
 
@@ -146,7 +146,7 @@ curl -X PATCH "https://poster.example.com/api/v1/cards/oil-monitor" \
   }'
 ```
 
-### 場景 B：過程任務進度卡 + iOS 靈動島 Push-to-Start 連動
+### 場景 B：過程任務進度卡 + Surface v2 桌面/鎖屏小工具連動
 
 ```bash
 # 1. 啟動過程任務並經 surface.live_activity="start" 遠端直接拉起靈動島與即時動態

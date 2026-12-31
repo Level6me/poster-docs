@@ -90,7 +90,7 @@ Poster 服务端与 iOS 客户端采用**同构的 Surface v2 投影架构**：�
 
 | 渲染界面 | 支持展示内容 | 关键边界 |
 | --- | --- | --- |
-| **iOS App 列表与详情页** | 全部 **7 种基础块 + 19 种 Blocks v2 仪表盘块** + 3 种 `actions` + 全屏灯箱 + 离线图库 | 实时卡列表页原生外露最多 6 个 v2 可视化块（受 `display` 控制）；HTML 统一在禁用 JS 的 `WKWebView` 渲染；外链仅放行 HTTPS |
+| **iOS App 列表与详情页** | 全部 **106 种原生 Block（7 基础 + 21 v2 + 16 v3 + 62 v4）** + 3 种 `actions` + 全屏灯箱 + 离线图库 | 实时卡列表页支持标准模式（最多 6 个核心块）与 `card_layout.mode: "free"` 自由画布模式（自定义页头、无压缩大图与交互式股票 K 线）；HTML 统一在禁用 JS 的 `WKWebView` 渲染；外链仅放行 HTTPS |
 | **iOS 锁屏通知（APNs HPKE + NSE）** | 本地解密后的标题、副标题、摘要、通讯录风格来源头像、同源首图附件、`thread-id` 分组、排除 `passive` 的未读角标 | 内部明文预算 ≤ 2700B（确保加密整包 ≤ 4096B）；`privacy: true` 自动脱敏且跳过附件下载；第三方外链图片默认拦截防 IP 追踪 |
 | **iOS 桌面与锁屏小组件（Widget）** | Surface v2 统一投影（4 模板 + 迷你折线/状态色带 + 5 状态）与 `surface` 显式覆写 | 数据直连自建服务器与本地 App Group 快照，不经过 APNs 中继；自动筛选 `kind == live_card && !privacy && surface.enabled != false` 的活跃/置顶实时卡 |
 

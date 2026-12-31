@@ -146,7 +146,7 @@ curl -X PATCH "https://poster.example.com/api/v1/cards/oil-monitor" \
   }'
 ```
 
-### 场景 B：过程任务进度卡 + iOS 灵动岛 Push-to-Start 联动
+### 场景 B：过程任务进度卡 + Surface v2 桌面/锁屏小组件联动
 
 ```bash
 # 1. 启动过程任务并经 surface.live_activity="start" 远程直接拉起灵动岛与实时活动

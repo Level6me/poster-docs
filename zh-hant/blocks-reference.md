@@ -9,7 +9,7 @@ next_url: ./channels-cards.html
 
 # 訊息規範與結構化內容塊（`poster.push.v1` + Blocks v2）
 
-本文件是 Poster 推播內容規範 **`poster.push.v1`**（含 v1.3.0 向下相容擴充的 **Blocks v2 儀表板視覺化塊**）的完整技術參考，涵蓋訊息分層模型、全部頂層欄位與別名、4 種推播級別、9 種語意色、7 種基礎塊 + 19 種原生儀表板視覺化塊、`patch_blocks` 局部增量補丁、3 種互動動作、HTML 雙層安全白名單及全量混排範例。
+本文件是 Poster 推播內容規範 **`poster.push.v1`**（含 v1.3.0 向下相容擴充的 **Blocks v2 儀表板視覺化塊**）的完整技術參考，涵蓋訊息分層模型、全部頂層欄位與別名、4 種推播級別、9 種語意色、7 種基礎塊 + 99 種 Blocks v2/v3/v4 原生視覺化與跨產業元件、`patch_blocks` 局部增量補丁、3 種互動動作、HTML 雙層安全白名單及全量混排範例。
 
 ---
 
@@ -28,7 +28,7 @@ next_url: ./channels-cards.html
 ├── 頻道中繼資料   channel_name / channel_icon / channel_color / parent_channel_name / parent_channel_icon / parent_channel_color
 ├── 頂層媒體欄位   image / images / icon / url / copy / auto_copy
 ├── 頂層控制欄位   mode / card_key / card_mode / card_state / level / tone / notify / privacy / pinned / is_archive / ttl / delay / schedule_at / delete
-├── blocks[]       7 種基礎結構化內容塊 + 19 種 Blocks v2 原生儀表板塊（按傳入順序混排，最多 40 塊）
+├── blocks[]       7 種基礎結構化內容塊 + 19 種 Blocks v2 原生儀表板塊（支援自由畫布與按序混排，最多 128 塊）
 ├── actions[]      3 種互動動作（與 blocks 平級，最多 8 項）
 ├── history{}      metrics 趨勢歷史採樣點（配合即時卡 PATCH 自動累積，最多 24 點）
 └── meta{}         標準中繼資料（schema_version、source、sound、call 及擴充欄位，<= 4KB）
@@ -75,9 +75,9 @@ next_url: ./channels-cards.html
 | `icon` | `string` | URL / Emoji | — | 支援公網 HTTPS 圖片或 `/media/...`，iOS NSE 自動產生通訊錄風格來源頭像 |
 | `url` | `string` | `http(s)` | — | 點擊通知跳轉原文連結 |
 | `copy` / `auto_copy` | `string` / `bool` | `<= 2,000` 字 | `copy_text`, `autoCopy` | 清單與詳情頁顯示一鍵複製膠囊（支援複製後自動標已讀與剪貼簿定時清空）；iOS 端不再靜默覆寫剪貼簿，由使用者主動確認複製 |
-| `privacy` | `bool` | 預設 `false` | — | `true` 時鎖定畫面遮罩為「私密訊息」、禁用 NSE 回源與鎖定畫面附件、不進入小工具/靈動島/Spotlight，且支援用戶端「禁止本機快取私密訊息」 |
+| `privacy` | `bool` | 預設 `false` | — | `true` 時鎖定畫面遮罩為「私密訊息」、禁用 NSE 回源與鎖定畫面附件、不進入小工具與 Spotlight，且支援用戶端「禁止本機快取私密訊息」 |
 | `pinned` | `bool` | 預設 `false` | — | 置頂顯示；iOS 桌面小工具優先顯示 `kind == live_card && !privacy && surface.enabled != false` 的前 12 張活躍/置頂即時卡 |
-| `surface` | `object` | 可選 | — | Surface v2 投影提示（`enabled` / `live_activity` / `template` / `block_id` / `icon` / `compact_trailing` / `stale_after` / `dismiss_after`），驅動小工具、即時動態與靈動島，詳見 [即時推播與 Surface 規範](./realtime.html) |
+| `surface` | `object` | 可選 | — | Surface v2 投影提示（`enabled` / `live_activity` / `template` / `block_id` / `icon` / `compact_trailing` / `stale_after` / `dismiss_after`），驅動 iOS 桌面與鎖屏小工具（遠端靈動島已於 v1.6.0 因零明文 HPKE 要求取消），詳見 [即時推播與 Surface 規範](./realtime.html) |
 | `is_archive` | `bool` | 預設 `true` | `isArchive` | 設為 `false` 時僅下發即時推播、不寫入歷史訊息庫 |
 | `ttl` | `int` | 秒 | `ttl_seconds` | 存活時間，到期後伺服器端自動清理 |
 | `delay` / `schedule_at` | `int` / 時間戳 | 秒 | `scheduleAt` | 持久化延遲/排程投遞（服務重啟不遺失） |
@@ -477,3 +477,13 @@ curl -X POST "https://poster.example.com/api/v1/push" \
     ]
   }'
 ```
+
+---
+
+## 八、自由畫布 `card_layout`、股票 K 線與 Blocks v3 / v4（v1.8–v1.10，共 106 種 Block）
+
+自 `v1.8.0` 至 `v1.10.0`，Poster 擴展至 **106 種跨產業原生 Block 元件**（`max_blocks: 128`）：
+- **自由畫布 `card_layout`**：支援 `mode: "free"`、`header: "hidden"`（任意 Block 充當自訂頁頭）、`footer`、`padding`、`span: "full"`、`spacing`、縱列容器 `stack` 與單塊 `full_preview` / `height`。
+- **原生互動股票 K 線 `candlestick`（`kline`/`ohlc`）**：支援拖動十字游標查價、縮放、`MA/EMA/BOLL/VWAP`、`volume/macd/rsi`、美/A 股配色與即時 Tick 增量更新。
+- **Blocks v3（16 種）**：`ticker_strip`、`order_book`、`allocation`、`radar`、`spark_list`、`waterfall`、`bullet`、`checklist`、`diff`、`code`、`kv_grid`、`weather`、`flight`、`calendar_grid`、`link_card`、`badges`。
+- **Blocks v4（跨 11 大產業 62 種）**：涵蓋金融（7）、AI/MLOps（6）、維運/DevOps（7）、高階視覺化（7）、電商物流（5）、智慧家庭/IoT/車載（6）、健康運動（5）、體育媒體（5）、出行票務（4，含原生 QR Code）、辦公教育（6，含翻轉閃卡）與驗證碼/檔案/視覺橫幅（4）。

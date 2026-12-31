@@ -9,7 +9,7 @@ next_url: ./channels-cards.html
 
 # 消息规范与结构化内容块（`poster.push.v1` + Blocks v2）
 
-本文档是 Poster 推送内容规范 **`poster.push.v1`**（含 v1.3.0 向下兼容扩展的 **Blocks v2 仪表盘可视化块**）的完整技术参考，覆盖消息分层模型、全部顶层字段与别名、4 种推送级别、9 种语义色、7 种基础块 + 19 种原生仪表盘可视化块、`patch_blocks` 局部增量补丁、3 种交互动作、HTML 双层安全白名单及全量混排示例。
+本文档是 Poster 推送内容规范 **`poster.push.v1`**（含 v1.3.0 向下兼容扩展的 **Blocks v2 仪表盘可视化块**）的完整技术参考，覆盖消息分层模型、全部顶层字段与别名、4 种推送级别、9 种语义色、106 种原生 Block（7 基础 + 21 v2 含自由容器与股票 K 线 + 16 v3 + 62 v4 跨 11 大行业）、`patch_blocks` 局部增量补丁、3 种交互动作、HTML 双层安全白名单及全量混排示例。
 
 ---
 
@@ -28,7 +28,7 @@ next_url: ./channels-cards.html
 ├── 频道元数据     channel_name / channel_icon / channel_color / parent_channel_name / parent_channel_icon / parent_channel_color
 ├── 顶层媒体字段   image / images / icon / url / copy / auto_copy
 ├── 顶层控制字段   mode / card_key / card_mode / card_state / level / tone / notify / privacy / pinned / is_archive / ttl / delay / schedule_at / delete
-├── blocks[]       7 种基础结构化内容块 + 19 种 Blocks v2 原生仪表盘块（按传入顺序混排，最多 40 块）
+├── blocks[]       106 种原生结构化内容块（7 基础 + 21 v2 + 16 v3 + 62 v4，支持自由画布与按序混排，最多 128 块）
 ├── actions[]      3 种交互动作（与 blocks 平级，最多 8 项）
 ├── history{}      metrics 趋势历史采样点（配合实时卡 PATCH 自动累积，最多 24 点）
 └── meta{}         标准元数据（schema_version、source、sound、call 及扩展字段，<= 4KB）
@@ -75,9 +75,9 @@ next_url: ./channels-cards.html
 | `icon` | `string` | URL / Emoji | — | 支持公网 HTTPS 图片或 `/media/...`，iOS NSE 自动生成通讯录风格来源头像 |
 | `url` | `string` | `http(s)` | — | 点击通知跳转原文链接 |
 | `copy` / `auto_copy` | `string` / `bool` | `<= 2,000` 字 | `copy_text`, `autoCopy` | 列表与详情页显示一键复制胶囊（支持复制后自动标已读与剪贴板定时清空）；iOS 端不再静默覆盖剪贴板，由用户主动确认复制 |
-| `privacy` | `bool` | 默认 `false` | — | `true` 时锁屏脱敏为「私密消息」、禁用 NSE 回源与锁屏附件、不进入小组件/灵动岛/Spotlight，且支持客户端「禁止本地缓存私密消息」 |
+| `privacy` | `bool` | 默认 `false` | — | `true` 时锁屏脱敏为「私密消息」、禁用 NSE 回源与锁屏附件、不进入小组件与 Spotlight，且支持客户端「禁止本地缓存私密消息」 |
 | `pinned` | `bool` | 默认 `false` | — | 置顶展示；iOS 桌面小组件优先展示 `kind == live_card && !privacy && surface.enabled != false` 的前 12 张活跃/置顶实时卡 |
-| `surface` | `object` | 可选 | — | Surface v2 投影提示（`enabled` / `live_activity` / `template` / `block_id` / `icon` / `compact_trailing` / `stale_after` / `dismiss_after`），驱动小组件、实时活动与灵动岛，详见 [实时推送与 Surface 规范](./realtime.html) |
+| `surface` | `object` | 可选 | — | Surface v2 投影提示（`enabled` / `live_activity` / `template` / `block_id` / `icon` / `compact_trailing` / `stale_after` / `dismiss_after`），驱动 iOS 桌面与锁屏小组件（远程灵动岛已因零明文 HPKE 安全要求于 v1.6.0 取消），详见 [实时推送与 Surface 规范](./realtime.html) |
 | `is_archive` | `bool` | 默认 `true` | `isArchive` | 设为 `false` 时仅下发实时推送、不写入历史消息库 |
 | `ttl` | `int` | 秒 | `ttl_seconds` | 生存时间，到期后服务端自动清理 |
 | `delay` / `schedule_at` | `int` / 时间戳 | 秒 | `scheduleAt` | 持久化延迟/定时投递（服务重启不丢失） |
@@ -189,7 +189,7 @@ curl -X POST "https://poster.example.com/api/v1/push" \
 - **用途**：展示部署、下载、同步、批处理任务的实时完成度。
 - **必填**：`percent`（别名 `value`，也支持顶层简写直接传数字如 `"progress": 75`）。
 - **可选**：`label`（≤ 80 字）、`status`（≤ 48 字）、`tone`。
-- **特性**：`percent` 自动 clamp 到 `0~100`（布尔值视为非法并丢弃）；属于 **Surface v2 Tier 1 原生直出块**，可直接投射至 iOS 桌面小组件、实时活动与灵动岛（连同 `countdown`、`hero_kpi`、`metrics` 等 18 种 Tier 1~3 块均支持统一投影，详见 [Surface v2 规范](./realtime.html)）。
+- **特性**：`percent` 自动 clamp 到 `0~100`（布尔值视为非法并丢弃）；属于 **Surface v2 Tier 1 原生直出块**，可直接投射至 iOS 桌面与锁屏小组件（连同 `countdown`、`hero_kpi`、`metrics` 等全部 106 种块均已纳入 Surface v2 分层策略，详见 [Surface v2 规范](./realtime.html)）。
 
 ```bash
 curl -X PUT "https://poster.example.com/api/v1/cards/docker-sync-01" \
@@ -353,7 +353,7 @@ curl -X POST "https://poster.example.com/api/v1/push" \
 
 ### 5.8 Blocks v2：19 种通用原生仪表盘可视化块（v1.3.0+）
 
-面向服务器/运维监控、AI API 额度、财经行情、智能家居、Uptime 巡检与个人统计等通用场景，Poster 在 `poster.push.v1` 下向后兼容扩展了 **19 种纯原生可视化块**（iOS 端纯 SwiftUI `Canvas` / `Path` 绘制，零 WebView 开销；旧版本客户端安全忽略不崩溃）。
+面向服务器/运维监控、AI API 额度、财经行情、智能家居、Uptime 巡检与个人统计等通用场景，Poster 在 `poster.push.v1` 下向后兼容扩展了 **99 种纯原生可视化与行业组件块**（iOS 端纯 SwiftUI `Canvas` / `Path` 绘制，零 WebView 开销；旧版本客户端安全忽略不崩溃）。
 
 #### 公共可选元数据（适用于全部 v2 块）
 
@@ -391,8 +391,8 @@ curl -X POST "https://poster.example.com/api/v1/push" \
 
 | 端点 | `blocks` 全量支持 | 顶层简写支持 | 边界说明 |
 | --- | --- | --- | --- |
-| `POST /api/v1/push` | 26 种（7 基础 + 19 v2） | 5 种 | `gallery` / `markdown` 及全部 v2 块放进 `blocks` |
-| `PUT /api/v1/cards/<key>` | 26 种（7 基础 + 19 v2） | 5 种 | 固定 `mode=upsert`，覆盖整张卡片 |
+| `POST /api/v1/push` | 106 种（7 基础 + 21 v2 + 16 v3 + 62 v4） | 5 种 | `gallery` / `markdown` 及全部 v2 块放进 `blocks` |
+| `PUT /api/v1/cards/<key>` | 106 种（7 基础 + 21 v2 + 16 v3 + 62 v4） | 5 种 | 固定 `mode=upsert`，覆盖整张卡片 |
 | `PATCH /api/v1/cards/<key>` | 传入时整体替换 + **`patch_blocks` 按 `id` 局部补丁** | 5 种 + `timeline_append` | 支持 `chart.append` / `log_tail.append_lines` / `status_strip.append_point` / 原地替换 / `remove: true`（含 `row` 子块） |
 | `GET /api/app/messages?lite=1` | `metrics`（前 3 项）+ `progress` + 最多 2 个轻量 v2 预览块 | — | 其余块与 `display:"detail"` 标记 `truncated=true`，打开详情拉取 `GET /api/app/messages/<id>` |
 
@@ -477,3 +477,38 @@ curl -X POST "https://poster.example.com/api/v1/push" \
     ]
   }'
 ```
+
+---
+
+## 八、自由画布 `card_layout`、股票 K 线与 Blocks v3 / v4（v1.8–v1.10，共 106 种 Block）
+
+自 `v1.8.0` 至 `v1.10.0`，Poster 在原有 7 基础块 + 19 Blocks v2 基础上，新增自由画布、纵列容器 `stack`、原生股票 K 线 `candlestick`、16 种 Blocks v3 与 62 种 Blocks v4，**卡内 Block 总数达到 106 种**，`max_blocks` 上限扩至 **128 块**。
+
+### 8.1 自由实时卡画布 `card_layout`（v1.8.0+）
+- `mode`: `"standard" | "free"`（设为 `"free"` 解除列表页强制 `compact` 压缩与 6 块限制）
+- `header`: `"standard" | "compact" | "hidden"`（隐藏默认页头后，可用 `banner`、`ticker_strip`、`badges`、`section` 等任意块充当自定义页头）
+- `footer`: `"standard" | "hidden"`、`padding`: `"standard" | "compact" | "none"`、`span`: `1 | 2 | "full"`、`spacing`: `0..24`
+- 纵列容器 `stack`（别名 `column`/`vstack`）可嵌套进 `row` 实现任意 Bento 拼图；单块支持 `full_preview: true` 与 `height`。
+
+### 8.2 原生交互式股票 K 线 `candlestick`（别名 `kline` / `ohlc`，v1.8.0+）
+- 原生 SwiftUI Canvas 渲染 OHLCV 蜡烛、成交量、均线（`MA2–MA200` / `EMA` / `BOLL` / `VWAP`）、副图（`volume` / `macd` / `rsi` / `none`）、美/A股红绿配色（`color_scheme: "us" | "cn"`）、参考线 `reference_lines`、买卖点 `markers` 与辅助统计栏 `stats`。
+- 支持手指水平拖动 / 长按十字光标查价与双指缩放；支持 `patch_blocks` 实时推送 `append_candle` / `update_last_candle` Tick。
+
+### 8.3 Blocks v3 专业与生活高阶块（16 种，v1.9.0+）
+- **行情交易（3）**：`ticker_strip`、`order_book`、`allocation`
+- **高阶图表（4）**：`radar`、`spark_list`、`waterfall`、`bullet`
+- **研发与效率（4）**：`checklist`、`diff`、`code`、`kv_grid`
+- **生活与富信息（5）**：`weather`、`flight`、`calendar_grid`、`link_card`、`badges`
+
+### 8.4 Blocks v4 跨 11 大行业全覆盖块（62 种，v1.10.0+）
+- **金融/量化/理财（7）**：`trade_tape`、`position_card`、`market_breadth`、`funding_rate`、`receipt`、`budget_envelope`、`earnings_event`
+- **AI/大模型/Agent/MLOps（6）**：`token_usage`、`agent_trace`、`model_arena`、`eval_matrix`、`training_loss`、`chat_preview`
+- **运维/云原生/DevOps（7）**：`topology`、`gantt`、`alert_banner`、`cert_expiry`、`pr_card`、`quota_bars`、`incident_card`
+- **高阶通用可视化（7）**：`treemap`、`funnel`、`scatter`、`sankey`、`boxplot`、`year_heatmap`、`mirror_bar`
+- **电商/物流/零售（5）**：`package_tracker`、`order_card`、`price_history`、`inventory_grid`、`coupon_pass`
+- **智能家居/IoT/能源/车载（6）**：`thermostat`、`energy_flow`、`battery_pack`、`vehicle_status`、`camera_snapshot`、`sensor_strip`
+- **医疗/健康/运动（5）**：`vitals_card`、`sleep_stages`、`workout_summary`、`medication_tracker`、`nutrition_macros`
+- **体育/媒体/娱乐（5）**：`scoreboard`、`audio_player`、`video_card`、`rating_summary`、`leaderboard`
+- **出行/地图/票务（4）**：`map_pin`、`transit_route`、`hotel_booking`、`ticket_qr`（原生二维码）
+- **办公/社交/教育（6）**：`approval_card`、`meeting_card`、`poll_results`、`social_post`、`flashcard`（点击翻转）、`kanban_mini`
+- **安全/文件/视觉页头（4）**：`otp_code`、`file_attachment`、`quote`、`banner`

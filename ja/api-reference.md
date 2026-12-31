@@ -88,7 +88,7 @@ Poster サーバーは、明確に階層化された 3 グループの HTTP API 
 | `POST /api/app/channels/batch-delete` | 複数チャンネルおよび配下サブカテゴリとコンテンツを一括削除（高速チャンク削除、`ids` 配列対応） |
 | `POST /api/app/channels/<id>/clear` | `scope`（`all` / `inbox` / `live_cards`）指定でチャンネルおよび配下の多階層サブカテゴリ内容をクリアし、`{ok, channel, scope, deleted, unread, channels}` を返却 |
 | `POST /api/app/devices` / `PUT / DELETE /api/app/devices/<id>` | APNs デバイス購読の登録／変更／削除 |
-| `POST /api/app/devices/live-activity` / `live-activity/start-token` / `live-activity/unregister` | iOS ダイナミックアイランド ActivityKit プッシュトークンの紐づけ、Push-to-Start トークン送信、または登録解除 |
+| `POST /api/app/devices/live-activity` / `live-activity/start-token` / `live-activity/unregister` | （後方互換のみ保持。v1.6.0+ では HPKE ゼロ平文方針によりリモート Live Activity プッシュを廃止） |
 | `POST /api/app/devices/<id>/test` / `POST /api/app/push-test` | デバイス／配信経路診断用のテストプッシュを送信（5 回 / 30 秒の連打防止レート制限あり） |
 | `POST /api/app/keys` / `DELETE /api/app/keys/<id>` | プッシュキーの作成（カンマ区切り複数チャンネル `channel_scope` および任意の `expires_in_days`/`expires_at` 有効期限に対応）または失効 |
 | `POST /api/app/actions/webhook` | メッセージ内の `webhook` インタラクションアクションをサーバー経由で代理送信（パブリック SSRF + DNS Pinning 検証を強制） |

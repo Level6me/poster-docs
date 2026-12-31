@@ -88,7 +88,7 @@ Poster 伺服器端提供三組清晰分層的 HTTP API：
 | `POST /api/app/channels/batch-delete` | 批次刪除多個頻道及其下屬子分類與內容（極速分塊清理，支援 `ids` 陣列） |
 | `POST /api/app/channels/<id>/clear` | 按 `scope`（`all` / `inbox` / `live_cards`）清空頻道及其下多級子分類內容，回傳 `{ok, channel, scope, deleted, unread, channels}` |
 | `POST /api/app/devices` / `PUT / DELETE /api/app/devices/<id>` | 註冊/修改/刪除 APNs 裝置訂閱 |
-| `POST /api/app/devices/live-activity` / `live-activity/start-token` / `live-activity/unregister` | 綁定、上報 Push-to-Start 或註銷 iOS 靈動島 ActivityKit 推播權杖 |
+| `POST /api/app/devices/live-activity` / `live-activity/start-token` / `live-activity/unregister` | （歷史相容保留，v1.6.0+ 已取消遠端靈動島推播以確保中繼 100% 零明文 HPKE） |
 | `POST /api/app/devices/<id>/test` / `POST /api/app/push-test` | 發送裝置/鏈路診斷測試推播（帶 5 次/30 秒防刷限流） |
 | `POST /api/app/keys` / `DELETE /api/app/keys/<id>` | 建立（支援逗號分隔多頻道 `channel_scope` 與可選 `expires_in_days`/`expires_at` 有效期限）或撤銷推播金鑰 |
 | `POST /api/app/actions/webhook` | 伺服器端代發訊息內 `webhook` 互動動作（強制公網 SSRF + DNS Pinning 校驗） |
