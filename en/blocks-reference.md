@@ -501,7 +501,7 @@ From `v1.8.0` to `v1.10.0`, Poster expanded to **106 native block types** (`max_
 
 ### Live Card List Preview Hard Size & Block Budget (Enforced by Server & iOS)
 
-To keep the Live Cards list scannable, card preview bodies enforce strict block-count and height caps (overflow fades smoothly at the bottom; tapping opens full Detail):
+To keep the Live Cards list scannable, card preview bodies enforce strict block-count and height caps (overflow is clipped cleanly; tapping opens full Detail):
 - **Whole-card preview body height**: `standard` default **`220pt`** (hard cap **`280pt`**); `free` default **`320pt`** (hard cap **`360pt`**), configurable via `card_layout.max_height` (`120..360`).
 - **Max preview blocks in list**: `standard` **`<= 2`** (or `1` alongside top metrics/progress); `free` **`<= 3`** (via `card_layout.max_preview_blocks`, `1..3`). Mark secondary/heavy blocks `"display": "detail"`.
 - **Per-block list caps**: `candlestick` main chart `<= 190pt` (toolbar & bottom stats auto-hidden in list, full in detail); `chart` `<= 200pt`; tables/logs/diffs/checklists/order_books show top 4–5 rows in list.
