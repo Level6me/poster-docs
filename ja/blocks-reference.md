@@ -487,3 +487,9 @@ curl -X POST "https://poster.example.com/api/v1/push" \
 - **株式ローソク足 `candlestick`（`kline`/`ohlc`）**：ドラッグ操作のクロスヘア価格確認、ピンチズーム、`MA/EMA/BOLL/VWAP`、`volume/macd/rsi`、米国/中国カラー切替、リアルタイム Tick パッチ対応。
 - **Blocks v3（16 種）**：`ticker_strip`、`order_book`、`allocation`、`radar`、`spark_list`、`waterfall`、`bullet`、`checklist`、`diff`、`code`、`kv_grid`、`weather`、`flight`、`calendar_grid`、`link_card`、`badges`。
 - **Blocks v4（11 業界 62 種）**：金融(7)・AI/MLOps(6)・運用/DevOps(7)・高度可視化(7)・EC/物流(5)・IoT/EV(6)・ヘルスケア(5)・スポーツ/メディア(5)・移動/QRチケット(4)・業務/教育(6)・OTP/ファイル/バナー(4)。
+
+### ライブカード一覧プレビューの厳格サイズ・ブロック数規定（サーバー＆iOS 強制）
+
+- **カード本文の最大高さ**：標準モード デフォルト **`220pt`**（上限 **`280pt`**）、自由キャンバス デフォルト **`320pt`**（上限 **`360pt`**）。`card_layout.max_height`（`120..360`）で指定可能。超過分は下部フェードアウトで自然に切り詰め、タップで詳細画面を開きます。
+- **一覧表示ブロック数上限**：標準モード最大 **`2` ブロック**、自由キャンバス最大 **`3` ブロック**（`card_layout.max_preview_blocks: 1..3`）。補足・明細ブロックは `"display": "detail"` を指定してください。
+- **個別コンポーネント上限**：`candlestick` 主チャート最大 **`190pt`**（一覧ではツールバーと統計グリッドを自動非表示、詳細で全機能開放）、`chart` 最大 **`200pt`**、表/ログ/リスト系は先頭 4〜5 行のみ表示。

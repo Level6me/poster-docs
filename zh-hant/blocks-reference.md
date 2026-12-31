@@ -487,3 +487,9 @@ curl -X POST "https://poster.example.com/api/v1/push" \
 - **原生互動股票 K 線 `candlestick`（`kline`/`ohlc`）**：支援拖動十字游標查價、縮放、`MA/EMA/BOLL/VWAP`、`volume/macd/rsi`、美/A 股配色與即時 Tick 增量更新。
 - **Blocks v3（16 種）**：`ticker_strip`、`order_book`、`allocation`、`radar`、`spark_list`、`waterfall`、`bullet`、`checklist`、`diff`、`code`、`kv_grid`、`weather`、`flight`、`calendar_grid`、`link_card`、`badges`。
 - **Blocks v4（跨 11 大產業 62 種）**：涵蓋金融（7）、AI/MLOps（6）、維運/DevOps（7）、高階視覺化（7）、電商物流（5）、智慧家庭/IoT/車載（6）、健康運動（5）、體育媒體（5）、出行票務（4，含原生 QR Code）、辦公教育（6，含翻轉閃卡）與驗證碼/檔案/視覺橫幅（4）。
+
+### 即時卡清單預覽硬性尺寸與配額規範（伺服器與 iOS 雙重強制）
+
+- **整卡清單內文高度上限**：標準模式預設 **`220pt`**（硬頂 **`280pt`**）；自由畫布模式預設 **`320pt`**（硬頂 **`360pt`**），支援 `card_layout.max_height`（`120..360`），超出底部柔和漸隱，點擊直接進詳情。
+- **清單可放塊數上限**：標準模式最多 **`2` 塊**；自由畫布最多 **`3` 塊**（`card_layout.max_preview_blocks: 1..3`），次要/明細塊請標 `"display": "detail"`。
+- **單元件清單尺寸上限**：`candlestick` K 線主圖最高 **`190pt`**（清單自動精簡隱藏工具列與統計格，詳情頁完整互動）；`chart` 最高 **`200pt`**；表格/日誌/清單/盤口預設顯示前 4–5 列。
