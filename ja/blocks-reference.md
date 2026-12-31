@@ -488,8 +488,8 @@ curl -X POST "https://poster.example.com/api/v1/push" \
 - **Blocks v3（16 種）**：`ticker_strip`、`order_book`、`allocation`、`radar`、`spark_list`、`waterfall`、`bullet`、`checklist`、`diff`、`code`、`kv_grid`、`weather`、`flight`、`calendar_grid`、`link_card`、`badges`。
 - **Blocks v4（11 業界 62 種）**：金融(7)・AI/MLOps(6)・運用/DevOps(7)・高度可視化(7)・EC/物流(5)・IoT/EV(6)・ヘルスケア(5)・スポーツ/メディア(5)・移動/QRチケット(4)・業務/教育(6)・OTP/ファイル/バナー(4)。
 
-### ライブカード一覧プレビューの厳格サイズ・ブロック数規定（サーバー＆iOS 強制）
+### ライブカード一覧「切り詰めなし・ブロック単位容量パッキング」規定
 
-- **カード本文の最大高さ**：標準モード デフォルト **`220pt`**（上限 **`280pt`**）、自由キャンバス デフォルト **`320pt`**（上限 **`360pt`**）。`card_layout.max_height`（`120..360`）で指定可能。超過分はそのままクリッピングされ、タップで詳細画面を開きます。
-- **一覧表示ブロック数上限**：標準モード最大 **`2` ブロック**、自由キャンバス最大 **`3` ブロック**（`card_layout.max_preview_blocks: 1..3`）。補足・明細ブロックは `"display": "detail"` を指定してください。
-- **個別コンポーネント上限**：`candlestick` 主チャート最大 **`190pt`**（一覧ではツールバーと統計グリッドを自動非表示、詳細で全機能開放）、`chart` 最大 **`200pt`**、表/ログ/リスト系は先頭 4〜5 行のみ表示。
+- **容量上限（1U ≈ 80pt、途中カットなし）**：標準 **`3U`**（約 240pt）、自由キャンバス **`4U`**（約 320pt、`card_layout.max_preview_units: 1..4`）。収まるブロックのみ完全表示し、残りは詳細画面へ。
+- **サイズ区分**：**XL(`4U`)** `candlestick`（単独表示）、**L(`3U`)** 大型 `chart`/`radar`/`order_book`/`treemap` 等、**M(`2U`)** 標準ブロック（最大 2 個）、**S(`1U`)** 軽量バー系（最大 4 個）。
+- **自動格納**：`completed`・`failed`・**`stale`（期限切れ）** カードはデフォルトで「終了済み」セクションへ自動格納されます（`hide_after: -1` で常駐可能）。

@@ -499,9 +499,9 @@ From `v1.8.0` to `v1.10.0`, Poster expanded to **106 native block types** (`max_
   - Work/Social/Edu (6): `approval_card`, `meeting_card`, `poll_results`, `social_post`, `flashcard`, `kanban_mini`
   - Security/Files/Hero (4): `otp_code`, `file_attachment`, `quote`, `banner`
 
-### Live Card List Preview Hard Size & Block Budget (Enforced by Server & iOS)
+### Live Card List Preview Whole-Block Slot Packing (No Clipping) & Chrome Rules
 
-To keep the Live Cards list scannable, card preview bodies enforce strict block-count and height caps (overflow is clipped cleanly; tapping opens full Detail):
-- **Whole-card preview body height**: `standard` default **`220pt`** (hard cap **`280pt`**); `free` default **`320pt`** (hard cap **`360pt`**), configurable via `card_layout.max_height` (`120..360`).
-- **Max preview blocks in list**: `standard` **`<= 2`** (or `1` alongside top metrics/progress); `free` **`<= 3`** (via `card_layout.max_preview_blocks`, `1..3`). Mark secondary/heavy blocks `"display": "detail"`.
-- **Per-block list caps**: `candlestick` main chart `<= 190pt` (toolbar & bottom stats auto-hidden in list, full in detail); `chart` `<= 200pt`; tables/logs/diffs/checklists/order_books show top 4–5 rows in list.
+Live Card lists use deterministic **whole-block unit packing (`1U ≈ 80pt`, zero mid-block clipping)**:
+- **Capacity**: `standard` = **`3U`** (~240pt); `free` = **`4U`** (~320pt, `card_layout.max_preview_units: 1..4`).
+- **Component Tiers**: **XL (`4U`)** `candlestick` (solo, clean list view); **L (`3U`)** big `chart`, `radar`, `treemap`, `scatter`, `sankey`, `eval_matrix`, `training_loss`, `topology`, `gantt`, `calendar_grid`, `order_book`; **M (`2U`)** standard dashboard/domain blocks; **S (`1U`)** `ticker_strip`, `badges`, `callout`, `progress`, `countdown`, `otp_code`, `banner`, etc.
+- **Chrome & Auto-Collapse**: Title ≤ 2 lines, subtitle ≤ 1 line, 1 status pill + 1 channel pill, compact footer (`time` + `+N`). `completed`, `failed`, and **`stale` (expired)** cards auto-collapse into the Ended section unless `hide_after: -1`.
