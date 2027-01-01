@@ -74,7 +74,8 @@ When calling `POST /api/v1/push`, you can include the `Idempotency-Key: <any uni
 | `GET /api/app/messages/<id>` | Fetch a single complete message (including untrimmed `blocks`, `body`, `history`; supports `ETag` / `304`) |
 | `GET /api/app/cards` | Fetch all live data cards (supports `ETag` / `304`) |
 | `GET /api/app/channels` | Fetch channel list and multi-level hierarchy statistics (including `parent_id`, `icon_locked`, aggregated `unread`/`total`/`live_cards`, and direct counts `direct_unread`) |
-| `GET /api/app/devices` | Fetch currently visible device subscriptions |
+| `GET /api/app/devices` | Fetch currently visible device subscriptions (includes `e2e_enabled`, `last_push_ok_at`, `last_push_status`, `push_sent_count`, `push_failed_count`, `apns_sent_count`, `apns_failed_count`) |
+| `GET /api/admin/devices` | Admin view of all device subscriptions and cumulative per-device **APNs forward** success/failure counts (displayed in Web Admin `/admin` → Devices) |
 | `GET /api/app/keys` | Fetch push keys along with actual channel/message counts grouped by `sent_key_id` (device view returns only its own key) |
 
 ### 3.3 Write Operations & Management Endpoints

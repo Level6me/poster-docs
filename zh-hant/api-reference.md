@@ -74,7 +74,8 @@ Poster 伺服器端提供三組清晰分層的 HTTP API：
 | `GET /api/app/messages/<id>` | 取得單則完整訊息（含全部未裁剪的 `blocks`、`body`、`history`，支援 `ETag` / `304`） |
 | `GET /api/app/cards` | 取得全部即時資料卡片清單（支援 `ETag` / `304`） |
 | `GET /api/app/channels` | 取得頻道清單及多級層級統計（含 `parent_id`、`icon_locked`、彙整 `unread`/`total`/`live_cards` 與直屬 `direct_unread`） |
-| `GET /api/app/devices` | 取得目前可見裝置訂閱清單 |
+| `GET /api/app/devices` | 取得目前可見裝置訂閱清單（含 `e2e_enabled`、`last_push_ok_at`、`last_push_status`、`push_sent_count`、`push_failed_count`、`apns_sent_count`、`apns_failed_count`） |
+| `GET /api/admin/devices` | 管理員檢視全站裝置訂閱與每台裝置累計 **APNs 轉發**成功／失敗數（Web 管理後台 `/admin` → 裝置頁即時顯示） |
 | `GET /api/app/keys` | 取得推播金鑰清單及按 `sent_key_id` 統計的實際推播頻道/訊息數（裝置視角僅回傳自身金鑰） |
 
 ### 3.3 寫操作與管理介面

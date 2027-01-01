@@ -30,8 +30,10 @@ Poster 伺服器端同時維護 **原生 iOS APNs（HTTP/2 + RFC 9180 HPKE 端�
 - iOS 系統限制 NSE 無法攔截或解密 `apns-push-type: liveactivity` 推播；為確保中繼 **100% 零業務明文過境**，伺服器（`v1.6.0+`）與 iOS 用戶端均已取消遠端靈動島與即時動態推播。
 - **App 內即時狀態卡片（Live Card）**與**桌面／鎖定畫面小工具（Widget）**皆直連使用者自建伺服器，100% 完整保留。
 
-### 1.4 桌面小工具、靜默撤回與角標口徑
+### 1.4 桌面小工具、Outbox 重試、每裝置 APNs 轉發計數與角標口徑
 - 桌面與鎖定畫面小工具（`PosterCardWidget` / `PosterUnreadWidget`）支援 Surface v2 4 種範本、迷你折線圖與狀態色帶。
+- **持久化 Outbox 與每裝置 APNs 轉發統計（`v1.7.2`–`v1.10.3`）**：瞬時錯誤透過輕量 `delivery_outbox` 按 `5s → 30s → 120s` 退避重試（預設 TTL `600s`）；每台裝置累計成功／最終失敗次數記錄於 `devices.push_sent_count` / `push_failed_count`，並於 Web 管理後台 `/admin` → 裝置清單即時顯示。
+- **端到端加密通知點擊跳轉**：點擊 HPKE 密文通知時，iOS 主 App 直接透過共享鑰匙圈私鑰 `<1ms` 本地離線解包並精準跳轉對應訊息或即時卡（未快取即時卡自動遠端補拉）。
 - 刪除訊息時發送靜默 `background` 推播撤回舊橫幅並同步角標（自動排除 `passive` 靜默訊息）。
 
 ---

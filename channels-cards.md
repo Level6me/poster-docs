@@ -1,7 +1,7 @@
 ---
 title: 三级频道与实时数据卡片
 section: 协议与内容规范
-prev_title: 消息规范与 7 种内容块
+prev_title: 消息规范与 106 种内容块
 prev_url: ./blocks-reference.html
 next_title: 推送与 HTTP API 全量手册
 next_url: ./api-reference.html

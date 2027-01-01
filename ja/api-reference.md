@@ -74,7 +74,8 @@ Poster サーバーは、明確に階層化された 3 グループの HTTP API 
 | `GET /api/app/messages/<id>` | 単一の完全メッセージを取得（トリミングされていない全 `blocks`、`body`、`history` を含み、`ETag` / `304` に対応） |
 | `GET /api/app/cards` | 全ライブデータカード一覧を取得（`ETag` / `304` に対応） |
 | `GET /api/app/channels` | チャンネル一覧と多階層統計を取得（`parent_id`、`icon_locked`、集約 `unread`/`total`/`live_cards`、直属 `direct_unread` を含む） |
-| `GET /api/app/devices` | 現在可視のデバイス購読一覧を取得 |
+| `GET /api/app/devices` | 現在可視のデバイス購読一覧を取得（`e2e_enabled`、`last_push_ok_at`、`last_push_status`、`push_sent_count`、`push_failed_count`、`apns_sent_count`、`apns_failed_count` を含む） |
+| `GET /api/admin/devices` | 管理者向けに全デバイス購読とデバイス別 **APNs 転送**累計成功／失敗数を取得（Web 管理画面 `/admin` → デバイスに表示） |
 | `GET /api/app/keys` | プッシュキー一覧および `sent_key_id` 別に集計された実際のプッシュチャンネル／メッセージ数を取得（デバイスビューでは自身のキーのみ返却） |
 
 ### 3.3 書き込み操作・管理 API

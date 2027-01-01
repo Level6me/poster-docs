@@ -7,7 +7,7 @@ next_url: ./push-guide.html
 
 # Poster 技術 Wiki 總覽
 
-**Poster** 是一套輕量、自託管的個人推播通知與即時資料卡片系統，圍繞原生 **iOS 用戶端** 與自有推播協定 **`poster.push.v1`** 建構。伺服器端已在 GitHub 基於 **Apache-2.0** 授權條款開源（[Level6me/poster](https://github.com/Level6me/poster)），採用單行程 Python + SQLite WAL 架構，零 Redis / MQ 重依賴，支援毫秒級 APNs / SSE 即時觸達、三級頻道自動歸類與獨立金鑰多信箱隔離。
+**Poster** 是一套輕量、自託管的個人推播通知與即時資料卡片系統，圍繞原生 **iOS 用戶端** 與自有推播協定 **`poster.push.v1`** 建構。伺服器端已在 GitHub 基於 **Apache-2.0** 授權條款開源（[Level6me/poster](https://github.com/Level6me/poster)），採用單行程 **Uvicorn + Starlette 非同步 ASGI + SQLite WAL** 架構，零 Redis / MQ 重依賴，支援毫秒級 **APNs（RFC 9180 HPKE 端到端加密）** / 零執行緒 SSE 即時觸達、**106 種原生 Block** 與自由畫布即時卡（`card_layout`）、三級頻道自動歸類與獨立金鑰多信箱隔離。
 
 ---
 
@@ -30,9 +30,9 @@ next_url: ./push-guide.html
 2. **[推播接入指南與程式碼範本](./push-guide.html)**：推播形態選型決策、環境變數與安全紅線、5 秒發出第一則推播、Python / Node.js / Go / Shell / GitHub Actions 零依賴完整範本與 AI 驗收清單。
 
 ### 二、協定與內容規範
-3. **[訊息規範與結構化內容塊](./blocks-reference.html)**：`poster.push.v1` + **Blocks v2** 完整技術參考——資料模型分層、全部頂層欄位與別名、4 種推播級別（`level`）、9 種語意色（`tone`）、7 種基礎內容塊 + **99 種 Blocks v2/v3/v4 原生視覺化與跨產業元件**（`section` / `row` / `hero_kpi` / `stat_grid` / `rings` / `gauge` / `bar_stack` / `chart` / `donut` / `heatmap` / `table` / `status_strip` / `node_grid` / `rank_bars` / `steps` / `log_tail` / `countdown` / `callout` / `divider`）、3 種互動動作（`actions`）與 HTML 安全白名單。
-4. **[三級頻道與即時資料卡片](./channels-cards.html)**：一級/二級/三級頻道層級自動建立與中繼資料回填（`parent_channel_*`、`channel_*`）、即時卡片生命週期（`card_mode` / `card_state` / `stale_after` / `ends_in` / `hide_after`）、`PUT / PATCH / DELETE` 與 **`patch_blocks` 按塊 1Hz 局部增量刷新**、Bento 看板外露與 iOS 靈動島連動。
-5. **[推播與 HTTP API 全量手冊](./api-reference.html)**：全部推播寫入端點、極簡短網址 `/p/<key>/...`、`Idempotency-Key` 冪等去重、媒體上傳與讀取、契約探針、用戶端應用介面 `/api/app/*` 及回應/錯誤碼排查表。
+3. **[訊息規範與結構化內容塊](./blocks-reference.html)**：`poster.push.v1` + **Blocks v2/v3/v4** 完整技術參考——資料模型分層、全部頂層欄位與別名、4 種推播級別（`level`）、9 種語意色（`tone`）、**全量 106 種跨產業原生內容塊**（7 種基礎塊 + 99 種 Blocks v2/v3/v4，含 `stack` 與互動式股票 K 線 `candlestick`）、3 種互動動作（`actions`）與 HTML 安全白名單。
+4. **[三級頻道與即時資料卡片](./channels-cards.html)**：一級/二級/三級頻道層級自動建立與中繼資料回填（`parent_channel_*`、`channel_*`）、即時卡片生命週期（`card_mode` / `card_state` / `stale_after` / `ends_in` / `hide_after`，過期/已完成卡片自動折疊收納）、`PUT / PATCH / DELETE` 與 **`patch_blocks` 按塊 1Hz 局部增量刷新**、自由畫布 `card_layout` 與零裁切 `3U`/`4U` 整塊預覽。
+5. **[推播與 HTTP API 全量手冊](./api-reference.html)**：全部推播寫入端點、極簡短網址 `/p/<key>/...`、`Idempotency-Key` 冪等去重、媒體上傳與讀取、契約探針、用戶端與管理介面 `/api/app/*`、`/api/admin/devices`（含每台裝置 APNs 轉發計數）及回應/錯誤碼排查表。
 
 ### 三、系統架構與安全
 6. **[核心架構與資料模型](./architecture.html)**：伺服器端模組分層、獨立金鑰多信箱隔離機制、SQLite WAL + FTS5 `trigram` 全文索引、完整資料表結構與多級分類統計上卷規則。

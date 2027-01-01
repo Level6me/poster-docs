@@ -74,7 +74,8 @@ Poster 服务端提供三组清晰分层的 HTTP API：
 | `GET /api/app/messages/<id>` | 获取单条完整消息（含全部未裁剪的 `blocks`、`body`、`history`，支持 `ETag` / `304`） |
 | `GET /api/app/cards` | 获取全部实时数据卡片列表（支持 `ETag` / `304`） |
 | `GET /api/app/channels` | 获取频道列表及多级层级统计（含 `parent_id`、`icon_locked`、聚合 `unread`/`total`/`live_cards` 与直属 `direct_unread`） |
-| `GET /api/app/devices` | 获取当前可见设备订阅列表 |
+| `GET /api/app/devices` | 获取当前可见设备订阅列表（含 `e2e_enabled`、`last_push_ok_at`、`last_push_status`、`push_sent_count`、`push_failed_count`、`apns_sent_count`、`apns_failed_count`） |
+| `GET /api/admin/devices` | 管理员查看全站设备订阅与每台设备累计 **`APNs 转发`** 成功/失败数（Web 管理后台 `/admin` → 「设备」页实时展示） |
 | `GET /api/app/keys` | 获取推送密钥列表及按 `sent_key_id` 统计的实际推送频道/消息数（设备视角仅返回自身密钥） |
 
 ### 3.3 写操作与管理接口

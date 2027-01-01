@@ -65,7 +65,9 @@ Poster Server maintains two low-latency delivery channels: **native iOS APNs (HT
 ### 1.6 Home Screen & Lock Screen Widgets (Surface v2)
 Push Live Cards via `PUT/PATCH /api/v1/cards/<card_key>` and Poster automatically derives unified Surface v2 projections (`progress`, `kpi`, `timer`, `status` templates + 5 states + mini sparklines/status strips) for `PosterCardWidget` (`systemSmall` / `systemMedium` / `systemLarge`) and `PosterUnreadWidget` (`accessoryCircular` / `Rectangular` / `Inline`), synced directly with your server.
 
-### 1.7 Silent Retract & Badge Policy
+### 1.7 Persistent Outbox, Per-Device APNs Counts, Silent Retract & Badge Policy
+- **Persistent Outbox & Per-Device Forward Counts (`v1.7.2`–`v1.10.3`)**: Transient `429`/`5xx`/network failures retry via lightweight `delivery_outbox` (`5s → 30s → 120s`, default `600s` TTL). Cumulative per-device delivery totals (`push_sent_count` / `push_failed_count`) are persisted in `devices` and displayed in Web Admin `/admin` → Devices (`APNs 转发` column).
+- **E2E Notification Tap Deep-Link**: Tapping an HPKE-encrypted notification unwraps the routing payload locally in `<1ms` via the shared Keychain private key (no plaintext leaves the device) and navigates directly to the target message or Live Card (auto-fetching uncached cards from the server).
 - Deleting a message sends a silent `background` push (`content-available: 1`) to retract stale banners and update the badge.
 - Unread badges count `active` and higher messages while automatically excluding `passive` silent feeds.
 

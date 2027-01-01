@@ -80,8 +80,10 @@ Poster 服务端与 iOS 客户端采用**同构的 Surface v2 投影架构**：�
 | **桌面小组件**（`PosterCardWidget`，Pro） | 大号 `systemLarge` | **多卡看板**：同屏展示前 **4 张**实时卡（图标 + 标题 + 数值/倒计时 + 进度条或迷你折线/状态色带）+ 未读总数，点行直达对应卡片 |
 | **锁屏小组件**（`PosterUnreadWidget`） | `accessoryCircular` / `Rectangular` / `Inline` | 圆形未读计数环；矩形未读数 + 最新标题；顶部单行展示未读数/首张实时卡短值 |
 
-### 1.7 静默撤回、跨端角标同步与 `passive` 角标排除
+### 1.7 静默撤回、Outbox 重试、每设备 APNs 转发计数与角标口径
 - 删除消息（`DELETE /api/v1/messages/<id>` 或推送 `"delete": true`）时，服务端发送 `apns-push-type: background`（`content-available: 1`，优先级 `5`）静默推送，撤回通知中心旧横幅并刷新角标。
+- **持久化 Outbox 与每设备转发统计（`v1.7.2`–`v1.10.3`）**：瞬时 5xx/超时通过轻量 `delivery_outbox` 按 `5s → 30s → 120s` 退避重试（默认有效窗口 `600s`）；每台设备的累计成功/最终失败次数持久化记录在 `devices.push_sent_count` / `push_failed_count`，可在 Web 管理后台 `/admin` → 「设备」页的 **`APNs 转发`** 列实时查看。
+- **端到端加密通知点击跳转**：点击 HPKE 密文通知时，iOS 主 App 直接通过共享钥匙串私钥 `<1ms` 本地离线解包并精准跳转对应消息或实时卡（未缓存实时卡自动远端拉取兜底，零加密降级）。
 - **角标分级口径**：App 图标、底栏与 Dock 红色未读角标默认**仅统计 `active` 及以上级别消息，自动排除 `passive` 静默消息**。
 
 ---
@@ -90,7 +92,7 @@ Poster 服务端与 iOS 客户端采用**同构的 Surface v2 投影架构**：�
 
 | 渲染界面 | 支持展示内容 | 关键边界 |
 | --- | --- | --- |
-| **iOS App 列表与详情页** | 全部 **106 种原生 Block（7 基础 + 21 v2 + 16 v3 + 62 v4）** + 3 种 `actions` + 全屏灯箱 + 离线图库 | 实时卡列表页支持标准模式（最多 6 个核心块）与 `card_layout.mode: "free"` 自由画布模式（自定义页头、无压缩大图与交互式股票 K 线）；HTML 统一在禁用 JS 的 `WKWebView` 渲染；外链仅放行 HTTPS |
+| **iOS App 列表与详情页** | 全部 **106 种原生 Block（7 基础 + 21 v2 + 16 v3 + 62 v4）** + 3 种 `actions` + 全屏灯箱 + 离线图库 | 实时卡列表页实行零裁切整块槽位装配（标准模式 `3U` / 自由画布 `4U`，过期 `stale` / 已完成 / 失败卡片自动折叠收纳），支持 `card_layout.mode: "free"` 自定义页头、无压缩大图与交互式股票 K 线；HTML 统一在禁用 JS 的 `WKWebView` 渲染；外链仅放行 HTTPS |
 | **iOS 锁屏通知（APNs HPKE + NSE）** | 本地解密后的标题、副标题、摘要、通讯录风格来源头像、同源首图附件、`thread-id` 分组、排除 `passive` 的未读角标 | 内部明文预算 ≤ 2700B（确保加密整包 ≤ 4096B）；`privacy: true` 自动脱敏且跳过附件下载；第三方外链图片默认拦截防 IP 追踪 |
 | **iOS 桌面与锁屏小组件（Widget）** | Surface v2 统一投影（4 模板 + 迷你折线/状态色带 + 5 状态）与 `surface` 显式覆写 | 数据直连自建服务器与本地 App Group 快照，不经过 APNs 中继；自动筛选 `kind == live_card && !privacy && surface.enabled != false` 的活跃/置顶实时卡 |
 
