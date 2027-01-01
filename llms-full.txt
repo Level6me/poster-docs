@@ -1,6 +1,6 @@
-# Poster 完整 AI 接入规范与协议手册（llms-full.txt · v1.10.3）
+# Poster 完整 AI 接入规范与协议手册（llms-full.txt · v1.10.4）
 
-> 本文档面向 AI 编程助手与自动化 Agent，单文件涵盖 Poster `v1.10.3` 全部核心能力、**106 种原生 Block 协议规范**、自由实时卡画布 `card_layout`、原生股票 K 线 `candlestick`、每设备 APNs 转发统计、主动降噪建议、安全红线与零依赖接入模板。
+> 本文档面向 AI 编程助手与自动化 Agent，单文件涵盖 Poster `v1.10.4` 全部核心能力、**106 种原生 Block 协议规范**、自由实时卡画布 `card_layout`、原生股票 K 线 `candlestick`、实时卡结束延迟收起（`hide_after`/`collapse_after`，默认 `7200` 秒 = 2 小时）、每设备 APNs 转发统计、主动降噪建议、安全红线与零依赖接入模板。
 > 如目标环境已配置 `POSTER_URL`，请优先请求 `GET ${POSTER_URL}/api/v1/schema`（免鉴权）获取目标服务器的实时精确契约。
 
 ---
